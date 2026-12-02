@@ -8,7 +8,11 @@ layoutGeometry = {}
 
 creators = {}
 creators[devices.INSTRUMENTS] = { "avLuaDevice", LockOn_Options.script_path .. "instruments.lua" }
--- AN/APG-67: ED's C++ radar does the target detection, the Lua controller adds the APG-67 modes
+-- AN/APG-67 = devices.RADAR_CTL, an avLuaDevice (RADAR/apg67_ctl.lua): own scan, detection (radar equation,
+-- RCS, clutter notch, terrain masking), modes, tracking and displays. World data come from the Export-side
+-- feed Scripts/F20A_RadarExport.lua. devices.RADAR (avSimpleRadar) is kept only as (1) the fallback contact
+-- source when a server disables world-object export and (2) the illuminator DCS needs to guide semi-active
+-- missiles (AIM-7) - DCS does not guide a Sparrow from a Lua-only track.
 creators[devices.RADAR]       = { "avSimpleRadar", LockOn_Options.script_path .. "RADAR/apg67.lua" }
 creators[devices.CLICK]       = { "avLuaDevice", LockOn_Options.script_path .. "clickable_dev.lua" }
 creators[devices.RADAR_CTL]   = { "avLuaDevice", LockOn_Options.script_path .. "RADAR/apg67_ctl.lua" }

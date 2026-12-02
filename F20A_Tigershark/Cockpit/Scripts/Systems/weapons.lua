@@ -201,6 +201,7 @@ function SetCommand(command, value)
     -- right DDI stores-display pushbuttons (fig 1-61): PB-6/7/8 priority 1/2/3 weapon select, PB-10 gun
     -- select, PB-12 weapons step (STP)
     if command > DDI_R_PB0 and command <= DDI_R_PB0 + 20 then
+        if value ~= nil and value < 0.5 then return end      -- clickable release (default_button sends 1 then 0)
         local pb = command - DDI_R_PB0
         if pb >= 6 and pb <= 8 and st.master == 2 then
             local k = AG_KINDS[pb - 5]

@@ -60,6 +60,19 @@ local CMD = {   -- DCS iCommand ids (keyboard/joystick bindings in Input/)
 for _, c in pairs(CMD) do dev:listen_command(c) end
 for _, c in pairs(RDR_CMD) do dev:listen_command(c) end
 for n = 1, 20 do dev:listen_command(DDI_L_PB0 + n) end
+-- ---- world-data feed from Scripts/F20A_RadarExport.lua (DCS Export environment)
+local FEED_BEGIN, FEED_OBJ, FEED_F0, FEED_END = 4600, 4601, 4602, 4640
+for c = FEED_BEGIN, FEED_END do dev:listen_command(c) end
+local feed = { building = {}, objs = nil, t = -1e9, cur = nil, slot_of = {}, next_slot = 1 }
+local FEED_FIELDS = { "r", "az", "el", "vc", "rad", "hrel", "spd", "alt", "rcs", "flags", "id", "azb", "elb", "aspect" }
+local function feed_command(command, value)
+    if command == FEED_BEGIN then feed.building = {}; return true
+    elseif command == FEED_OBJ then feed.cur = {}; feed.building[math.floor(value + 0.5)] = feed.cur; return true
+    elseif command >= FEED_F0 and command < FEED_F0 + #FEED_FIELDS then
+        if feed.cur then feed.cur[FEED_FIELDS[command - FEED_F0 + 1]] = value end; return true
+    elseif command == FEED_END then feed.objs = feed.building; feed.t = feed.clock or 0; return true end
+    return false
+end
 for _, c in ipairs({ WPN_CMD.SCS_FWD, WPN_CMD.SCS_AFT, WPN_CMD.SCS_LEFT, WPN_CMD.SCS_RIGHT }) do dev:listen_command(c) end
 local P_WPN_MASTER = get_param_handle("WPN_MASTER")
 local function ag_mode() return (P_WPN_MASTER:get() or 0) > 1.5 end
@@ -138,7 +151,9 @@ end
 local function eff_prf()
     if st.mode == "VS" then return "HI" end
     if st.mode == "TWS" or st.mode == "AACQ" or st.mode == "STT" then return "MED" end
-    if st.prf == "AUTO" then return (st.elev < -1 * DEG) and "MED" or "LO" end   -- MC choice (ESTIMATE)
+    -- AUTO: the radar selects the PRF for the conditions (p 1-102). Low PRF only for clear look-up
+    -- (antenna above +3 deg), medium PRF otherwise (look-down capable). Threshold is an ESTIMATE.
+    if st.prf == "AUTO" then return (st.elev > 3 * DEG) and "LO" or "MED" end
     return st.prf
 end
 
@@ -163,7 +178,9 @@ end
 local PB_MAP = { [1] = RDR_CMD.PRF, [2] = RDR_CMD.VEL_REJECT, [5] = RDR_CMD.CHANNEL, [6] = RDR_CMD.BARS,
                  [10] = RDR_CMD.HISTORY, [11] = 104, [12] = 103, [17] = RDR_CMD.DECLUTTER, [19] = RDR_CMD.AZ_SCAN }
 function SetCommand(command, value)
+    if command >= FEED_BEGIN and command <= FEED_END then feed_command(command, value); return end
     if command > DDI_L_PB0 and command <= DDI_L_PB0 + 20 then
+        if value ~= nil and value < 0.5 then return end      -- clickable release (default_button sends 1 then 0)
         local pb = command - DDI_L_PB0
         if pb == 4 then                                   -- search mode select: RWS -> VS -> TWS (boxed)
             set_mode(({ RWS = "VS", VS = "TWS", TWS = "RWS" })[st.mode] or "RWS"); return
@@ -229,7 +246,29 @@ function SetCommand(command, value)
 end
 
 -- ---------------------------------------------------------------- contacts
+local function read_contacts_feed()
+    -- stable display slots per world object id (15 display slots, nearest objects first)
+    local list, used = {}, {}
+    for _, o in pairs(feed.objs) do
+        local slot = feed.slot_of[o.id]
+        if slot and not used[slot] then used[slot] = true; o.slot = slot end
+    end
+    for _, o in pairs(feed.objs) do
+        if not o.slot then
+            for k = 1, MAX_CONTACTS do if not used[k] then used[k] = true; o.slot = k; feed.slot_of[o.id] = k; break end end
+        end
+        if o.slot then
+            local fl = math.floor(o.flags or 0)
+            list[#list + 1] = { i = o.slot, r = o.r, az = o.az, el = o.el, fr = math.floor(fl / 2) % 2,
+                                vc = o.vc, rad = o.rad, hrel = o.hrel, gs = (o.spd or 0) * MS_TO_KT, rcs = o.rcs,
+                                masked = fl % 2 == 1, lookdown = math.floor(fl / 4) % 2 == 1, azb = o.azb, elb = o.elb,
+                                talt = o.alt, vx = 0, vz = 0 }
+        end
+    end
+    return list
+end
 local function read_contacts()
+    if feed.objs and (feed.clock or 0) - feed.t < 0.6 then return read_contacts_feed() end
     local list = {}
     for i = 1, MAX_CONTACTS do
         local r = C[i].rng:get()
@@ -259,13 +298,19 @@ end
 -- is the contact inside the current scan volume, PRF and velocity filters?
 local own_tas = 200
 -- target radial velocity relative to the ground (m/s, + closing): main-beam clutter notch test
-local function tgt_radial(c) return (c.vc or 0) - own_tas * math.cos(c.az) * math.cos(c.el) end
+local function tgt_radial(c)
+    if c.rad then return c.rad end                       -- true target doppler from the world feed
+    return (c.vc or 0) - own_tas * math.cos(c.az) * math.cos(c.el)
+end
 -- probability of detecting the contact in one beam dwell (ignores scan geometry)
 local function dwell_pd(c, own_alt_m, pitch)
     local prf = eff_prf()
     local tgt_alt = own_alt_m + c.r * math.sin(c.el + pitch)
     local look_down = (c.el + pitch) < -1 * DEG and tgt_alt < own_alt_m
+    if c.lookdown ~= nil then look_down = c.lookdown end   -- feed: LOS beyond the target meets terrain
+    if c.masked then return 0 end                         -- feed: terrain masking
     local r50 = look_down and R50_DOWN or R50_UP
+    if c.rcs then r50 = r50 * (math.max(0.01, c.rcs) / 5) ^ 0.25 end   -- radar equation: R ~ RCS^(1/4)
     if prf == "HI" then
         if (c.vc or 0) <= 0 then return 0 end                -- VS: closing targets only
         r50 = r50 * VS_GAIN
@@ -303,7 +348,6 @@ local function detectable(c, own_alt_m, pitch)
         if c.vc < 150 then return false end
     end
     if prf == "HI" and c.vc <= 0 then return false end              -- VS: closing targets only
-    if prf == "MED" and c.r > 0.85 * 80 * NM then return false end   -- medium PRF range (ESTIMATE)
     if (st.mode == "RWS") and c.gs < VREJ[st.vr_i] then return false end
     return true
 end
@@ -317,7 +361,8 @@ local function to_screen(c)
 end
 
 local function acquire(c, from)
-    st.lock = { az = c.az, el = c.el, r = c.r, vc = c.vc or 0, t_seen = st.t, vx = c.vx, vz = c.vz, from = from }
+    st.lock = { az = c.az, el = c.el, r = c.r, vc = c.vc or 0, t_seen = st.t, vx = c.vx, vz = c.vz, from = from,
+                hrel = c.hrel, gs = c.gs, azb = c.azb, elb = c.elb, talt = c.talt }
     st.coast = 0; st.reacq = 0
     if st.mode ~= "STT" then st.prev = st.mode end
     st.mode = "STT"
@@ -332,6 +377,7 @@ end
 local req_seen = 0
 function update()
     st.t = st.t + DT
+    feed.clock = st.t
     local wow = sensor.getWOW_LeftMainLandingGear and sensor.getWOW_LeftMainLandingGear() or 0
     st.on_ground = (wow or 0) > 0
     if st.power ~= "OFF" then st.warm = math.min(WARMUP_S, st.warm + DT) else st.warm = 0 end
@@ -423,7 +469,8 @@ function update()
             else
                 local c = d.c
                 if st.mode == "TWS" then   -- track file extrapolated in range
-                    c = { i = c.i, r = math.max(0, d.c.r - (d.c.vc or 0) * age), az = c.az, el = c.el, vc = c.vc, gs = c.gs, vx = c.vx, vz = c.vz, fr = c.fr }
+                    c = { i = c.i, r = math.max(0, d.c.r - (d.c.vc or 0) * age), az = c.az, el = c.el, vc = c.vc, gs = c.gs, vx = c.vx, vz = c.vz, fr = c.fr,
+                          hrel = c.hrel, rad = c.rad, azb = c.azb, elb = c.elb, talt = c.talt }
                 end
                 vis[#vis + 1] = c
             end
@@ -472,6 +519,7 @@ function update()
         if best and bd < 6 then
             L.vc = L.vc + ((best.vc or 0) - L.vc) * 0.2
             L.az, L.el, L.r, L.t_seen, L.vx, L.vz = best.az, best.el, best.r, st.t, best.vx, best.vz
+            L.hrel, L.gs, L.azb, L.elb, L.talt = best.hrel, best.gs, best.azb, best.elb, best.talt
             st.coast = 0; st.reacq = 0
         else
             st.coast = st.coast + DT
@@ -541,7 +589,7 @@ function update()
                 o.x:set(x); o.y:set(y); o.v:set(1)
                 if st.mode == "TWS" then
                     o.pri:set(rank)
-                    local rel = wrap_pi(math.atan2(c.vz, c.vx) - (-own_hdg))
+                    local rel = c.hrel and wrap_pi(c.hrel) or wrap_pi(math.atan2(c.vz, c.vx) - (-own_hdg))
                     o.trend:set(-math.floor(rel / (math.pi / 4) + 0.5) * (math.pi / 4))   -- nearest 45 deg
                     o.tv:set(1)
                     if rank == 2 then
@@ -599,7 +647,7 @@ function update()
         P.stt_x:set(clamp(L.az / (60 * DEG), -1, 1))
         P.stt_y:set(clamp(L.r / scale_m(), 0, 1))
         P.stt_az:set(L.az); P.stt_el:set(L.el)
-        local tkts = math.sqrt((L.vx or 0) ^ 2 + (L.vz or 0) ^ 2) * MS_TO_KT
+        local tkts = L.gs or math.sqrt((L.vx or 0) ^ 2 + (L.vz or 0) ^ 2) * MS_TO_KT
         local talt_ft = own_alt_m * 3.28084 + L.r * math.sin(L.el + pitch) * 3.28084
         -- target KCAS from TAS and target altitude (ISA density ratio)
         local sigma = (1 - 6.8756e-6 * talt_ft) ^ 4.2559
@@ -611,15 +659,16 @@ function update()
         get_param_handle("RDR_RC_V"):set(1); get_param_handle("RDR_RC_Y"):set(clamp(L.r / scale_m(), 0, 1))
         get_param_handle("RDR_RC_VC"):set(L.vc * MS_TO_KT)
         get_param_handle("RDR_DALT_V"):set(1); get_param_handle("RDR_DALT"):set(L.r * math.sin(L.el + pitch) * 3.28084)
-        local rel = wrap_pi(math.atan2(L.vz or 0, L.vx or 0) - (-own_hdg))
+        local rel = L.hrel and wrap_pi(L.hrel) or wrap_pi(math.atan2(L.vz or 0, L.vx or 0) - (-own_hdg))
         get_param_handle("RDR_STT_TREND"):set(-math.floor(rel / (math.pi / 4) + 0.5) * (math.pi / 4))
         -- STT auto range: keep the target between 1/4 and 3/4 of the scale (p 1-117 "automatically selects range")
         if L.r > 0.9 * scale_m() and st.range_i < #RANGES then st.range_i = st.range_i + 1
         elseif L.r < 0.4 * scale_m() and st.range_i > 1 then st.range_i = st.range_i - 1 end
         -- HUD target designator (milliradians from the boresight, clamped to the HUD field)
         P.hud_td_v:set(1)
-        P.hud_td_x:set(clamp(L.az * 1000, -140, 140))
-        P.hud_td_y:set(clamp(L.el * 1000, -120, 140))
+        -- HUD target locator box on the body-frame line of sight (feed) or the antenna angles
+        P.hud_td_x:set(clamp((L.azb or L.az) * 1000, -190, 190))
+        P.hud_td_y:set(clamp((L.elb or L.el) * 1000, -200, 190))
         P.hud_rng:set(L.r / NM)
         P.hud_vc:set(L.vc * MS_TO_KT)
     else

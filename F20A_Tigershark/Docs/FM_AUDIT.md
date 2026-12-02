@@ -224,3 +224,16 @@ and checks that nothing drawn leaves the glass or the display face. It writes PN
   - Target RCS is not available from DCS, so every contact is treated as a fighter.
   - The beam and scan rate, bar spacing and the VS gain are ESTIMATES.
   - The source figures are secondary aggregators: cmano-db and armedconflicts.
+
+### 8.3 Custom radar (avLuaDevice) and the DDI pushbutton clickables
+- **Radar device:** `RADAR_CTL` (an `avLuaDevice`) is the radar.
+- **World data:** it comes from `Scripts/F20A_RadarExport.lua`. That script runs in DCS's Export environment, the only place world objects are readable, using `LoGetWorldObjects`, `LoGetSelfData` and `LoGetAltitude`. It sends:
+  - range, the stabilised and body-frame angles, and closure;
+  - the target's ground doppler and track;
+  - RCS by type (ESTIMATED table);
+  - a terrain-masking flag and a ground-background flag.
+
+  Transport is `GetDevice(4):SetCommand()`, commands 4600–4640.
+- **`avSimpleRadar`:** kept only as the fallback contact source and as the semi-active illuminator.
+- **Tests:** `Tools/sim/test_radar_feed.lua` runs the Export script against the controller. It checks that a B-52 is seen at 70 nm while an F-16 is not, that terrain masks a target behind a ridge, and that a beaming target drops into the notch.
+- **DDI pushbuttons:** clickable elements `PNT_DDI_L_PB01..20` and `PNT_DDI_R_PB01..20` animate args 1500–1519 (left) and 1520–1539 (right). They take effect once the model contains nodes with those names.

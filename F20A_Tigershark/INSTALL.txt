@@ -26,3 +26,11 @@ The module QuickStart list contains three missions, all on Caucasus (the free ma
 
 VALIDATION STATUS
 The archive has been CRC-checked; all Lua source files pass Lua syntax compilation; and a mocked DCS API test passes the declared plugin metadata and registration call sequence. This environment cannot run DCS World itself. A real launch, tile display, Mission Editor listing and player spawn have not been proven.
+
+APG-67 RADAR WORLD FEED (recommended)
+  The radar is a custom Lua radar. It reads the world through DCS's Export environment:
+  1. Copy  Scripts\F20A_RadarExport.lua  (from this mod) to  Saved Games\DCS\Scripts\F20A_RadarExport.lua
+  2. Add this line at the END of  Saved Games\DCS\Scripts\Export.lua  (create the file if needed):
+         dofile(lfs.writedir() .. [[Scripts\F20A_RadarExport.lua]])
+  Without it (or on servers that disable world-object export) the radar falls back to DCS's simple radar
+  contacts; everything else still works, but without per-type RCS and terrain masking.
