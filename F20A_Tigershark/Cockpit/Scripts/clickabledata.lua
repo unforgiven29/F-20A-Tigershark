@@ -12,7 +12,7 @@ use_pointer_name = true
 anim_speed_default = 16
 
 elements = {}
-for _, sw in ipairs(SWITCH_TABLE) do
+for _i, sw in ipairs(SWITCH_TABLE) do
     if sw.kind == "button" then
         elements[sw.name] = default_button(_(sw.hint), devices.CLICK, device_commands[sw.name], sw.arg)
     elseif sw.kind == "knob" then

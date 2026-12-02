@@ -89,7 +89,9 @@ dofile(current_mod_path .. "/UnitPayloads/F20A.lua")
 dofile(current_mod_path .. "/Views.lua")
 make_view_settings(aircraft_ID, ViewSettings, SnapViews)
 
--- APG-67 radar world feed: install / refresh Scripts\F20A_RadarExport.lua in Saved Games (guarded, never fatal)
-pcall(dofile, current_mod_path .. "/Scripts/install_radar_export.lua")
-
 plugin_done()
+
+-- APG-67 radar world feed: install / refresh Scripts\F20A_RadarExport.lua in Saved Games. The plugin environment
+-- has no pcall (an error here used to abort the whole entry.lua before plugin_done), so this runs last and only
+-- where the functions it needs exist; otherwise use Scripts\INSTALL_RADAR_FEED.bat.
+if pcall and io and lfs then pcall(dofile, current_mod_path .. "/Scripts/install_radar_export.lua") end

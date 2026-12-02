@@ -1,17 +1,22 @@
 -- Shared F-20A HOTAS / weapons / radar bindings for the keyboard and joystick profiles.
--- Usage (from Input/<device>/default.lua):  F20A_BIND(res, with_keys)
-local cockpit = folder .. "../../Cockpit/Scripts/"
-dofile(cockpit .. "devices.lua")
-dofile(cockpit .. "weapon_commands.lua")
+-- Usage (from Input/<device>/default.lua):
+--     local F20A_BIND = dofile(folder .. "../f20a_bindings.lua")
+--     F20A_BIND(res, with_keys, folder, _)
+-- DCS gives `folder` and the translation function `_` only to the profile file itself, not to files it
+-- dofile()s, so both are passed in.
 
 -- base-profile commands that would bypass the F-20A weapons system (native gun fire / pickle)
 local NATIVE_FIRE = { [84] = true, [85] = true, [350] = true, [351] = true }
 
 local function k(key, mods) return { { key = key, reformers = mods } } end
 
-function F20A_BIND(res, keys)
+local function F20A_BIND(res, keys, folder, tr)
+    local _ = tr or function(x) return x end
+    local cockpit = folder .. "../../Cockpit/Scripts/"
+    dofile(cockpit .. "devices.lua")
+    dofile(cockpit .. "weapon_commands.lua")
     local kept = {}
-    for _, c in ipairs(res.keyCommands) do
+    for _k, c in ipairs(res.keyCommands) do
         if not (NATIVE_FIRE[c.down] or NATIVE_FIRE[c.up] or NATIVE_FIRE[c.pressed]) then kept[#kept + 1] = c end
     end
     res.keyCommands = kept
@@ -85,7 +90,7 @@ function F20A_BIND(res, keys)
         list[#list + 1] = { nil, down = DDI_L_PB0 + n, dev = devices.DDI, name = _('Left DDI PB-') .. n, cat = _('DDI (F-20A)') }
         list[#list + 1] = { nil, down = DDI_R_PB0 + n, dev = devices.DDI, name = _('Right DDI PB-') .. n, cat = _('DDI (F-20A)') }
     end
-    for _, b in ipairs(list) do
+    for _k, b in ipairs(list) do
         local e = { down = b.down, up = b.up, pressed = b.pressed, cockpit_device_id = b.dev,   -- nil dev = flight model command
                     value_down = 1, value_up = 0, value_pressed = 1, name = b.name, category = b.cat }
         if keys then e.combos = b[1] end
@@ -93,7 +98,7 @@ function F20A_BIND(res, keys)
     end
     -- DCS refuses an input profile in which two key commands are the same command: keep the first of each
     local seen, kept2 = {}, {}
-    for _, c in ipairs(res.keyCommands) do
+    for _k, c in ipairs(res.keyCommands) do
         local h = table.concat({ tostring(c.down), tostring(c.up), tostring(c.pressed), tostring(c.cockpit_device_id),
                                  tostring(c.value_down), tostring(c.value_up), tostring(c.value_pressed) }, "|")
         if not seen[h] then seen[h] = true; kept2[#kept2 + 1] = c end
@@ -101,3 +106,4 @@ function F20A_BIND(res, keys)
     res.keyCommands = kept2
     return res
 end
+return F20A_BIND

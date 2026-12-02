@@ -161,9 +161,10 @@ function update()
     local lat, lon = nil, nil
     if lo_to_geo_coords then
         local ok, a, b = pcall(lo_to_geo_coords, o.x, o.z)
-        if ok and a then lat, lon = a, b end
+        if ok and type(a) == "table" then lat, lon = a.lat or a[1], a.lon or a[2]     -- { lat, lon } table
+        elseif ok and type(a) == "number" then lat, lon = a, b end
     end
-    lat, lon = lat or 0, lon or 0
+    lat, lon = tonumber(lat) or 0, tonumber(lon) or 0
     P_INS.lat_h:set(lat >= 0 and 1 or -1); P_INS.lon_h:set(lon >= 0 and 1 or -1)
     local alat, alon = math.abs(lat), math.abs(lon)
     P_INS.lat_d:set(math.floor(alat)); P_INS.lat_m:set((alat % 1) * 60)

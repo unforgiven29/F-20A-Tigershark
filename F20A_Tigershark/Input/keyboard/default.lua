@@ -17,6 +17,6 @@ join(res.keyCommands, {
     { combos = { { key = ';' } }, pressed = iCommandPlaneRadarUp,    up = iCommandPlaneRadarStop, name = _('Radar Cursor Up (Range +)'),   category = _('Radar (APG-67)') },
     { combos = { { key = '.' } }, pressed = iCommandPlaneRadarDown,  up = iCommandPlaneRadarStop, name = _('Radar Cursor Down (Range -)'), category = _('Radar (APG-67)') },
 })
-dofile(folder .. "../f20a_bindings.lua")
-F20A_BIND(res, true)
+local F20A_BIND = dofile(folder .. "../f20a_bindings.lua")
+F20A_BIND(res, true, folder, _)
 return res
