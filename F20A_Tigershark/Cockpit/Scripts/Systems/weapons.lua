@@ -466,7 +466,7 @@ function SetCommand(command, value)
     end
     if command == WPN_CMD.MASTER_ARM_TOGGLE then st.arm = not st.arm
     elseif command == WPN_CMD.AA_GUN then select_aa(1)
-    elseif command == WPN_CMD.AA_SRM then select_aa(2)
+    elseif command == WPN_CMD.AA_SRM or command == WPN_CMD.AA_SRM_LEFT then select_aa(2)
     elseif command == WPN_CMD.AA_MRM then select_aa(3)
     elseif command == WPN_CMD.AG_MODE then select_ag()
     elseif command == WPN_CMD.NAV_MODE then st.master = 0; st.sel = 0; st.station = 0; st.code = 0

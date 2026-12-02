@@ -21,6 +21,7 @@ WPN_CMD = {
     SCS_RIGHT = 4017,            -- A/A: AUTO ACQ super search   A/G: designator to right DDI
     TDC_DEPRESS = 4018,          -- throttle TDC depress: A/G designate (A/A lock is iCommandPlaneChangeLock)
     CAS_RESET = 4019,            -- stick CAS reset paddle (cosmetic: CAS failures are not simulated)
+    AA_SRM_LEFT = 4025,          -- weapon select hat LEFT (F/A-18 Sidewinder position): same as DOWN (own id: DCS rejects duplicate bindings)
     TDC_LEFT = 4020, TDC_RIGHT = 4021, TDC_UP = 4022, TDC_DOWN = 4023, TDC_STOP = 4024,   -- HUD designator slew
 }
 RDR_CMD = {

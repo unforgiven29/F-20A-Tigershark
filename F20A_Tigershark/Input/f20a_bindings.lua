@@ -24,15 +24,10 @@ function F20A_BIND(res, keys)
         { k('1', { 'LShift' }), down = WPN_CMD.AA_GUN, dev = W, name = _('Weapon Select Hat AFT - Guns'), cat = cat_h },
         { k('2', { 'LShift' }), down = WPN_CMD.AA_SRM, dev = W, name = _('Weapon Select Hat DOWN (press) - AIM-9'), cat = cat_h },
         { k('3', { 'LShift' }), down = WPN_CMD.AA_MRM, dev = W, name = _('Weapon Select Hat FORWARD - Missile (AIM-7 / AIM-9)'), cat = cat_h },
-        { nil, down = WPN_CMD.AA_SRM, dev = W, name = _('Weapon Select Hat LEFT - AIM-9 (F/A-18 position, same as DOWN)'), cat = cat_h },
+        { nil, down = WPN_CMD.AA_SRM_LEFT, dev = W, name = _('Weapon Select Hat LEFT - AIM-9 (F/A-18 position, same as DOWN)'), cat = cat_h },
         -- stick pitch / aileron trim button (4-way hat) and YAW TRIM knob: flight-model commands, rate while held
-        -- iCommandPlaneTrimUp (95) = nose up in this flight model (same sign as PitchUp)
-        { k('.', { 'RCtrl' }), pressed = 95, name = _('Stick Trim Hat - Nose Up'), cat = cat_h },
-        { k(';', { 'RCtrl' }), pressed = 96, name = _('Stick Trim Hat - Nose Down'), cat = cat_h },
-        { k(',', { 'RCtrl' }), pressed = 93, name = _('Stick Trim Hat - Left Wing Down'), cat = cat_h },
-        { k('/', { 'RCtrl' }), pressed = 94, name = _('Stick Trim Hat - Right Wing Down'), cat = cat_h },
-        { k('Z', { 'RCtrl' }), pressed = 98, name = _('YAW TRIM knob - Left'), cat = _('Systems') },
-        { k('X', { 'RCtrl' }), pressed = 99, name = _('YAW TRIM knob - Right'), cat = _('Systems') },
+        -- stick trim hat / YAW TRIM knob: use DCS's own "Trim: ..." bindings (iCommandPlaneTrim*, already in the base
+        -- profile; adding them again would duplicate those commands and DCS rejects the whole profile)
         { k('4', { 'LShift' }), down = WPN_CMD.AG_MODE, dev = W, name = _('A/G Mode Select (step station)'), cat = cat_h },
         { k('5', { 'LShift' }), down = WPN_CMD.NAV_MODE, dev = W, name = _('NAV Master Mode'), cat = cat_h },
         { k('C', { 'LShift' }), down = WPN_CMD.CAGE_TOGGLE, dev = W, name = _('Missile Cage / Uncage (AIM-9)'), cat = cat_h },
@@ -96,5 +91,13 @@ function F20A_BIND(res, keys)
         if keys then e.combos = b[1] end
         res.keyCommands[#res.keyCommands + 1] = e
     end
+    -- DCS refuses an input profile in which two key commands are the same command: keep the first of each
+    local seen, kept2 = {}, {}
+    for _, c in ipairs(res.keyCommands) do
+        local h = table.concat({ tostring(c.down), tostring(c.up), tostring(c.pressed), tostring(c.cockpit_device_id),
+                                 tostring(c.value_down), tostring(c.value_up), tostring(c.value_pressed) }, "|")
+        if not seen[h] then seen[h] = true; kept2[#kept2 + 1] = c end
+    end
+    res.keyCommands = kept2
     return res
 end
