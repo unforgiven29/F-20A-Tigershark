@@ -1,0 +1,5 @@
+Northrop F-20A Tigershark
+
+Single-seat, single-engine lightweight fighter developed by Northrop from the F-5E in the early 1980s, powered by one General Electric F404-GE-100 (about 76.5 kN with afterburner). Three prototypes flew; the type did not enter production.
+
+This community module is standalone: own external model, cockpit with HUD and instruments, and a custom External Flight Model. No other DCS module is required. Unarmed in this version.

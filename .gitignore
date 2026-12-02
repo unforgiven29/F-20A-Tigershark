@@ -1,0 +1,5 @@
+*.blend
+*.blend1
+*.bak
+__pycache__/
+EFM/build/

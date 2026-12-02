@@ -1,0 +1,231 @@
+{
+  "module": "F20A_Tigershark",
+  "version": "0.7.5",
+  "files": [
+    {
+      "path": "BUILD_NOTES.txt",
+      "size": 1034,
+      "sha256": "08935219af14811f97a335586b456b126b44bd253dd35e1322ec84bf0f219664"
+    },
+    {
+      "path": "Cockpit/README.txt",
+      "size": 291,
+      "sha256": "4009d650a4373fbef82d5e19a6464825675bf3f5eea3fd4529a4e0fbf286e39a"
+    },
+    {
+      "path": "Config/README.txt",
+      "size": 206,
+      "sha256": "fef3db040301fef911d8cf1d3ecc87866855c72bc9e63c1019bceb9294fb48c1"
+    },
+    {
+      "path": "Config/aircraft.lua",
+      "size": 642,
+      "sha256": "dbabbc3f2d64873288541947fe42c04ff05bbb6556d038efb3eec4ce0c1a4719"
+    },
+    {
+      "path": "Docs/DCS_INTEGRATION.md",
+      "size": 2489,
+      "sha256": "57cd8e48b5bd8ad158c4ca4d7527dbf5168bbf784326c22a274e9d529a914b0a"
+    },
+    {
+      "path": "Docs/LOG_ANALYSIS_0_7_3.md",
+      "size": 1586,
+      "sha256": "debe78e60d58e998614d6f6a5b0daa303ff259923a1abcfd232811d3b85a321d"
+    },
+    {
+      "path": "Docs/LOG_ANALYSIS_0_7_4.md",
+      "size": 1369,
+      "sha256": "5a94a022803e8dcdc5a6b2f78786dab6fda396ced6fa8c6bee09cfe89290c228"
+    },
+    {
+      "path": "Docs/LOG_ANALYSIS_0_7_5.md",
+      "size": 1415,
+      "sha256": "13c70d34f598bc7b3091185f9b9e636539c8f8ec9a8f46884ff650b085f160f0"
+    },
+    {
+      "path": "Docs/TEST_CHECKLIST.md",
+      "size": 630,
+      "sha256": "039c4947f8698be15240e0493bac0407432feb60445c29532ea7f1f714a96565"
+    },
+    {
+      "path": "Docs/TEST_STATUS_0_7.md",
+      "size": 1099,
+      "sha256": "81ef5879d4a080dbb706596a6602ac075b419bdd712762be3022847e437f9f33"
+    },
+    {
+      "path": "Docs/TEST_STATUS_0_7_2.md",
+      "size": 1004,
+      "sha256": "fc473d59cb99c7190bb0ddfe6deab06828f2a653d9a50a6020305f5ed22e3f2e"
+    },
+    {
+      "path": "Encyclopedia/Plane/F20A.txt",
+      "size": 167,
+      "sha256": "1f2913d5bd07c0bcffd7c7d05e571df90f65e0c32b40252fa561a056d2571094"
+    },
+    {
+      "path": "F20A.lua",
+      "size": 12278,
+      "sha256": "4318ad3a7d649284c176cc6979e0420447a6b7afbf42580509332592114ab073"
+    },
+    {
+      "path": "F20A.png",
+      "size": 9296,
+      "sha256": "1b904060f51ad55f5d2c4688c474d3434b95e6552cff8fe97500b5ef60d6e0f9"
+    },
+    {
+      "path": "INSTALL.txt",
+      "size": 1819,
+      "sha256": "f992456435ee73edbefb77a25b7222bfd210625425b52d0d03e06a33b92c7cad"
+    },
+    {
+      "path": "Input/joystick/default.lua",
+      "size": 94,
+      "sha256": "476ec11532cf5bc6f39141352dbee781927a8d7b802a3b3f986335e8f0b3a68b"
+    },
+    {
+      "path": "Input/keyboard/default.lua",
+      "size": 94,
+      "sha256": "24008027c5108c92268ca5185f06e1a1944d8915aec8c07ad8ec9e0471bed1dd"
+    },
+    {
+      "path": "Input/mouse/default.lua",
+      "size": 91,
+      "sha256": "61d662df3fe35622e3c0301e43077924f0278ad2fe9ba0f9ff0a371a7a860cf4"
+    },
+    {
+      "path": "Input/name.lua",
+      "size": 29,
+      "sha256": "0773b19e7b64a278fd7400012d008d2855517b721be286002ec97da3af5663ba"
+    },
+    {
+      "path": "Liveries/README.txt",
+      "size": 83,
+      "sha256": "7e4d32d44c6d90d7f6e0f07f71b5697a52e2bbb43f7597402495f990012a6193"
+    },
+    {
+      "path": "Missions/QuickStart/F-20A - Caucasus - Dynamic Spawn Range.miz",
+      "size": 9097,
+      "sha256": "eb113f666612f275542afcc6bec1a572d2bc2c823877d97bcdfb7fdee7e77fa2"
+    },
+    {
+      "path": "Missions/QuickStart/F-20A - Caucasus - Formation Flight.miz",
+      "size": 9200,
+      "sha256": "ebf7a7a4ab9f0476cc22bf74197e79ab41547fa7ca9ebc4df7d16d7bc85f4dc1"
+    },
+    {
+      "path": "Missions/QuickStart/F-20A - Caucasus - Free Flight.miz",
+      "size": 3952,
+      "sha256": "53a104bb521423ca50f2886350c416c8c90a2ae6169500c6e97ddb53db81cb5f"
+    },
+    {
+      "path": "Missions/QuickStart/quickstart.lua",
+      "size": 514,
+      "sha256": "95ad3ea1483528eeb21e6f73f8d833dcff2b297b719a4c7553e97455ea965f50"
+    },
+    {
+      "path": "Missions/README.md",
+      "size": 813,
+      "sha256": "56c08ef002a556e367413737a9caf4f33cdf69b422ebed0286a8edf62075b482"
+    },
+    {
+      "path": "Missions/Single/F-20A Dynamic Spawn Test.miz",
+      "size": 9160,
+      "sha256": "d7ec43992a0f966c8d7411441fdabecfe9e10cecc269a5f2510b1edb4b1f8c9a"
+    },
+    {
+      "path": "Options/README.txt",
+      "size": 81,
+      "sha256": "4770a295e6d6d14fd6f5ef4d0a849a9a6252fec62fc36a40531957ede5e8b4b2"
+    },
+    {
+      "path": "README.md",
+      "size": 2177,
+      "sha256": "a0bf5d16ac9bead56771ebd920085942804f55a1ae9ee717aeb854b0fd47e1a9"
+    },
+    {
+      "path": "Shapes/README.txt",
+      "size": 184,
+      "sha256": "81ef4344a9b2802559a528c5cc6fcd6f8936f8a1b494fbd8a348cb438db20db4"
+    },
+    {
+      "path": "Skins/1/ME/BackGround-F-20A.png",
+      "size": 51816,
+      "sha256": "fc4814a9bb9f5ec20ee6a31b2052159dd048934ba70f1758057461dff8ae6e1c"
+    },
+    {
+      "path": "Skins/1/ME/MainMenuLogo.png",
+      "size": 8378,
+      "sha256": "005d3f34c8fc384909e6b83b88a8cf7ee316154fb75229accf0c81338801f678"
+    },
+    {
+      "path": "Skins/1/ME/base-menu-window.png",
+      "size": 12795,
+      "sha256": "1b239379013d953e016fe22a9479b6f31c5d28052223062a799c58453762dd82"
+    },
+    {
+      "path": "Skins/1/ME/briefing-map-default.png",
+      "size": 12216,
+      "sha256": "c16d916bc904788b1b503aa04c96d756fce4ef8c6b626f31d2039bf46a82c1ff"
+    },
+    {
+      "path": "Skins/1/ME/loading-window.png",
+      "size": 13881,
+      "sha256": "68b25310a87d4aaff7789dc2aed82f5771a05c79962f635231aa9c4c7fee7791"
+    },
+    {
+      "path": "Skins/1/icon 76x76.png",
+      "size": 3579,
+      "sha256": "840b7cf934e444bf53aeef6be1a1aac48e7398a4e54cb85023575be9241767c5"
+    },
+    {
+      "path": "Skins/1/icon-38x38.png",
+      "size": 1520,
+      "sha256": "ecd2bb9fc015945e51b3d5b9200f2f94aedaecb40bc0691e243e0aed77c86616"
+    },
+    {
+      "path": "Skins/1/icon.png",
+      "size": 11890,
+      "sha256": "52abbe6b3e674a1a94bfd9d60e31f4d689787301de848475b53b324bb6e38bd8"
+    },
+    {
+      "path": "Skins/1/icon_active.png",
+      "size": 12303,
+      "sha256": "ef4c58c35a9b23a8e1bc7838721e560231b1b9bf6e815010f64f127a74aa4896"
+    },
+    {
+      "path": "Skins/1/icon_buy.png",
+      "size": 11201,
+      "sha256": "7a41d9bfc0abdd3a96e25d34b00fe33b950ff921c390a98d7046809a3f727b89"
+    },
+    {
+      "path": "Skins/1/icon_select.png",
+      "size": 12108,
+      "sha256": "063d937773a9def209cbe74b54956a56243ea592bc7a0f86dd03e8e33001a23d"
+    },
+    {
+      "path": "Textures/README.txt",
+      "size": 129,
+      "sha256": "caff54b723da8a5798319b47d19540126c974077cddce5cc51f2e778ec153341"
+    },
+    {
+      "path": "UnitPayloads/F20A.lua",
+      "size": 138,
+      "sha256": "a4e8bf2953a8665ee514b6cf04f46a6fcd6d6a85db41ec005fe0455d54acf66a"
+    },
+    {
+      "path": "Views.lua",
+      "size": 1171,
+      "sha256": "0a09eac20a367891de8babbc1660732161b1ba8395f6fa5d6aa18f5316963ebe"
+    },
+    {
+      "path": "comm.lua",
+      "size": 307,
+      "sha256": "e356f70560f9e8030820700622f736b2b074bfa44f628016d0956ab4c9a38dca"
+    },
+    {
+      "path": "entry.lua",
+      "size": 3677,
+      "sha256": "9d632fbff2a53d6f0f9c401a1b36c673fc15bf90eff9fb906dbc652cc2de3f6c"
+    }
+  ]
+}

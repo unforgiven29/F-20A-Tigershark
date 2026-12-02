@@ -1,0 +1,28 @@
+F-20A TIGERSHARK — DCS REGISTRATION REBUILD 0.7.5
+
+INSTALL (DRAG AND DROP)
+
+1. Close DCS completely.
+2. Move any older F20A_Tigershark folder out of:
+   C:\Users\nunes\Saved Games\DCS\Mods\aircraft\
+3. Extract this package's F20A_Tigershark folder into:
+   C:\Users\nunes\Saved Games\DCS\Mods\aircraft\
+   (The Direct-Extract package can instead be extracted into C:\Users\nunes\Saved Games\DCS\.)
+4. Start DCS normally. No Module Manager activation is part of this install procedure.
+5. Check for F20A in Mission Editor: BLUE > USA > Airplane.
+6. Open Instant Action, select F-20A Tigershark, and choose one of the three Caucasus missions.
+
+DEPENDENCY
+No other DCS module is required. The aircraft ships its own external model, cockpit and flight model (bin/F20A_EFM.dll).
+
+LIMITATIONS
+Current limits: unarmed, no radar/RWR/radio device, no clickable cockpit, simple colour materials. Flight-model and model data are engineering estimates from public F-20A figures.
+
+RECOVERY
+If DCS crashes or fails to load after installation, close DCS and move F20A_Tigershark back out of Mods\aircraft before restarting.
+
+INSTANT ACTION MISSIONS
+The module QuickStart list contains three missions, all on Caucasus (the free map): Free Flight, Formation Flight and Dynamic Spawn Range.
+
+VALIDATION STATUS
+The archive has been CRC-checked; all Lua source files pass Lua syntax compilation; and a mocked DCS API test passes the declared plugin metadata and registration call sequence. This environment cannot run DCS World itself. A real launch, tile display, Mission Editor listing and player spawn have not been proven.

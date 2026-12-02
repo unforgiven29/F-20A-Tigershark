@@ -1,0 +1,626 @@
+// F-20A Tigershark External Flight Model (EFM) for DCS World
+// ---------------------------------------------------------------------------
+// 6-DOF aerodynamics + single General Electric F404-GE-100.
+//
+// Calibrated (see EFM/test/perf_check.cpp) against published F-20A figures:
+//   * max speed            Mach 2.1 at 36,000 ft (clean)
+//   * initial climb        ~52,800 ft/min at sea level (combat weight, max AB)
+//   * service ceiling      ~55,000 ft (100 ft/min residual climb)
+//   * load limit           +9 g
+//   * engine               17,000 lbf (75.6 kN) max AB, ~10,600 lbf (47.2 kN) MIL, SL static
+// Geometry: S = 18.6 m^2, b = 8.13 m, MAC = 2.36 m. Masses from Config/aircraft.lua.
+// Aero coefficients are engineering estimates for an F-5-family planform; the
+// performance figures above are what has been matched.
+//
+// Body axes (DCS): X forward, Y up, Z right.
+//   +Mx = roll right, +Mz = pitch nose-up, +My = yaw nose-LEFT.
+// ---------------------------------------------------------------------------
+#include <cmath>
+#include <cstddef>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <algorithm>
+#include <set>
+
+#define EXPORT_ED_FM_PHYSICS_IMP extern "C" __declspec(dllexport)
+#include "FM/wHumanCustomPhysicsAPI_ImplementationDeclare.h"
+
+namespace f20 {
+
+constexpr double PI = 3.14159265358979323846;
+constexpr double DEG = PI / 180.0;
+constexpr double RHO0 = 1.225;
+constexpr double G0 = 9.80665;
+
+// ---------------- Airframe geometry ----------------
+constexpr double S_REF = 18.6;
+constexpr double B_REF = 8.13;
+constexpr double C_REF = 2.36;
+
+// ---------------- Engine: F404-GE-100 ----------------
+constexpr double T_AB_SLS = 75600.0;   // N, 17,000 lbf
+constexpr double T_MIL_SLS = 47200.0;  // N, ~10,600 lbf
+constexpr double T_IDLE_SLS = 3200.0;  // N
+constexpr double TSFC_MIL = 2.30e-5;   // kg/(N s)  (0.81 lb/lbf/h)
+constexpr double TSFC_AB = 5.00e-5;    // kg/(N s)  (1.77 lb/lbf/h)
+constexpr double MAX_INTERNAL_FUEL = 2291.0;   // 5,050 lb (Northrop)
+
+template <class T> T clamp(T v, T lo, T hi) { return std::max(lo, std::min(hi, v)); }
+inline double lerp(double a, double b, double t) { return a + (b - a) * t; }
+
+double table(const double* xs, const double* ys, int n, double x) {
+    if (x <= xs[0]) return ys[0];
+    if (x >= xs[n - 1]) return ys[n - 1];
+    for (int i = 1; i < n; ++i)
+        if (x < xs[i]) return lerp(ys[i - 1], ys[i], (x - xs[i - 1]) / (xs[i] - xs[i - 1]));
+    return ys[n - 1];
+}
+
+double approach(double v, double target, double rate, double dt) {
+    double d = target - v, s = rate * dt;
+    return (std::fabs(d) <= s) ? target : v + (d > 0 ? s : -s);
+}
+
+// ======================= Aerodynamic data (per Mach) =======================
+const double M_BP[] = { 0.0, 0.4, 0.6, 0.8, 0.9, 0.95, 1.0, 1.05, 1.1, 1.2, 1.4, 1.6, 1.8, 2.0, 2.2, 2.5 };
+constexpr int NM = sizeof(M_BP) / sizeof(M_BP[0]);
+// zero-lift drag (clean), incl. wave drag of the area-ruled F-20 fuselage
+double CD0_T[NM] = { 0.0175, 0.0175, 0.0176, 0.0182, 0.0200, 0.0245, 0.0330, 0.0375, 0.0385, 0.0380,
+                     0.0360, 0.0340, 0.0322, 0.0306, 0.0300, 0.0300 };
+// lift-curve slope, per rad
+const double CLA_T[NM] = { 3.50, 3.55, 3.65, 3.90, 4.05, 4.10, 4.00, 3.80, 3.60, 3.30, 2.90, 2.55, 2.30, 2.10, 1.95, 1.75 };
+// induced-drag factor k (CD = CD0 + k CL^2)
+const double K_T[NM] = { 0.120, 0.120, 0.122, 0.128, 0.135, 0.145, 0.165, 0.185, 0.200, 0.225, 0.265, 0.305,
+                         0.345, 0.385, 0.425, 0.48 };
+// static pitch stability Cm_alpha (per rad), aft shift of the aerodynamic centre when supersonic
+const double CMA_T[NM] = { -0.30, -0.30, -0.31, -0.34, -0.38, -0.44, -0.55, -0.68, -0.78, -0.85, -0.88, -0.86,
+                           -0.82, -0.78, -0.74, -0.70 };
+// stabilator pitch effectiveness Cm_de (per rad)
+const double CMDE_T[NM] = { -1.10, -1.10, -1.12, -1.15, -1.15, -1.10, -0.95, -0.85, -0.80, -0.74, -0.66, -0.58,
+                            -0.52, -0.47, -0.43, -0.40 };
+// max lift coefficient (clean) - F-20 LE/TE manoeuvre flaps scheduled automatically
+const double CLMAX_T[NM] = { 1.55, 1.55, 1.46, 1.30, 1.18, 1.10, 1.05, 1.02, 1.00, 0.98, 0.95, 0.92, 0.90, 0.88,
+                             0.86, 0.84 };
+
+// ======================= Engine thrust model =======================
+// Mattingly installed-thrust lapse for an afterburning low-bypass turbofan:
+//   theta0 = (T/T_SL)(1 + 0.2 M^2),  delta0 = (p/p_SL)(1 + 0.2 M^2)^3.5
+//   MAX: T/T_SLS = delta0 * (1 - K_AB  * (theta0 - TR)/theta0)   for theta0 > TR, else delta0
+//   MIL: T/T_SLS = delta0 * (1 - K_MIL * (theta0 - TR)/theta0)   for theta0 > TR, else delta0
+// TR (throttle ratio), K_* and the installation factor are calibrated by EFM/test/perf_check.
+double TR = 1.031, K_AB = 2.159, K_MIL = 3.8, INSTALL = 0.882;   // fitted by perf_check (Northrop data)
+double RE_X = 0.0;   // extra high-altitude (low-Reynolds) loss above the tropopause: (p/p11)^RE_X
+double CD0_SUB_SCALE = 1.021, CD0_SUP_SCALE = 1.348;   // fitted by perf_check (Northrop data)
+double CAS_KP = 0.0, CAS_KI = 0.010, CAS_KQ = 0.60;   // pitch CAS gains (tuned by dyn_check)
+double K_SCALE = 1.315;   // induced-drag scale, fitted to the 11.1 deg/s sustained turn   // fitted by perf_check
+
+double thrust_ratio(double mach, double p, double T, bool ab) {
+    double tt = 1.0 + 0.2 * mach * mach;
+    double theta0 = (T / 288.15) * tt;
+    double delta0 = (p / 101325.0) * std::pow(tt, 3.5);
+    double k = ab ? K_AB : K_MIL;
+    double r = (theta0 > TR) ? delta0 * (1.0 - k * (theta0 - TR) / theta0) : delta0;
+    double re = (p < 22632.0) ? std::pow(p / 22632.0, RE_X) : 1.0;
+    return std::max(0.0, r) * INSTALL * re;
+}
+
+// ======================= State =======================
+struct Vec3 { double x = 0, y = 0, z = 0; };
+
+struct State {
+    double rho = RHO0, a = 340.3, alt = 0, temp = 288.15, press = 101325.0, ground_h = 0;
+    Vec3 v_body, wind_body, omega;
+    double alpha = 0, beta = 0, V = 0, mach = 0, qbar = 0;
+    double mass = 7300;
+    Vec3 cg;
+
+    double in_pitch = 0, in_roll = 0, in_yaw = 0, in_throttle = 0;
+    double trim_pitch = 0, trim_roll = 0, trim_yaw = 0;
+    double kb_pitch = 0, kb_roll = 0, kb_yaw = 0;
+    double brake_l = 0, brake_r = 0, brake_kb = 0;
+
+    double stab = 0, ail = 0, rud = 0, lef = 0;
+    double gear_cmd = 1, gear = 1;
+    double flap_cmd = 0, flap = 0;
+    double sbrake_cmd = 0, sbrake = 0;
+    bool engine_on = true, starting = false;
+    double rpm = 0.70, ab = 0;
+    double thrust = 0, fuel_flow = 0;
+    double fuel = MAX_INTERNAL_FUEL, ext_fuel = 0, fuel_burned_pending = 0;
+    bool wow = true;
+    double wow_timer = 0;
+    bool unlimited_fuel = false, immortal = false;
+    double nz = 1.0;
+    // Control Augmentation System (dual-channel digital CAS, mixed with the mechanical controls)
+    bool cas_on = true;
+    double cas_pitch_int = 0.0, cas_pitch = 0.0, cas_roll = 0.0, cas_yaw = 0.0;
+    double r_washout = 0.0;
+    double n_cmd = 1.0;
+
+    Vec3 force, moment;
+};
+State s;
+
+// ======================= Input logging (diagnostics) =======================
+FILE* g_log = nullptr;
+bool g_log_enabled = true;   // test programs switch this off
+std::set<int> g_seen;
+int g_axis_log_budget = 60;
+
+void log_open() {
+    if (g_log || !g_log_enabled) return;
+    const char* up = std::getenv("USERPROFILE");
+    if (!up) return;
+    char path[512];
+    std::snprintf(path, sizeof(path), "%s\\Saved Games\\DCS\\Logs\\F20A_EFM.log", up);
+    g_log = std::fopen(path, "w");
+    if (g_log) { std::fprintf(g_log, "F-20A EFM log opened\n"); std::fflush(g_log); }
+}
+void log_cmd(int command, float value) {
+    log_open();
+    if (!g_log) return;
+    bool first = g_seen.insert(command).second;
+    bool axis = command >= 2000 && command < 3000;
+    if (first || (axis && g_axis_log_budget > 0 && std::fabs(value) > 0.05f)) {
+        if (!first && axis) --g_axis_log_budget;
+        std::fprintf(g_log, "cmd %d value %.3f%s\n", command, value, first ? "  (first)" : "");
+        std::fflush(g_log);
+    }
+}
+
+// ======================= Aerodynamics =======================
+// Max usable AoA per Mach (deg). Subsonic ~33 deg: the F-20's enlarged LERX and
+// shark nose keep it departure-resistant with no AoA limiter (Northrop data).
+const double AMAX_T[NM] = { 33, 33, 31, 26, 22, 20, 18, 17, 16, 16, 15, 15, 15, 15, 15, 15 };
+
+double alpha_max(double mach) { return table(M_BP, AMAX_T, NM, mach) * DEG; }
+
+// Lift: linear up to half of max AoA, then LERX vortex lift rounds off to CLmax
+// at alpha_max; beyond it lift decays slowly (no abrupt stall).
+double cl_of_alpha(double alpha, double mach, double flap, double lef) {
+    double cla = table(M_BP, CLA_T, NM, mach);
+    double clmax = table(M_BP, CLMAX_T, NM, mach) + 0.10 * lef + 0.25 * flap;
+    double am = alpha_max(mach);
+    double a = std::fabs(alpha), sgn = alpha >= 0 ? 1.0 : -1.0;
+    double al = std::min(0.5 * am, 0.85 * clmax / cla);   // end of the linear range
+    double cl_lin = cla * al;
+    double cl;
+    if (a < al) cl = cla * a;
+    else if (a < am) {
+        double tt = (a - al) / (am - al);
+        cl = cl_lin + (clmax - cl_lin) * (1.0 - (1.0 - tt) * (1.0 - tt));
+    } else {
+        double tt = clamp((a - am) / (25.0 * DEG), 0.0, 1.0);
+        cl = lerp(clmax, 1.05 * std::sin(2.0 * a), tt);
+    }
+    return sgn * cl + 0.18 * flap * (a < am ? 1.0 : 0.5);
+}
+
+double cd_total(double cl, double alpha, double mach, double gear, double flap, double sbrake) {
+    double cd0 = table(M_BP, CD0_T, NM, mach) * lerp(CD0_SUB_SCALE, CD0_SUP_SCALE, clamp((mach - 0.85) / 0.25, 0.0, 1.0));
+    double k = table(M_BP, K_T, NM, mach) * K_SCALE;
+    double sep = std::max(0.0, std::fabs(alpha) - alpha_max(mach));
+    return cd0 + k * cl * cl + 1.2 * sep * sep + 0.020 * gear + 0.035 * flap + 0.055 * sbrake;
+}
+
+double cm_static(double alpha, double mach, double stab) {
+    double cma = table(M_BP, CMA_T, NM, mach);
+    double cmde = table(M_BP, CMDE_T, NM, mach);
+    double cm = 0.008 + cma * alpha + cmde * stab;
+    double am = alpha_max(mach);
+    if (std::fabs(alpha) > am) cm -= 0.15 * (alpha - (alpha > 0 ? am : -am));  // mild, departure-resistant
+    return cm;
+}
+
+// Stabilator angle that trims a given alpha (used for control-authority scheduling).
+double stab_for_alpha(double alpha, double mach) {
+    double cma = table(M_BP, CMA_T, NM, mach);
+    double cmde = table(M_BP, CMDE_T, NM, mach);
+    return -(0.008 + cma * alpha) / cmde;
+}
+
+void compute_aero(double dt) {
+    double pitch_cmd = clamp(s.in_pitch + s.kb_pitch + s.trim_pitch, -1.0, 1.0);
+    double roll_cmd = clamp(s.in_roll + s.kb_roll + s.trim_roll, -1.0, 1.0);
+    double yaw_cmd = clamp(s.in_yaw + s.kb_yaw + s.trim_yaw, -1.0, 1.0);
+
+    Vec3 v{ s.v_body.x - s.wind_body.x, s.v_body.y - s.wind_body.y, s.v_body.z - s.wind_body.z };
+    s.V = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+    s.mach = s.V / s.a;
+    s.qbar = 0.5 * s.rho * s.V * s.V;
+    if (s.V > 1.0) {
+        s.alpha = std::atan2(-v.y, v.x);
+        s.beta = std::asin(clamp(v.z / s.V, -1.0, 1.0));
+    } else { s.alpha = s.beta = 0; }
+
+    double q = s.omega.z, p = s.omega.x, r = -s.omega.y;
+
+    // =====================================================================================
+    // Flight controls. Per Northrop documentation the F-20 flew "through a combination of
+    // pilot-commanded mechanical inputs and the dual digital three-axis Control Augmentation
+    // System (CAS) commanded by the Flight Control Electronics Set (FCES)". The airframe stayed
+    // conventionally stable and had no AoA/g limiter. The mechanical path below is the
+    // F-5-family stabilator/aileron/rudder linkage; the CAS adds authority-limited commands on
+    // top of it (it was introduced to cure the F-5E's sluggish pitch response). Gains are not
+    // published; they are tuned to MIL-F-8785C level-1 targets (see EFM/test/dyn_check).
+    // =====================================================================================
+    double W = s.mass * G0;
+    double cla = table(M_BP, CLA_T, NM, s.mach);
+    bool airborne = !s.wow && s.qbar > 3000.0;
+    double qsched = clamp(20000.0 / std::max(s.qbar, 1.0), 0.25, 3.0);   // gain schedule with dynamic pressure
+
+    // ---- Pitch, mechanical path: q-scheduled gearing (ratio changer); full aft stick ~10 g / max AoA.
+    double a_lim = std::min(alpha_max(s.mach) + 2.0 * DEG, s.qbar > 50.0 ? (10.0 * W / (s.qbar * S_REF)) / cla : 1.0);
+    double stab_nose_up = clamp(stab_for_alpha(a_lim, s.mach), -25.0 * DEG, 0.0);   // negative = TE up
+    double stab_nose_dn = 10.0 * DEG;
+    double a_trim0 = s.qbar > 50.0 ? (W / (s.qbar * S_REF)) / cla : 0.0;
+    double stab_1g = clamp(stab_for_alpha(a_trim0, s.mach), -25.0 * DEG, 10.0 * DEG);
+    if (!airborne) { stab_nose_up = -25.0 * DEG; stab_1g = 0.0; }
+    double stab_mech = pitch_cmd >= 0 ? lerp(stab_1g, stab_nose_up, pitch_cmd)
+                                      : lerp(stab_1g, stab_nose_dn, -pitch_cmd);
+
+    // ---- Pitch CAS: C* law (blend of normal load factor and pitch rate), PI, +/-8 deg authority
+    if (s.cas_on && airborne) {
+        constexpr double VCO = 120.0;                              // C* crossover speed, m/s
+        double n_up = std::min(9.0, clamp(s.qbar * S_REF * table(M_BP, CLMAX_T, NM, s.mach) / W, 1.0, 9.0));
+        double n_cmd = pitch_cmd >= 0 ? 1.0 + pitch_cmd * (n_up - 1.0) : 1.0 + pitch_cmd * 4.0;   // -3 g full forward
+        double cstar = s.nz + VCO / G0 * q;
+        double cstar_cmd = n_cmd + VCO / G0 * (G0 * (n_cmd - 1.0) / std::max(s.V, 50.0));   // steady-pull pitch rate
+        s.n_cmd = n_cmd;
+        double err = cstar_cmd - cstar;
+        s.cas_pitch_int = clamp(s.cas_pitch_int + CAS_KI * qsched * err * dt, -6.0 * DEG, 6.0 * DEG);
+        s.cas_pitch = clamp(-(CAS_KP * qsched * err + s.cas_pitch_int) + CAS_KQ * qsched * q, -8.0 * DEG, 8.0 * DEG);   // nose-up = negative stab
+    } else { s.cas_pitch_int = 0.0; s.cas_pitch = 0.0; }
+    double stab_target = stab_mech + s.cas_pitch + 0.06 * q;      // + mechanical pitch damper
+    s.stab = approach(s.stab, clamp(stab_target, -25 * DEG, 10 * DEG), 40 * DEG, dt);
+
+    // ---- Roll: mechanical ailerons + CAS roll-rate command (+/-8 deg authority)
+    double ail_max = 25.0 * DEG * clamp(std::sqrt(15000.0 / std::max(s.qbar, 1.0)), 0.30, 1.0);
+    double ail_mech = roll_cmd * ail_max;
+    if (s.cas_on && airborne) {
+        double p_cmd = roll_cmd * 200.0 * DEG;                     // ~200 deg/s full stick
+        s.cas_roll = clamp(0.05 * qsched * (p_cmd - p), -8.0 * DEG, 8.0 * DEG);
+    } else s.cas_roll = 0.0;
+    s.ail = approach(s.ail, clamp(ail_mech + s.cas_roll, -25 * DEG, 25 * DEG), 90 * DEG, dt);
+
+    // ---- Yaw: mechanical rudder + CAS (washed-out yaw damper, sideslip feedback, aileron-rudder interconnect)
+    double rud_max = 30.0 * DEG * clamp(std::sqrt(30000.0 / std::max(s.qbar, 1.0)), 0.25, 1.0);
+    s.r_washout += (r - s.r_washout) * clamp(dt / 1.0, 0.0, 1.0);   // 1 s washout: steady turns are not opposed
+    double r_hp = r - s.r_washout;
+    if (s.cas_on && airborne) {
+        double ari = 0.20 * s.ail * clamp(s.alpha / (10.0 * DEG), 0.0, 2.0);   // turn coordination at AoA
+        s.cas_yaw = clamp(-0.35 * qsched * r_hp + 0.60 * s.beta + ari, -10.0 * DEG, 10.0 * DEG);
+    } else s.cas_yaw = airborne ? clamp(-0.30 * r, -10.0 * DEG, 10.0 * DEG) : 0.0;   // CAS off: basic damper
+    s.rud = approach(s.rud, clamp(yaw_cmd * rud_max + s.cas_yaw, -30 * DEG, 30 * DEG), 60 * DEG, dt);
+
+    // ---- automatic manoeuvring LE flaps (F-20: scheduled with AoA & Mach)
+    double lef_target = (s.mach < 0.95) ? clamp((s.alpha - 4 * DEG) / (8 * DEG), 0.0, 1.0) : 0.0;
+    s.lef = approach(s.lef, lef_target, 1.5, dt);
+    s.flap = approach(s.flap, (s.V > 129.0) ? 0.0 : s.flap_cmd, 0.25, dt);
+    s.sbrake = approach(s.sbrake, s.sbrake_cmd, 0.8, dt);
+
+    s.force = {}; s.moment = {};
+    if (s.V < 1.0) return;
+
+    double cl = cl_of_alpha(s.alpha, s.mach, s.flap, s.lef) - 0.30 * s.stab;
+    double hag = s.alt - s.ground_h;
+    double ge = (hag < B_REF) ? 1.0 - 0.45 * std::exp(-4.0 * hag / B_REF) : 1.0;
+    double cd = cd_total(cl, s.alpha, s.mach, s.gear, s.flap, s.sbrake);
+    cd -= (1.0 - ge) * table(M_BP, K_T, NM, s.mach) * cl * cl;
+    double cy = -0.95 * s.beta + 0.18 * s.rud;
+
+    double hat = C_REF / (2.0 * s.V), hatb = B_REF / (2.0 * s.V);
+    double cm = cm_static(s.alpha, s.mach, s.stab) - 7.0 * q * hat - 0.02 * s.flap + 0.02 * s.sbrake;
+
+    double ail_eff = (1.0 - clamp((std::fabs(s.alpha) - 20 * DEG) / (15 * DEG), 0.0, 0.7)) * (s.mach > 1.0 ? 0.70 : 1.0);
+    double cl_roll = -0.08 * s.beta + 0.085 * s.ail * ail_eff - 0.40 * p * hatb + 0.02 * s.rud;
+    double cnb = 0.13 * (s.mach > 1.6 ? 0.75 : 1.0) * (1.0 - clamp((std::fabs(s.alpha) - 22 * DEG) / (15 * DEG), 0.0, 0.8));
+    double cn = cnb * s.beta + 0.11 * s.rud - 0.30 * r * hatb - 0.01 * s.ail;
+
+    double L = cl * s.qbar * S_REF, D = cd * s.qbar * S_REF, Y = cy * s.qbar * S_REF;
+    double ca = std::cos(s.alpha), sa = std::sin(s.alpha), cb = std::cos(s.beta);
+    s.force.x = -D * ca * cb + L * sa;
+    s.force.y = L * ca + D * sa;
+    s.force.z = Y - D * std::sin(s.beta);
+    s.moment.x = cl_roll * s.qbar * S_REF * B_REF;
+    s.moment.z = cm * s.qbar * S_REF * C_REF;
+    s.moment.y = -cn * s.qbar * S_REF * B_REF;
+    s.nz = s.force.y / std::max(W, 1.0);
+}
+
+// ======================= Engine =======================
+double engine_thrust(double thr, double rpm, double ab_frac, double mach, double p, double T, bool on) {
+    if (!on) return 0.0;
+    double n = clamp((rpm - 0.70) / 0.30, 0.0, 1.0);
+    double mil = T_MIL_SLS * thrust_ratio(mach, p, T, false);
+    double idle = T_IDLE_SLS * (p / 101325.0);
+    double dry = lerp(idle, mil, std::pow(n, 1.5));
+    double wet = T_AB_SLS * thrust_ratio(mach, p, T, true);
+    return dry + ab_frac * std::max(0.0, wet - mil);
+}
+
+void compute_engine(double dt) {
+    double thr = clamp(s.in_throttle, 0.0, 1.0);
+    if (s.fuel <= 0.0 && !s.unlimited_fuel) s.engine_on = false;
+    double rpm_target;
+    if (s.engine_on) rpm_target = 0.70 + 0.30 * std::min(thr / 0.80, 1.0);
+    else if (s.starting) rpm_target = 0.72;
+    else rpm_target = std::min(0.15, s.V / 400.0);
+    if (s.starting && s.rpm >= 0.60) { s.engine_on = true; s.starting = false; }
+    double spool = (s.rpm < 0.70) ? 0.035 : (rpm_target > s.rpm ? 0.12 : 0.18);   // F404: idle->MIL ~4 s
+    s.rpm = approach(s.rpm, rpm_target, spool, dt);
+
+    double ab_target = (s.engine_on && thr > 0.82 && s.rpm > 0.97) ? clamp((thr - 0.82) / 0.18, 0.0, 1.0) : 0.0;
+    s.ab = approach(s.ab, ab_target, ab_target > s.ab ? 0.7 : 2.0, dt);
+
+    s.thrust = engine_thrust(thr, s.rpm, s.ab, s.mach, s.press, s.temp, s.engine_on);
+    double dry_part = engine_thrust(thr, s.rpm, 0.0, s.mach, s.press, s.temp, s.engine_on);
+    double ab_part = s.thrust - dry_part;
+    s.fuel_flow = s.engine_on ? std::max(0.07, dry_part * TSFC_MIL + ab_part * TSFC_AB) : 0.0;
+    if (!s.unlimited_fuel) {
+        double burn = s.fuel_flow * dt;
+        s.fuel = std::max(0.0, s.fuel - burn);
+        s.fuel_burned_pending += burn;
+    }
+    if (!s.engine_on) s.thrust = -0.002 * s.qbar * S_REF;   // windmill drag
+}
+
+void update_systems(double dt) {
+    if (s.wow && s.gear_cmd < 0.5) s.gear_cmd = 1.0;
+    double rate = 1.0 / 5.0;
+    if (!s.wow && s.gear_cmd > 0.5 && s.V > 150.0) rate *= 0.5;
+    s.gear = approach(s.gear, s.gear_cmd, rate, dt);
+    s.wow_timer = std::max(0.0, s.wow_timer - dt);
+    s.wow = s.wow_timer > 0.0;
+}
+
+void reset_controls() {
+    s.in_pitch = s.in_roll = s.in_yaw = 0;
+    s.trim_pitch = s.trim_roll = s.trim_yaw = 0;
+    s.kb_pitch = s.kb_roll = s.kb_yaw = 0;
+}
+
+} // namespace f20
+
+using namespace f20;
+
+// =========================== DCS EFM exports ===========================
+void ed_fm_add_local_force(double& x, double& y, double& z, double& px, double& py, double& pz) {
+    x = s.force.x + s.thrust; y = s.force.y; z = s.force.z;
+    px = s.cg.x; py = s.cg.y; pz = s.cg.z;
+}
+void ed_fm_add_local_moment(double& x, double& y, double& z) { x = s.moment.x; y = s.moment.y; z = s.moment.z; }
+void ed_fm_add_global_force(double&, double&, double&, double&, double&, double&) {}
+void ed_fm_add_global_moment(double&, double&, double&) {}
+bool ed_fm_add_local_force_component(double&, double&, double&, double&, double&, double&) { return false; }
+bool ed_fm_add_global_force_component(double&, double&, double&, double&, double&, double&) { return false; }
+bool ed_fm_add_local_moment_component(double&, double&, double&) { return false; }
+bool ed_fm_add_global_moment_component(double&, double&, double&) { return false; }
+
+void ed_fm_simulate(double dt) {
+    if (dt <= 0.0) return;
+    update_systems(dt);
+    compute_engine(dt);
+    compute_aero(dt);
+}
+
+void ed_fm_set_atmosphere(double h, double t, double a, double ro, double p, double, double, double) {
+    s.alt = h; s.temp = t; s.a = a > 1.0 ? a : 340.3; s.rho = ro; s.press = p > 1.0 ? p : ro * 287.05 * t;
+}
+void ed_fm_set_surface(double h, double, unsigned, double, double, double) { s.ground_h = h; }
+void ed_fm_set_current_mass_state(double mass, double cx, double cy, double cz, double, double, double) {
+    s.mass = mass; s.cg = { cx, cy, cz };
+}
+void ed_fm_set_current_state(double, double, double, double, double, double, double, double, double, double,
+                             double, double, double, double, double, double, double, double, double) {}
+void ed_fm_set_current_state_body_axis(double, double, double, double vx, double vy, double vz,
+                                       double wvx, double wvy, double wvz, double, double, double,
+                                       double ox, double oy, double oz, double, double, double, double, double) {
+    s.v_body = { vx, vy, vz };
+    s.wind_body = { wvx, wvy, wvz };
+    s.omega = { ox, oy, oz };
+}
+
+// ---- DCS input command ids (Config/Input/Aircrafts/common_*_binding.lua) ----
+enum Cmd {
+    PitchAxis = 2001, RollAxis = 2002, RudderAxis = 2003, ThrottleAxis = 2004,
+    LeftEngineThrottleAxis = 2005, RightEngineThrottleAxis = 2006,
+    WheelBrakeL = 2112, WheelBrakeR = 2113,
+    PitchUpStart = 193, PitchUpStop = 194, PitchDownStart = 195, PitchDownStop = 196,
+    RollLeftStart = 197, RollLeftStop = 198, RollRightStart = 199, RollRightStop = 200,
+    RudLeftStart = 201, RudLeftStop = 202, RudRightStart = 203, RudRightStop = 204,
+    ThrottleUp = 1032, ThrottleDown = 1033, ThrottleUpStop = 1034, ThrottleDownStop = 1035,
+    ThrottleUpCont = 1060, ThrottleDownCont = 1061,
+    GearToggle = 68, GearUp = 430, GearDown = 431,
+    FlapsToggle = 72, FlapsOn = 145, FlapsOff = 146,
+    AirBrakeToggle = 73, AirBrakeOn = 147, AirBrakeOff = 148,
+    WheelBrakeOn = 74, WheelBrakeOff = 75,
+    EngineStart = 309, EngineStop = 310,
+    TrimUp = 95, TrimDown = 96, TrimLeft = 93, TrimRight = 94,
+    TrimRudLeft = 98, TrimRudRight = 99, TrimCancel = 97,
+};
+
+void ed_fm_set_command(int command, float value) {
+    log_cmd(command, value);
+    switch (command) {
+    // DCS pitch axis: stick back = negative value. Internally +pitch = nose up.
+    case PitchAxis:    s.in_pitch = -value; break;
+    case RollAxis:     s.in_roll = value; break;
+    case RudderAxis:   s.in_yaw = value; break;
+    case ThrottleAxis:
+    case LeftEngineThrottleAxis:
+    case RightEngineThrottleAxis:
+        s.in_throttle = clamp(0.5 * (1.0 - value), 0.0, 1.0); break;
+    case WheelBrakeL:  s.brake_l = clamp(0.5 * (value + 1.0), 0.0, 1.0); break;
+    case WheelBrakeR:  s.brake_r = clamp(0.5 * (value + 1.0), 0.0, 1.0); break;
+
+    case PitchUpStart:   s.kb_pitch = 0.6; break;
+    case PitchDownStart: s.kb_pitch = -0.6; break;
+    case PitchUpStop: case PitchDownStop: s.kb_pitch = 0; break;
+    case RollLeftStart:  s.kb_roll = -0.8; break;
+    case RollRightStart: s.kb_roll = 0.8; break;
+    case RollLeftStop: case RollRightStop: s.kb_roll = 0; break;
+    case RudLeftStart:   s.kb_yaw = -0.8; break;
+    case RudRightStart:  s.kb_yaw = 0.8; break;
+    case RudLeftStop: case RudRightStop: s.kb_yaw = 0; break;
+    case ThrottleUp: case ThrottleUpCont:     s.in_throttle = clamp(s.in_throttle + 0.02, 0.0, 1.0); break;
+    case ThrottleDown: case ThrottleDownCont: s.in_throttle = clamp(s.in_throttle - 0.02, 0.0, 1.0); break;
+
+    case GearToggle: s.gear_cmd = s.gear_cmd > 0.5 ? 0.0 : 1.0; break;
+    case GearUp:     s.gear_cmd = 0.0; break;
+    case GearDown:   s.gear_cmd = 1.0; break;
+    case FlapsToggle: s.flap_cmd = s.flap_cmd > 0.75 ? 0.0 : (s.flap_cmd > 0.25 ? 1.0 : 0.5); break;
+    case FlapsOn:    s.flap_cmd = 1.0; break;
+    case FlapsOff:   s.flap_cmd = 0.0; break;
+    case AirBrakeToggle: s.sbrake_cmd = s.sbrake_cmd > 0.5 ? 0.0 : 1.0; break;
+    case AirBrakeOn:  s.sbrake_cmd = 1.0; break;
+    case AirBrakeOff: s.sbrake_cmd = 0.0; break;
+    case WheelBrakeOn:  s.brake_kb = 1.0; break;
+    case WheelBrakeOff: s.brake_kb = 0.0; break;
+
+    case EngineStart: if (!s.engine_on) s.starting = true; break;
+    case EngineStop:  s.engine_on = false; s.starting = false; break;
+
+    case TrimUp:    s.trim_pitch = clamp(s.trim_pitch + 0.005, -0.3, 0.3); break;
+    case TrimDown:  s.trim_pitch = clamp(s.trim_pitch - 0.005, -0.3, 0.3); break;
+    case TrimLeft:  s.trim_roll = clamp(s.trim_roll - 0.005, -0.2, 0.2); break;
+    case TrimRight: s.trim_roll = clamp(s.trim_roll + 0.005, -0.2, 0.2); break;
+    case TrimRudLeft:  s.trim_yaw = clamp(s.trim_yaw - 0.005, -0.2, 0.2); break;
+    case TrimRudRight: s.trim_yaw = clamp(s.trim_yaw + 0.005, -0.2, 0.2); break;
+    case TrimCancel: s.trim_pitch = s.trim_roll = s.trim_yaw = 0; break;
+    default: break;
+    }
+}
+
+bool ed_fm_change_mass(double& delta_mass, double& px, double& py, double& pz, double& ix, double& iy, double& iz) {
+    if (s.fuel_burned_pending > 0.0) {
+        delta_mass = -s.fuel_burned_pending;
+        px = -0.4; py = 0; pz = 0; ix = iy = iz = 0;
+        s.fuel_burned_pending = 0;
+        return true;
+    }
+    return false;
+}
+void ed_fm_set_internal_fuel(double fuel) { s.fuel = clamp(fuel, 0.0, MAX_INTERNAL_FUEL); }
+double ed_fm_get_internal_fuel() { return s.fuel; }
+void ed_fm_set_external_fuel(int, double fuel, double, double, double) { s.ext_fuel = fuel; }
+double ed_fm_get_external_fuel() { return s.ext_fuel; }
+void ed_fm_refueling_add_fuel(double fuel) { s.fuel = std::min(MAX_INTERNAL_FUEL, s.fuel + fuel); }
+void ed_fm_unlimited_fuel(bool v) { s.unlimited_fuel = v; }
+void ed_fm_set_immortal(bool v) { s.immortal = v; }
+
+void ed_fm_set_draw_args_v2(float* a, size_t n) {
+    auto set = [&](size_t i, double v) { if (i < n) a[i] = static_cast<float>(v); };
+    set(0, s.gear); set(3, s.gear); set(5, s.gear);
+    set(2, s.wow ? clamp(s.in_yaw + s.kb_yaw, -1.0, 1.0) : 0.0);
+    set(9, s.flap); set(10, s.flap);
+    set(11, -s.ail / (25 * DEG)); set(12, s.ail / (25 * DEG));
+    set(13, s.lef); set(14, s.lef);
+    set(15, s.stab / (20 * DEG)); set(16, s.stab / (20 * DEG));
+    set(17, -s.rud / (30 * DEG));
+    set(21, s.sbrake);
+    set(28, s.ab);
+    set(89, clamp(1.0 - 0.6 * s.rpm + 0.6 * s.ab, 0.0, 1.0));
+}
+void ed_fm_set_fc3_cockpit_draw_args_v2(float*, size_t) {}
+
+double ed_fm_get_shake_amplitude() {
+    double buffet = clamp((std::fabs(s.alpha) - 18 * DEG) / (12 * DEG), 0.0, 1.0) * clamp(s.qbar / 15000.0, 0.0, 1.0);
+    double trans = (s.mach > 0.95 && s.mach < 1.05) ? 0.12 : 0.0;
+    return 0.6 * buffet + trans + 0.1 * s.sbrake * clamp(s.qbar / 20000.0, 0.0, 1.0);
+}
+
+double ed_fm_get_param(unsigned p) {
+    switch (p) {
+    case ED_FM_ENGINE_1_RPM:                 return s.rpm * 16810.0;
+    case ED_FM_ENGINE_1_RELATED_RPM:         return s.rpm;
+    case ED_FM_ENGINE_1_CORE_RPM:            return s.rpm * 16810.0;
+    case ED_FM_ENGINE_1_CORE_RELATED_RPM:    return s.rpm;
+    case ED_FM_ENGINE_1_THRUST:              return s.thrust;
+    case ED_FM_ENGINE_1_RELATED_THRUST:      return s.thrust / T_MIL_SLS;
+    case ED_FM_ENGINE_1_CORE_THRUST:         return s.thrust;
+    case ED_FM_ENGINE_1_CORE_RELATED_THRUST: return s.thrust / T_MIL_SLS;
+    case ED_FM_ENGINE_1_TEMPERATURE:         return s.engine_on ? 300.0 + 450.0 * s.rpm + 150.0 * s.ab : s.temp - 273.15;
+    case ED_FM_ENGINE_1_FUEL_FLOW:           return s.fuel_flow;
+    case ED_FM_ENGINE_1_COMBUSTION:          return s.engine_on ? 1.0 : 0.0;
+    case ED_FM_ENGINE_1_OIL_PRESSURE:        return s.engine_on ? 2.5e5 : 0.0;
+
+    case ED_FM_SUSPENSION_0_GEAR_POST_STATE:
+    case ED_FM_SUSPENSION_1_GEAR_POST_STATE:
+    case ED_FM_SUSPENSION_2_GEAR_POST_STATE: return s.gear;
+    case ED_FM_SUSPENSION_0_DOWN_LOCK:
+    case ED_FM_SUSPENSION_1_DOWN_LOCK:
+    case ED_FM_SUSPENSION_2_DOWN_LOCK:       return s.gear >= 1.0 ? 1.0 : 0.0;
+    case ED_FM_SUSPENSION_0_UP_LOCK:
+    case ED_FM_SUSPENSION_1_UP_LOCK:
+    case ED_FM_SUSPENSION_2_UP_LOCK:         return s.gear <= 0.0 ? 1.0 : 0.0;
+    case ED_FM_SUSPENSION_0_WHEEL_YAW:
+        return s.wow ? -clamp(s.in_yaw + s.kb_yaw, -1.0, 1.0) * 45.0 * DEG * clamp(1.0 - s.V / 40.0, 0.15, 1.0) : 0.0;
+    case ED_FM_SUSPENSION_1_RELATIVE_BRAKE_MOMENT: return std::max(s.brake_kb, s.brake_l);
+    case ED_FM_SUSPENSION_2_RELATIVE_BRAKE_MOMENT: return std::max(s.brake_kb, s.brake_r);
+
+    case ED_FM_FUEL_INTERNAL_FUEL: return s.fuel;
+    case ED_FM_FUEL_TOTAL_FUEL:    return s.fuel + s.ext_fuel;
+    case ED_FM_FUEL_LOW_SIGNAL:    return s.fuel < 300.0 ? 1.0 : 0.0;
+    case ED_FM_ANTI_SKID_ENABLE:   return 1.0;
+
+    case ED_FM_FC3_GEAR_HANDLE_POS:        return s.gear_cmd;
+    case ED_FM_FC3_FLAPS_HANDLE_POS:       return s.flap_cmd;
+    case ED_FM_FC3_SPEED_BRAKE_HANDLE_POS: return s.sbrake_cmd;
+    case ED_FM_FC3_STICK_PITCH:            return s.in_pitch;
+    case ED_FM_FC3_STICK_ROLL:             return s.in_roll;
+    case ED_FM_FC3_RUDDER_PEDALS:          return s.in_yaw;
+    case ED_FM_FC3_THROTTLE_LEFT:
+    case ED_FM_FC3_THROTTLE_RIGHT:         return s.in_throttle;
+    default: return 0.0;
+    }
+}
+
+void ed_fm_suspension_feedback(int idx, const ed_fm_suspension_info* info) {
+    if ((idx == 1 || idx == 2) && info && info->struct_compression > 0.0) s.wow_timer = 0.2;
+}
+
+void ed_fm_cold_start() {
+    reset_controls();
+    s.engine_on = false; s.starting = false; s.rpm = 0.0; s.ab = 0.0; s.in_throttle = 0.0;
+    s.gear = s.gear_cmd = 1.0; s.flap = s.flap_cmd = 0.0; s.sbrake = s.sbrake_cmd = 0.0;
+    s.wow = true; s.wow_timer = 0.5;
+}
+void ed_fm_hot_start() {
+    reset_controls();
+    s.engine_on = true; s.starting = false; s.rpm = 0.70; s.ab = 0.0; s.in_throttle = 0.0;
+    s.gear = s.gear_cmd = 1.0; s.flap = s.flap_cmd = 0.0; s.sbrake = s.sbrake_cmd = 0.0;
+    s.wow = true; s.wow_timer = 0.5;
+}
+void ed_fm_hot_start_in_air() {
+    reset_controls();
+    s.engine_on = true; s.starting = false; s.rpm = 0.92; s.in_throttle = 0.70;
+    s.gear = s.gear_cmd = 0.0; s.flap = s.flap_cmd = 0.0;
+    s.wow = false; s.wow_timer = 0.0;
+}
+
+bool ed_fm_make_balance(double&, double&, double&, double&, double&, double&, double&, double&, double&,
+                        double&, double&, double&, double&, double&, double&, double&, double&, double&,
+                        double&, double&, double&, double&, double&, double&) { return false; }
+void ed_fm_configure(const char*) { log_open(); }
+void ed_fm_release() {
+    if (g_log) { std::fclose(g_log); g_log = nullptr; }
+    g_seen.clear(); g_axis_log_budget = 60;
+    s = State{};
+}
+
+bool ed_fm_enable_debug_info() { return true; }
+size_t ed_fm_debug_watch(int level, char* buf, size_t maxlen) {
+    if (level != 1) return 0;
+    int n = std::snprintf(buf, maxlen,
+        "F-20A EFM | M %.2f V %.0f AoA %.1f nz %.2f | stick P %.2f R %.2f Y %.2f thr %.2f | RPM %.0f%% AB %.0f%% T %.1f kN | fuel %.0f WoW %d",
+        s.mach, s.V, s.alpha / DEG, s.nz, s.in_pitch + s.kb_pitch, s.in_roll + s.kb_roll, s.in_yaw + s.kb_yaw,
+        s.in_throttle, s.rpm * 100.0, s.ab * 100.0, s.thrust / 1000.0, s.fuel, s.wow ? 1 : 0);
+    return n > 0 ? static_cast<size_t>(n) : 0;
+}
+void ed_fm_set_plugin_data_install_path(const char*) {}
+void ed_fm_on_damage(int, double) {}
+void ed_fm_repair() {}
+bool ed_fm_need_to_be_repaired() { return false; }
+void ed_fm_set_easy_flight(bool) {}

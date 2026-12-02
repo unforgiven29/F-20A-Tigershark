@@ -1,0 +1,41 @@
+-- F-20A cockpit devices. Self-contained: does not use any F-5E FC files.
+dofile(LockOn_Options.script_path .. "devices.lua")
+dofile(LockOn_Options.common_script_path .. "tools.lua")
+
+MainPanel = { "ccMainPanel", LockOn_Options.script_path .. "mainpanel_init.lua" }
+
+layoutGeometry = {}
+
+creators = {}
+creators[devices.INSTRUMENTS] = { "avLuaDevice", LockOn_Options.script_path .. "instruments.lua" }
+-- AN/APG-67: ED's C++ radar does the target detection, the Lua controller adds the APG-67 modes
+creators[devices.RADAR]       = { "avSimpleRadar", LockOn_Options.script_path .. "RADAR/apg67.lua" }
+creators[devices.RADAR_CTL]   = { "avLuaDevice", LockOn_Options.script_path .. "RADAR/apg67_ctl.lua" }
+
+-- HUD symbology is drawn on the combiner using the PNT_HUD_* connectors in Cockpit_F20A.edm
+materials = {}
+materials["HUD_GREEN"]  = { 40, 255, 110, 255 }
+materials["HUD_CLEAR"]  = { 0, 0, 0, 0 }
+-- MFD colours
+materials["MFD_BG"]     = { 2, 8, 4, 255 }
+materials["MFD_GREEN"]  = { 60, 255, 120, 255 }
+materials["MFD_WHITE"]  = { 235, 240, 235, 255 }
+materials["MFD_YELLOW"] = { 255, 220, 40, 255 }
+materials["MFD_SKY"]    = { 20, 70, 140, 255 }
+materials["MFD_GROUND"] = { 90, 55, 25, 255 }
+textures = {}
+fonts = {}
+
+indicators = {}
+indicators[#indicators + 1] = { "ccIndicator", LockOn_Options.script_path .. "HUD/init.lua", nil,
+    { { "PNT_HUD_CENTER", "PNT_HUD_DOWN", "PNT_HUD_RIGHT" } } }
+-- two multifunction displays (left: primary flight display, right: HSI / engine)
+indicators[#indicators + 1] = { "ccIndicator", LockOn_Options.script_path .. "MFD/init_left.lua", nil,
+    { { "PNT_MFD_L_CENTER", "PNT_MFD_L_DOWN", "PNT_MFD_L_RIGHT" } } }
+indicators[#indicators + 1] = { "ccIndicator", LockOn_Options.script_path .. "MFD/init_right.lua", nil,
+    { { "PNT_MFD_R_CENTER", "PNT_MFD_R_DOWN", "PNT_MFD_R_RIGHT" } } }
+-- panel digital readouts (engine windows, fuel totalizer, altimeter counter, clock, data control)
+indicators[#indicators + 1] = { "ccIndicator", LockOn_Options.script_path .. "PANEL/init.lua", nil,
+    { { "PNT_PNL_CENTER", "PNT_PNL_DOWN", "PNT_PNL_RIGHT" } } }
+
+attributes = {}

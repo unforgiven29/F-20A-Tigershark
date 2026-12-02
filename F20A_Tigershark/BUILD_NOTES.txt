@@ -1,0 +1,7 @@
+F-20A Tigershark 0.7.5 — player radio-frequency unit correction
+
+- Corrected all four shipped player-flight mission group frequency fields from the erroneous integer Hz value to 251.220 MHz decimal, which is the Mission Editor's group-frequency representation.
+- Set the aircraft HumanRadio default to 251.220 MHz, with 225.000–399.999 MHz limits and AM modulation, matching the public F-5E-3_FC donor database's AN/ARC-164 UHF HumanRadio definition.
+- Kept runtime mission-scripting frequency values (for dynamically spawned AI groups) in Hz; coalition.addGroup / SetFrequency scripting values use Hz and are intentionally not converted.
+- Retained the three Caucasus QuickStart missions, square 512x512 F20A.png, and the 0.7.3 plugin Options fix.
+- Offline validation checks that every shipped player-group Mission Editor frequency is a decimal MHz value, runtime scripting values remain Hz, every mission archive is valid, and all Lua files parse. Actual DCS Mission Editor save and in-game tests still require a real DCS run.
