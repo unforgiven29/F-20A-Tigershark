@@ -18,16 +18,16 @@ UI_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 GREEN = (70, 255, 130)
 if kind == "hud":
     FX0, FX1, FY0, FY1 = -212, 212, -215, 215          # HUD glass (mrad, origin = boresight)
-    PAD = 70
+    PAD = 30
     TXT_K = 1000.0
     colors = {"HUD_GREEN": GREEN}
 else:
     FX0, FX1, FY0, FY1 = -1, 1, -1, 1
-    PAD = {"ddi": 0.42, "rwr": 0.30, "panel": 0.12}[kind]
+    PAD = {"ddi": 0.10, "rwr": 0.10, "panel": 0.08}[kind]
     TXT_K = 1.0
     colors = {"MFD_GREEN": GREEN, "MFD_WHITE": (160, 255, 185), "MFD_YELLOW": (160, 255, 185),
               "MFD_SKY": (10, 45, 22), "MFD_GROUND": (4, 22, 10), "MFD_BG": (3, 10, 6), "MFD_DIM": (28, 120, 62),
-              "MFD_RED": (255, 60, 50)}
+              "MFD_RED": (255, 60, 50), "MFD_VID1": (12, 60, 28), "MFD_VID2": (30, 140, 66), "MFD_VID3": (70, 235, 120)}
 VX0, VX1, VY0, VY1 = FX0 - PAD, FX1 + PAD, FY0 - PAD, FY1 + PAD
 SS = 3                                                    # supersampling factor
 W_OUT = 900
@@ -107,37 +107,16 @@ for line in open(geom):
 img = Image.new("RGB", (W, H), (24, 26, 28))
 d = ImageDraw.Draw(img)
 def R(x0, y0, x1, y1): a = tp(x0, y1); b = tp(x1, y0); return [a[0], a[1], b[0], b[1]]
-if kind == "ddi":
-    # bezel: dark grey body, recessed CRT face, 5 pushbuttons per side, SYM/BRT/CONT legends, corner knobs
-    d.rounded_rectangle(R(VX0 + 0.04, VY0 + 0.04, VX1 - 0.04, VY1 - 0.04), radius=int(0.08 * sx), fill=(46, 48, 50), outline=(70, 72, 75), width=SS * 2)
-    d.rounded_rectangle(R(-1.06, -1.06, 1.06, 1.06), radius=int(0.10 * sx), fill=(12, 13, 14))
-    pb = 0.135
-    pos = [-0.62, -0.31, 0.0, 0.31, 0.62]
-    btn = (58, 60, 63)
-    for p in pos:
-        for (cx, cy, w, h) in ((p, 1.24, pb, 0.10), (p, -1.24, pb, 0.10), (-1.24, p, 0.10, pb), (1.24, p, 0.10, pb)):
-            d.rounded_rectangle(R(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), radius=int(0.015 * sx), fill=btn, outline=(90, 92, 95), width=SS)
-    lf = ImageFont.truetype(UI_BOLD, int(0.055 * sx))
-    for txt, x, y in (("SYM", 1.20, 1.30), ("BRT", 1.30, 1.18), ("CONT", -1.25, -1.30), ("BRT", 1.30, -1.30)):
-        d.text(tp(x, y), txt, fill=(210, 210, 205), font=lf, anchor="mm")
-    for cx, cy in ((-1.27, 1.27), (1.33, 1.05), (-1.27, -1.05), (1.33, -1.05)):
-        d.ellipse(R(cx - 0.06, cy - 0.06, cx + 0.06, cy + 0.06), fill=(34, 35, 37), outline=(85, 87, 90), width=SS)
+# plain surround: these are offline previews of the symbology, not pictures of the cockpit hardware (the real
+# bezels / buttons are the cockpit model's own geometry). Display face outlined so the fit check is visible.
+d.rectangle([0, 0, W, H], fill=(22, 23, 24))
+if kind == "hud":
+    gx0, gy0, gx1, gy1 = R(FX0, FY0, FX1, FY1)
+    d.rounded_rectangle([gx0, gy0, gx1, gy1], radius=int(40 * sx), fill=(26, 32, 34), outline=(60, 64, 66), width=SS)
 elif kind == "rwr":
-    # round CRT in a square bezel with four screws and the INT knob (ALR-46 azimuth indicator)
-    d.rounded_rectangle(R(VX0 + 0.03, VY0 + 0.03, VX1 - 0.03, VY1 - 0.03), radius=int(0.08 * sx), fill=(40, 42, 44), outline=(72, 74, 77), width=SS * 2)
-    d.ellipse(R(-1.10, -1.10, 1.10, 1.10), fill=(20, 21, 22), outline=(80, 82, 85), width=SS * 2)
-    for cx, cy in ((-1.13, 1.13), (1.13, 1.13), (-1.13, -1.13), (1.13, -1.13)):
-        d.ellipse(R(cx - 0.065, cy - 0.065, cx + 0.065, cy + 0.065), fill=(30, 31, 32), outline=(95, 97, 100), width=SS)
-        d.line([tp(cx - 0.045, cy - 0.045), tp(cx + 0.045, cy + 0.045)], fill=(95, 97, 100), width=SS)
-    d.ellipse(R(-1.24, -1.22, -1.04, -1.02), fill=(160, 158, 150), outline=(90, 90, 88), width=SS)
-    d.text(tp(-1.05, 1.22), "INT", fill=(215, 215, 210), font=ImageFont.truetype(UI_BOLD, int(0.075 * sx)), anchor="mm")
-elif kind == "hud":
-    # combiner glass with frame
-    d.rectangle([0, 0, W, H], fill=(18, 22, 26))
-    gx0, gy0, gx1, gy1 = R(FX0 - 8, FY0 - 8, FX1 + 8, FY1 + 8)
-    d.rounded_rectangle([gx0, gy0, gx1, gy1], radius=int(46 * sx), fill=(30, 40, 44), outline=(70, 76, 80), width=SS * 3)
+    d.ellipse(R(-1.0, -1.0, 1.0, 1.0), outline=(60, 64, 66), width=SS)
 else:
-    d.rectangle([0, 0, W, H], fill=(34, 36, 38))
+    d.rectangle(R(FX0, FY0, FX1, FY1), outline=(60, 64, 66), width=SS)
 
 base = np.array(img).astype(np.float32)
 if kind in ("ddi", "rwr", "panel"):
@@ -163,7 +142,7 @@ cap_h = 46
 canvas = Image.new("RGB", (img.width, img.height + cap_h), (16, 17, 18))
 canvas.paste(img, (0, 0))
 d = ImageDraw.Draw(canvas)
-status = "fits display" if not outside else "%d element(s) outside" % len(outside)
+status = ("offline preview - fits display" if not outside else "%d element(s) outside" % len(outside))
 d.text((16, img.height + 12), title, fill=(232, 232, 228), font=ImageFont.truetype(UI_BOLD, 19))
 col = (110, 220, 140) if not outside else (255, 95, 90)
 d.text((img.width - 16, img.height + 14), status, fill=col, font=ImageFont.truetype(UI_FONT, 16), anchor="ra")

@@ -49,3 +49,20 @@ function get_base_data()
     }
     return STUB.base
 end
+
+-- multi-device tests: load a device script in its own environment (its SetCommand / update / globals stay
+-- separate) and make it reachable through GetDevice(id). Shared: parameters, helper globals from dofile'd files.
+STUB.devices = {}
+function STUB_LOAD_DEVICE(id, path)
+    local env = setmetatable({}, { __index = _G })
+    local chunk = assert(loadfile(path))
+    setfenv(chunk, env)
+    chunk()
+    STUB.devices[id] = env
+    return env
+end
+function GetDevice(id)
+    local env = STUB.devices[id]
+    if not env then return nil end
+    return { SetCommand = function(_, c, v) if env.SetCommand then env.SetCommand(c, v) end end }
+end

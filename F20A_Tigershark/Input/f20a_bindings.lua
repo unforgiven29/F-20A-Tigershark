@@ -77,8 +77,8 @@ function F20A_BIND(res, keys)
     list[#list + 1] = { nil, down = 4823, name = _('Emergency hydraulic battery switch OFF / ON / ORIDE'), cat = _('Electrical') }
     list[#list + 1] = { k('F', { 'RCtrl', 'RShift' }), down = 4801, name = _('Fuel feed MANUAL - aft tank (toggle)'), cat = _('Systems') }
     for n = 1, 20 do
-        list[#list + 1] = { nil, down = DDI_L_PB0 + n, dev = R, name = _('Left DDI PB-') .. n, cat = _('DDI (F-20A)') }
-        list[#list + 1] = { nil, down = DDI_R_PB0 + n, dev = W, name = _('Right DDI PB-') .. n, cat = _('DDI (F-20A)') }
+        list[#list + 1] = { nil, down = DDI_L_PB0 + n, dev = devices.DDI, name = _('Left DDI PB-') .. n, cat = _('DDI (F-20A)') }
+        list[#list + 1] = { nil, down = DDI_R_PB0 + n, dev = devices.DDI, name = _('Right DDI PB-') .. n, cat = _('DDI (F-20A)') }
     end
     for _, b in ipairs(list) do
         local e = { down = b.down, up = b.up, pressed = b.pressed, cockpit_device_id = b.dev,   -- nil dev = flight model command

@@ -14,10 +14,11 @@ STUB.stations[5] = { count = 1, CLSID = "{8D399DDA-FF81-4F14-904D-099B34FE7918}"
 STUB.stations[6] = { count = 1, CLSID = "{9BFD8C90-F7AE-4e90-833B-BFD0CED0E536}", weapon = AAM }   -- st 7 AIM-9P
 dofile("Cockpit/Scripts/Systems/weapons.lua")
 post_initialize()
+local AGR = STUB_LOAD_DEVICE(8, "Cockpit/Scripts/RADAR/apg67_ag.lua")      -- A/G radar: HUD designation ranging
 local fails = 0
 local function P(n) return get_param_handle(n):get() end
 local function check(what, cond) print((cond and "ok   " or "FAIL ") .. what); if not cond then fails = fails + 1 end end
-local function tick(n) for _ = 1, (n or 1) do STUB.t = (STUB.t or 0) + 0.05; update() end end
+local function tick(n) for _ = 1, (n or 1) do STUB.t = (STUB.t or 0) + 0.05; update(); AGR.update() end end
 tick(25)
 check("station types: 1=AIM9 2=AIM7 3=bomb 4=tank", P("WPN_ST1_TYPE") == 1 and P("WPN_ST2_TYPE") == 2 and P("WPN_ST3_TYPE") == 3 and P("WPN_ST4_TYPE") == 5)
 check("counts AIM-9 2, AIM-7 2", P("WPN_N_AIM9") == 2 and P("WPN_N_AIM7") == 2)
@@ -90,15 +91,16 @@ check("weapon step wraps to bombs", P("WPN_SEL") == 4)
 check("CCIP solution valid in a 20 deg dive at 1,000 m", P("HUD_CCIP_V") == 1)
 -- bomb from 1000 m AGL, 200 m/s horizontal, 70 m/s descent: t = 8.83 s, dx = 1766 m, depression 29.5 deg,
 -- pitch -20 deg -> pipper (29.5 - 20) deg = 165 mrad below the boresight
-check(string.format("CCIP elevation ~ -165 mrad (%.0f)", P("HUD_CCIP_Y")), math.abs(P("HUD_CCIP_Y") + 165) < 5)
+-- with Mk-82 low-drag ballistics the bomb falls short of the vacuum point: pipper a few mrad lower
+check(string.format("CCIP elevation -165 mrad vacuum, lower with drag (%.0f)", P("HUD_CCIP_Y")), P("HUD_CCIP_Y") < -165 and P("HUD_CCIP_Y") > -185)
 SetCommand(WPN_CMD.SCS_FWD, 1); tick()
 check("sensor control FWD in A/G: designator to HUD", P("WPN_TDC") == 1 and P("HUD_AGTD_V") == 1)
 SetCommand(WPN_CMD.TDC_RIGHT, 1); tick(20); SetCommand(WPN_CMD.TDC_STOP, 1)
 local x1 = P("HUD_AGTD_X")
 check("TDC slews the HUD diamond", x1 > 50)
-SetCommand(WPN_CMD.TDC_DEPRESS, 1); tick()
+SetCommand(WPN_CMD.TDC_DEPRESS, 1); tick(2)          -- radar ranges the diamond LOS, weapons projects it back
 check("TDC depress designates (stabilised)", P("HUD_AGTD_DES") == 1 and math.abs(P("HUD_AGTD_X") - x1) < 1)
-SetCommand(RDR_CMD.UNDESIGNATE, 1); tick()
+SetCommand(RDR_CMD.UNDESIGNATE, 1); tick(2)
 check("undesignate clears the A/G target", P("HUD_AGTD_DES") == 0)
 -- ---- countermeasures
 local c0, f0 = STUB.chaff, STUB.flare

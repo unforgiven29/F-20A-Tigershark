@@ -184,6 +184,48 @@ local function rwr_feed(me, t)
     dev:SetCommand(F20.RWR_END, k)
 end
 
+-- ================================================================ A/G radar ground / sea object feed
+-- Ground vehicles (level1 2) and ships (level1 3) within 80 nm for the APG-67 A/G modes (Cockpit/Scripts/RADAR/
+-- apg67_ag.lua): map discretes, GMTI / SEA2 movers (velocity from successive positions), MTT.
+F20.AG_DEV = 8                   -- devices.RADAR_AG
+F20.AG_BEGIN, F20.AG_OBJ, F20.AG_F0, F20.AG_END = 4650, 4651, 4652, 4669
+F20.AG_MAX = 48
+F20.ag_prev = {}
+local function ag_feed(me, t)
+    local dev = GetDevice and GetDevice(F20.AG_DEV)
+    local objs = LoGetWorldObjects and LoGetWorldObjects()
+    if not dev or not objs then return end
+    local P = me.Position
+    local list = {}
+    for id, o in pairs(objs) do
+        local l1 = o.Type and o.Type.level1
+        if (l1 == 2 or l1 == 3) and o.Position then
+            local dx, dz = o.Position.x - P.x, o.Position.z - P.z
+            local d2 = dx * dx + dz * dz
+            if d2 < 150000 * 150000 then list[#list + 1] = { id = id, o = o, d2 = d2, kind = l1 } end
+        end
+    end
+    table.sort(list, function(a, b) return a.d2 < b.d2 end)
+    local seen = {}
+    local n = math.min(#list, F20.AG_MAX)
+    dev:SetCommand(F20.AG_BEGIN, n)
+    for k = 1, n do
+        local e = list[k]
+        local pos = e.o.Position
+        local pr = F20.ag_prev[e.id]
+        local vx, vz = 0, 0
+        if pr and t > pr.t then vx, vz = (pos.x - pr.x) / (t - pr.t), (pos.z - pr.z) / (t - pr.t) end
+        if pr and pr.vx then vx, vz = pr.vx + (vx - pr.vx) * 0.3, pr.vz + (vz - pr.vz) * 0.3 end
+        seen[e.id] = { x = pos.x, z = pos.z, t = t, vx = vx, vz = vz }
+        local rcs = e.kind == 3 and 2000 or 15
+        dev:SetCommand(F20.AG_OBJ, k)
+        local f = { pos.x, pos.y, pos.z, vx, vz, e.id, e.kind, rcs }
+        for i, v in ipairs(f) do dev:SetCommand(F20.AG_F0 + i - 1, v) end
+    end
+    dev:SetCommand(F20.AG_END, n)
+    F20.ag_prev = seen
+end
+
 -- chain into Export.lua callbacks
 local prev_after = LuaExportAfterNextFrame
 LuaExportAfterNextFrame = function()
@@ -196,6 +238,7 @@ LuaExportAfterNextFrame = function()
         if t - (F20.rwr_t or -1) < F20.RATE then return end
         F20.rwr_t = t
         rwr_feed(me, t)
+        if t - (F20.ag_t or -1) >= 0.5 then F20.ag_t = t; ag_feed(me, t) end
     end)
     if not ok and log and log.write then log.write("F20A_RADAR", log.ERROR, tostring(err)) end
 end

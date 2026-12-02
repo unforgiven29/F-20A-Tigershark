@@ -71,6 +71,7 @@ local P_HUD_ALT_K, P_HUD_ALT_H = get_param_handle("HUD_ALT_K"), get_param_handle
 local P_HUD_GMAX, P_HUD_DCL = get_param_handle("HUD_GMAX"), get_param_handle("HUD_DCL")
 
 dofile(LockOn_Options.script_path .. "Systems/power.lua")
+dofile(LockOn_Options.script_path .. "Systems/geo.lua")
 local function percent(v)            -- some sensor values come as 0..1, others as 0..100
     if v == nil then return 0 end
     if v <= 1.5 then return v * 100 end
@@ -92,7 +93,7 @@ function update()
     local vvi_fpm = safe(sensor.getVerticalVelocity, 0) * M_TO_FT * 60
     local pitch = safe(sensor.getPitch, 0)
     local roll = safe(sensor.getRoll, 0)
-    local hdg = safe(sensor.getHeading, 0)                -- radians
+    local hdg = GEO_HDG()                                 -- true heading, radians clockwise (Systems/geo.lua)
     local aoa = safe(sensor.getAngleOfAttack, 0)          -- radians
     local nz = safe(sensor.getVerticalAcceleration, 1)    -- g
     local mach = safe(sensor.getMachNumber, 0)
@@ -192,17 +193,7 @@ function update()
     -- HSI: ground speed / TAS and bearing-distance to the spawn point ("HOME")
     local tas_kt = safe(sensor.getTrueAirSpeed, 0) * MS_TO_KT
     P.mfd_tas:set(tas_kt)
-    P.mfd_gs:set(tas_kt)
-    if sensor.getSelfCoordinates then
-        local ok, x, y, z = pcall(sensor.getSelfCoordinates)
-        if ok and x then
-            if not home then home = { x = x, z = z } end
-            local dx, dz = home.x - x, home.z - z
-            local brg = math.deg(math.atan2(dz, dx)) % 360          -- DCS: x north, z east
-            P.mfd_home_brg:set(math.rad(brg - hdg_deg))
-            P.mfd_home_dist:set(math.sqrt(dx * dx + dz * dz) / 1852)
-        end
-    end
+    -- ground speed, waypoint / HOME bearing and distance: Systems/ddi.lua (HSD)
     P.hud_hdg_tape:set(-hdg_deg * 4.0)                                 -- HUD heading tape, 4 mrad per degree
 
     local n_down = 0

@@ -103,6 +103,8 @@ F20A = {
         aircraft_task(Intercept),
         aircraft_task(CAS),
         aircraft_task(GroundAttack),
+        aircraft_task(PinpointStrike),
+        aircraft_task(AntishipStrike),
     },
     DefaultTask = aircraft_task(CAP),
 
@@ -138,6 +140,8 @@ F20A = {
     --   secondary: AIM-7 Sparrow and AGM-65 Maverick on the underwing pylons (Northrop marketing / reference works; the
     --              1984 flight-test manual's A/A weapon select covers only gun and AIM-9).
     --   F-5E wing: other F-5-qualified bombs/rockets on the same wing stations.
+    --   LGBs     : GBU-10 / -12 / -16 - the F-20 has no designator: guided by a JTAC / buddy laser (code 1688).
+    --   WHAT-IF  : AGM-84D Harpoon on the inboard / centreline stations (not an F-20 store; included on request).
     -- Store positions (X fwd, Y up, Z right, m) follow the F-5E wing stations, which the F-20 shares,
     -- shifted to this model's wing; check in game and adjust if a store floats or clips.
     Pylons = {
@@ -181,6 +185,7 @@ F20A = {
             { CLSID = "{LAU3_FFAR_MK5HEAT}" },
             { CLSID = "{LAU3_FFAR_WP156}" },
             { CLSID = "{BDU-33}" },
+            { CLSID = "{DB769D48-67D7-42ED-A2BE-108D566C8B1E}" },   -- GBU-12 (LGB, F-5E-qualified class; needs off-board laser designation)
         }),
         pylon(3, 0, -1.40, -0.86, -2.33, { use_full_connector_position = false, DisplayName = "3" }, {
             { CLSID = "LAU_117_AGM_65A" },                         -- AGM-65A (TV) on LAU-117 (secondary source)
@@ -211,6 +216,9 @@ F20A = {
             { CLSID = "{LAU68_FFAR_MK1HE}" },
             { CLSID = "{LAU3_FFAR_MK1HE}" },
             { CLSID = "{BDU-33}" },
+            { CLSID = "{DB769D48-67D7-42ED-A2BE-108D566C8B1E}" },   -- GBU-12 (LGB, F-5E-qualified class; needs off-board laser designation)
+            { CLSID = "{51F9AAE5-964F-4D21-83FB-502E3BFE5F8A}" },   -- GBU-10 (LGB)
+            { CLSID = "{AGM_84D}" },                                  -- AGM-84D Harpoon (WHAT-IF: not in the 1984 manual or any F-20 integration record)
         }),
         pylon(4, 0, -0.30, -0.95, 0.0, { use_full_connector_position = false, DisplayName = "4" }, {
             { CLSID = "{90321C8E-7ED1-47D4-A160-E074D5ABD902}" },   -- Mk-81
@@ -228,6 +236,7 @@ F20A = {
             { CLSID = "{MER-5E_Mk82SNAKEYEx5}" },
             { CLSID = "{CBU-52B}" },
             { CLSID = "{BDU-33}" },
+            { CLSID = "{AGM_84D}" },                                  -- AGM-84D Harpoon (WHAT-IF: not in the 1984 manual or any F-20 integration record)
         }),
         pylon(5, 0, -1.40, -0.86, 2.33, { use_full_connector_position = false, DisplayName = "5" }, {
             { CLSID = "LAU_117_AGM_65A" },                         -- AGM-65A (TV) on LAU-117 (secondary source)
@@ -258,6 +267,9 @@ F20A = {
             { CLSID = "{LAU68_FFAR_MK1HE}" },
             { CLSID = "{LAU3_FFAR_MK1HE}" },
             { CLSID = "{BDU-33}" },
+            { CLSID = "{DB769D48-67D7-42ED-A2BE-108D566C8B1E}" },   -- GBU-12 (LGB, F-5E-qualified class; needs off-board laser designation)
+            { CLSID = "{51F9AAE5-964F-4D21-83FB-502E3BFE5F8A}" },   -- GBU-10 (LGB)
+            { CLSID = "{AGM_84D}" },                                  -- AGM-84D Harpoon (WHAT-IF: not in the 1984 manual or any F-20 integration record)
         }),
         pylon(6, 0, -1.40, -0.80, 3.13, { use_full_connector_position = false, DisplayName = "6" }, {
             { CLSID = "LAU_117_AGM_65A" },                         -- AGM-65A (TV) on LAU-117 (secondary source)
@@ -289,6 +301,7 @@ F20A = {
             { CLSID = "{LAU3_FFAR_MK5HEAT}" },
             { CLSID = "{LAU3_FFAR_WP156}" },
             { CLSID = "{BDU-33}" },
+            { CLSID = "{DB769D48-67D7-42ED-A2BE-108D566C8B1E}" },   -- GBU-12 (LGB, F-5E-qualified class; needs off-board laser designation)
         }),
         pylon(7, 0, -1.55, -0.25, 4.06, { use_full_connector_position = false, DisplayName = "7" }, {
             { CLSID = "{AIM-9L}" },

@@ -352,12 +352,59 @@ end
 
 -- ================================================================ A/G (NTM 1F-20A-1 figs 1-75..1-80, pp 1-92, 1-122)
 -- CCIP pipper: circle with centre dot on the computed impact point (bombs, rockets, A/G guns)
-group("ccip_g", nil, { "HUD_CCIP_V", "HUD_CCIP_X", "HUD_CCIP_Y" },
-      { vis(0.5, 1.5), { "move_left_right_using_parameter", 1, 1.0 }, { "move_up_down_using_parameter", 2, 1.0 } })
+group("ccip_g", nil, { "HUD_CCIP_V", "HUD_CCIP_X", "HUD_CCIP_Y", "HUD_CCIP_FLASH" },
+      { vis(0.5, 1.5), { "move_left_right_using_parameter", 1, 1.0 }, { "move_up_down_using_parameter", 2, 1.0 },
+        { "parameter_in_range", 3, -0.5, 0.5 } })     -- flashes after the last weapon of the program
 lines("ccip_circle", circle_segs(9, 20), "ccip_g")
 lines("ccip_dot", circle_segs(1.5, 8), "ccip_g", nil, nil, nil, 3.0)
-group("ccip_lbl_g", nil, { "HUD_CCIP_V" }, { vis(0.5, 1.5) })
-text("ccip_lbl", "CCIP", nil, { -120, -75 }, "LeftCenter", "ccip_lbl_g")
+-- delivery mode legend (fig 1-77 / 1-78 / 1-80): CCIP, AUTO, MAN + mils depression
+for _, m in ipairs({ { 1, "CCIP" }, { 3, "AUTO" } }) do
+    group("agmd_" .. m[1], nil, { "WPN_AG_MD" }, { vis(m[1] - 0.5, m[1] + 0.5) })
+    text("agmd_t" .. m[1], m[2], nil, { 92, -150 }, "LeftCenter", "agmd_" .. m[1])
+end
+group("agmd_2", nil, { "WPN_AG_MD" }, { vis(1.5, 2.5) })
+text("agmd_t2", "MAN %3.0f", "HUD_MAN_MIL", { 92, -150 }, "LeftCenter", "agmd_2")
+-- displayed impact line (DIL): CCIP reticle to the FPV, drawn as 10 mrad segments up to the computed length
+group("dil_g", "ccip_g", { "HUD_DIL_ROT" }, { { "rotate_using_parameter", 0, 1.0 } })
+for k = 1, 40 do
+    group("dil_s" .. k, "dil_g", { "HUD_DIL_LEN" }, { vis(9 + k * 10, 1e6) })
+    lines("dil_l" .. k, { { 0, 9 + (k - 1) * 10 }, { 0, 9 + k * 10 } }, "dil_s" .. k)
+end
+-- gun / rocket maximum range cues (p 1-118): ticks at 3 and 9 o'clock while inside maximum range
+group("maxr_g", "ccip_g", { "HUD_MAXR_V", "WPN_SEL" }, { vis(-0.5, 0.5), { "parameter_in_range", 1, 0.5, 5.5 } })
+lines("maxr_l", { { -9, 0 }, { -15, 0 }, { 9, 0 }, { 15, 0 } }, "maxr_g")
+-- AUTO (fig 1-78): azimuth steering line through the release point, release cue (3 deg above the FPV at 15 s,
+-- moving down to the FPV from 3 s), steering diamond under the heading scale, SEC time to release, TGT range nm
+group("auto_g", nil, { "HUD_AUTO_V" }, { vis(0.5, 1.5) })
+group("asl_g", "auto_g", { "HUD_ASL_X" }, { { "move_left_right_using_parameter", 0, 1.0 } })
+lines("asl_l", { { 0, -170 }, { 0, 150 } }, "asl_g", nil, nil, nil, 1.0)
+group("rcue_g", "asl_g", { "HUD_RCUE_V", "HUD_RCUE_Y" }, { vis(0.5, 1.5), { "move_up_down_using_parameter", 1, 1.0 } })
+lines("rcue_l", { { -14, 0 }, { 14, 0 } }, "rcue_g", nil, nil, nil, 2.0)
+group("hsteer_g", "auto_g", { "HUD_HDG_STEER" }, { { "move_left_right_using_parameter", 0, 1.0 } })
+lines("hsteer_d", { { 0, 182 }, { 5, 177 }, { 5, 177 }, { 0, 172 }, { 0, 172 }, { -5, 177 }, { -5, 177 }, { 0, 182 } }, "hsteer_g")
+text("auto_sec", "SEC %2.0f", "HUD_AUTO_SEC", { 92, -165 }, "LeftCenter", "auto_g")
+text("auto_tgt", "TGT %4.1f", "HUD_AUTO_TGT", { 92, -180 }, "LeftCenter", "auto_g")
+-- manual depressed reticle (fig 1-80): circle with centre dot at the program depression below the gun line
+group("man_g", nil, { "HUD_MAN_V", "HUD_MAN_Y" }, { vis(0.5, 1.5), { "move_up_down_using_parameter", 1, 1.0 } })
+lines("man_c", circle_segs(12, 24), "man_g")
+lines("man_d", circle_segs(1.5, 8), "man_g", nil, nil, nil, 3.0)
+lines("man_t", { { -20, 0 }, { -12, 0 }, { 12, 0 }, { 20, 0 } }, "man_g")
+-- pullup cue (3 deg below the FPV, rises toward it as the 4 g / 2 s recovery margin shrinks) and breakaway X
+group("pull_g", nil, { "HUD_PULL_V", "HUD_FPM_X", "HUD_PULL_Y" },
+      { vis(0.5, 1.5), { "move_left_right_using_parameter", 1, 1.0 }, { "move_up_down_using_parameter", 2, 1.0 } })
+lines("pull_l", { { -24, 0 }, { -10, 0 }, { 10, 0 }, { 24, 0 }, { -24, 0 }, { -24, 5 }, { 24, 0 }, { 24, 5 } }, "pull_g")
+group("brk_ag_g", nil, { "HUD_BRK_AG" }, { vis(0.5, 1.5) })
+lines("brk_ag_x", { { -60, -60 }, { 60, 60 }, { -60, 60 }, { 60, -60 } }, "brk_ag_g", nil, nil, nil, 2.2)
+-- Harpoon (what-if store): launch mode and range to the designated target
+group("hpn_g", nil, { "WPN_SEL", "WPN_MASTER" }, { vis(7.5, 8.5), { "parameter_in_range", 1, 1.5, 2.5 } })
+for _, m in ipairs({ { 1, "BOL" }, { 2, "RBL" } }) do
+    group("hpn_m" .. m[1], "hpn_g", { "WPN_HPN_MODE" }, { vis(m[1] - 0.5, m[1] + 0.5) })
+    text("hpn_mt" .. m[1], m[2], nil, { 92, -150 }, "LeftCenter", "hpn_m" .. m[1])
+end
+group("hpn_r", "hpn_g", { "AG_TGT_V" }, { vis(0.5, 1.5) })
+text("hpn_rng", "R %3.0f", "HUD_HPN_RNG", { 92, -165 }, "LeftCenter", "hpn_r")
+group("hpn_in", "hpn_g", { "HUD_HPN_INRNG" }, { vis(0.5, 1.5) })
+text("hpn_in_t", "IN RNG", nil, { 0, -60 }, "CenterCenter", "hpn_in")
 -- target designator diamond (TDC assigned to the HUD) / designated target (inertially stabilised, filled centre)
 group("agtd_g", nil, { "HUD_AGTD_V", "HUD_AGTD_X", "HUD_AGTD_Y" },
       { vis(0.5, 1.5), { "move_left_right_using_parameter", 1, 1.0 }, { "move_up_down_using_parameter", 2, 1.0 } })
@@ -365,7 +412,8 @@ lines("agtd_diamond", { { 0, 10 }, { 10, 0 }, { 10, 0 }, { 0, -10 }, { 0, -10 },
 group("agtd_des_g", "agtd_g", { "HUD_AGTD_DES" }, { vis(0.5, 1.5) })
 lines("agtd_des_dot", circle_segs(2, 8), "agtd_des_g", nil, nil, nil, 3.5)
 -- selected A/G weapon and quantity (bottom centre, as SW2 in A/A)
-for _, w in ipairs({ { 4, "GP%1.0f", "WPN_N_BOMB" }, { 5, "RKT%1.0f", "WPN_N_RKT" }, { 6, "MAV%1.0f", "WPN_N_MAV" } }) do
+for _, w in ipairs({ { 4, "GP%1.0f", "WPN_N_SEL" }, { 5, "RKT%1.0f", "WPN_N_SEL" }, { 6, "MAV%1.0f", "WPN_N_SEL" },
+                     { 7, "LGB%1.0f", "WPN_N_SEL" }, { 8, "HPN%1.0f", "WPN_N_SEL" } }) do
     group("agw_" .. w[1], nil, { "WPN_SEL", "WPN_MASTER" }, { vis(w[1] - 0.5, w[1] + 0.5), { "parameter_in_range", 1, 1.5, 2.5 } })
     text("agw_t" .. w[1], w[2], w[3], { -6, -99 }, "CenterCenter", "agw_" .. w[1])
 end

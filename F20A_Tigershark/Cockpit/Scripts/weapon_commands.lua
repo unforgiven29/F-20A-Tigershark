@@ -42,8 +42,20 @@ HUD_CMD = {
 }
 -- DDI pushbuttons PB-1..PB-20 (numbering per NTM 1F-20A-1 fig 1-63: PB-1..5 left column bottom-to-top,
 -- PB-6..10 top row left-to-right, PB-11..15 right column top-to-bottom, PB-16..20 bottom row right-to-left)
-DDI_L_PB0 = 4300      -- left DDI  PB-n = DDI_L_PB0 + n  (radar display, routed to devices.RADAR_CTL)
-DDI_R_PB0 = 4400      -- right DDI PB-n = DDI_R_PB0 + n  (stores display, routed to devices.WEAPONS)
+DDI_L_PB0 = 4300      -- left DDI  PB-n = DDI_L_PB0 + n  (routed to devices.DDI, Systems/ddi.lua)
+DDI_R_PB0 = 4400      -- right DDI PB-n = DDI_R_PB0 + n  (routed to devices.DDI)
+-- devices.DDI owns the page shown on each DDI and forwards a pushbutton to the device that owns the page:
+RDR_PB0 = 5000        -- radar display PB-n (A/A: devices.RADAR_CTL, A/G: devices.RADAR_AG)
+STR_PB0 = 5040        -- stores display PB-n (devices.WEAPONS)
+-- DDI page codes (params DDI_L_PAGE / DDI_R_PAGE)
+DDI_PAGE = { IDX = 1, RDR = 2, HSD = 3, STRS = 4, BIT = 5, INS = 6 }
+-- A/G radar (RADAR/apg67_ag.lua) commands; weapons.lua forwards the HOTAS TDC / designation to it
+AG_CMD = {
+    HUD_DESIGNATE = 5101,        -- HUD target designator diamond designated (position in HUD_AGTD_X/Y)
+    UNDESIGNATE = 5102,
+    DOMAIN_AG = 5103,            -- radar display to A/G (NAV mode PB-3 MAP)
+    DOMAIN_AA = 5104,            -- radar display to A/A (NAV mode PB-4 A/A)
+}
 -- Countermeasures dispenser (throttle FLARE/CHAFF switch, NTM 1F-20A-1 fig 1-58)
 CMS_CMD = {
     CHAFF = 4501,                -- dispense the selected chaff program

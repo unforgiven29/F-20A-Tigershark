@@ -3,5 +3,5 @@ indicator_type = indicator_types.COMMON
 purposes = { render_purpose.GENERAL, render_purpose.HUD_ONLY_VIEW }
 init_pageID = 1
 BASE = 1
-page_subsets = { [BASE] = LockOn_Options.script_path .. "MFD/page_right.lua" }
+page_subsets = { [BASE] = LockOn_Options.script_path .. "MFD/ddi_right.lua" }
 pages = { { BASE } }

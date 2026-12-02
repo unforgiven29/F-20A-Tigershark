@@ -1,7 +1,7 @@
 -- AN/APG-67(V) radar controller (F-20A), implemented from NTM 1F-20A-1 (15 Jan 1984) pp 1-101..1-120.
 -- Target detection comes from ED's avSimpleRadar (RADAR/apg67.lua), which publishes
 -- RADAR_CONTACT_NN_{RANGE,AZIMUTH,ELEVATION,FRIENDLY,VX,VZ}. This device implements the APG-67 behaviour
--- and drives the DDI radar page (MFD/page_left.lua) and the HUD.
+-- and drives the DDI radar page (MFD/pg_radar_aa.lua) and the HUD.
 --
 --   power selector OFF / STBY / OPR; ~2.5 min warm-up + BIT; RF only in OPR, weight off wheels, timeout
 --     complete; initializes in RWS (p 1-101)
@@ -59,7 +59,7 @@ local CMD = {   -- DCS iCommand ids (keyboard/joystick bindings in Input/)
 }
 for _, c in pairs(CMD) do dev:listen_command(c) end
 for _, c in pairs(RDR_CMD) do dev:listen_command(c) end
-for n = 1, 20 do dev:listen_command(DDI_L_PB0 + n) end
+for n = 1, 20 do dev:listen_command(RDR_PB0 + n) end
 -- ---- world-data feed from Scripts/F20A_RadarExport.lua (DCS Export environment)
 local FEED_BEGIN, FEED_OBJ, FEED_F0, FEED_END = 4600, 4601, 4602, 4640
 for c = FEED_BEGIN, FEED_END do dev:listen_command(c) end
@@ -75,7 +75,13 @@ local function feed_command(command, value)
 end
 for _, c in ipairs({ WPN_CMD.SCS_FWD, WPN_CMD.SCS_AFT, WPN_CMD.SCS_LEFT, WPN_CMD.SCS_RIGHT }) do dev:listen_command(c) end
 local P_WPN_MASTER = get_param_handle("WPN_MASTER")
-local function ag_mode() return (P_WPN_MASTER:get() or 0) > 1.5 end
+local P_DOMAIN = get_param_handle("RDR_DOMAIN")          -- 1 = radar display in A/G (RADAR/apg67_ag.lua)
+local function ag_mode() return (P_WPN_MASTER:get() or 0) > 1.5 or (P_DOMAIN:get() or 0) > 0.5 end
+local function forward(dev_id, command, value)
+    if not GetDevice or not dev_id then return end
+    local ok, d = pcall(GetDevice, dev_id)
+    if ok and d then pcall(function() d:SetCommand(command, value or 1) end) end
+end
 
 -- ---------------------------------------------------------------- state
 local det = {}                            -- [slot] = { c = contact snapshot at the last paint, t = time }
@@ -182,10 +188,17 @@ local PB_MAP = { [1] = RDR_CMD.PRF, [2] = RDR_CMD.VEL_REJECT, [5] = RDR_CMD.CHAN
                  [10] = RDR_CMD.HISTORY, [11] = 104, [12] = 103, [17] = RDR_CMD.DECLUTTER, [19] = RDR_CMD.AZ_SCAN }
 function SetCommand(command, value)
     if command >= FEED_BEGIN and command <= FEED_END then feed_command(command, value); return end
-    if command > DDI_L_PB0 and command <= DDI_L_PB0 + 20 then
+    if command == RDR_CMD.UNDESIGNATE and ag_mode() then forward(devices.RADAR_AG, AG_CMD.UNDESIGNATE, 1); return end
+    if ag_mode() then                                     -- A/G radar display: the A/A radar ignores the HOTAS cursor / range
+        for _, c in pairs(CMD) do if command == c and c ~= CMD.POWER then return end end
+    end
+    if command > RDR_PB0 and command <= RDR_PB0 + 20 then  -- radar display PB (forwarded by devices.DDI)
         if value ~= nil and value < 0.5 then return end      -- clickable release (default_button sends 1 then 0)
-        local pb = command - DDI_L_PB0
-        if pb == 4 then                                   -- search mode select: RWS -> VS -> TWS (boxed)
+        local pb = command - RDR_PB0
+        if pb == 3 then                                   -- MAP (NAV only): radar display to A/G
+            if (P_WPN_MASTER:get() or 0) < 0.5 then forward(devices.RADAR_AG, AG_CMD.DOMAIN_AG, 1) end
+            return
+        elseif pb == 4 then                                   -- search mode select: RWS -> VS -> TWS (boxed)
             set_mode(({ RWS = "VS", VS = "TWS", TWS = "RWS" })[st.mode] or "RWS"); return
         elseif pb == 13 then st.tws_p1 = nil; return      -- target priority reset (TWS only)
         elseif PB_MAP[pb] then command = PB_MAP[pb]

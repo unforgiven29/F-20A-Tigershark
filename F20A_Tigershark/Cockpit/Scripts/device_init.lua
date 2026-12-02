@@ -18,6 +18,8 @@ creators[devices.CLICK]       = { "avLuaDevice", LockOn_Options.script_path .. "
 creators[devices.RADAR_CTL]   = { "avLuaDevice", LockOn_Options.script_path .. "RADAR/apg67_ctl.lua" }
 creators[devices.WEAPONS]     = { "avSimpleWeaponSystem", LockOn_Options.script_path .. "Systems/weapons.lua" }
 creators[devices.RWR]         = { "avLuaDevice", LockOn_Options.script_path .. "Systems/alr46.lua" }
+creators[devices.RADAR_AG]    = { "avLuaDevice", LockOn_Options.script_path .. "RADAR/apg67_ag.lua" }
+creators[devices.DDI]         = { "avLuaDevice", LockOn_Options.script_path .. "Systems/ddi.lua" }
 
 -- HUD symbology is drawn on the combiner using the PNT_HUD_* connectors in Cockpit_F20A.edm
 materials = {}
@@ -32,6 +34,10 @@ materials["MFD_GREEN"]  = { 60, 255, 120, 255 }
 materials["MFD_WHITE"]  = { 150, 255, 170, 255 }
 materials["MFD_YELLOW"] = { 150, 255, 170, 255 }
 materials["MFD_DIM"]    = { 25, 110, 55, 255 }    -- radar target history (reduced intensity)
+-- A/G radar video intensity levels (RADAR/apg67_ag.lua, 3 levels above the background)
+materials["MFD_VID1"]   = { 12, 60, 28, 255 }
+materials["MFD_VID2"]   = { 30, 140, 66, 255 }
+materials["MFD_VID3"]   = { 70, 235, 120, 255 }
 materials["MFD_SKY"]    = { 10, 45, 22, 255 }
 materials["MFD_GROUND"] = { 4, 22, 10, 255 }
 textures = {}

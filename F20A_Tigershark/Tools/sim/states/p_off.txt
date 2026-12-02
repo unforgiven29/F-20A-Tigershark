@@ -1,1 +1,2 @@
 RDR_MODE 0
+DDI_L_PAGE 2

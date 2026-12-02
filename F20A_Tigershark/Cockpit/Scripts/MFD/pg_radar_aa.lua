@@ -1,4 +1,4 @@
--- Left DDI: AN/APG-67 A/A radar display (monochrome green), after NTM 1F-20A-1:
+-- Radar DDI page (right DDI by default, p 1-108): AN/APG-67 A/A radar display (monochrome green), after NTM 1F-20A-1:
 --   fig 1-63 radar DDI pushbuttons (PB-1..PB-20 legends and positions)
 --   fig 1-68 DDI symbols, A/A mode (sheets 1 and 2)
 --   fig 1-70 RWS, fig 1-71 VS, fig 1-72 TWS, fig 1-74 STT display layouts
@@ -6,8 +6,10 @@
 -- closing velocity, 2400 kt full scale) up the screen. Display face -1..1; positions scaled from the figures.
 -- Check with Tools/sim/render_all.sh after any change: everything must stay on the face.
 dofile(LockOn_Options.script_path .. "MFD/common.lua")
+dofile(LockOn_Options.script_path .. "weapon_commands.lua")
 
-mfd_background("rdr_bg")
+mfd_background("ddi_bg")
+mfd_page("pg_rdr_aa", DDI_PAGE.RDR, { "RDR_DOMAIN", -0.5, 0.5 })   -- radar page, A/A domain
 
 local X0, X1, Y0, Y1 = -0.70, 0.70, -0.72, 0.70       -- B-scope (fig 1-70)
 local SX, SY = X1, (Y1 - Y0)
@@ -215,7 +217,7 @@ mfd_text("rdr_mach", "M%.2f", "RDR_OWN_M", { -0.69, -0.845 }, "LeftCenter", 0.04
 mfd_text("rdr_alt_k", "%2.0f", "RDR_OWN_ALT_K", { 0.44, -0.775 }, "RightCenter", 0.050, "rdr_on")
 mfd_text("rdr_alt_h", "%03.0f", "RDR_OWN_ALT_H", { 0.445, -0.78 }, "LeftCenter", 0.036, "rdr_on")
 mfd_text("rdr_azw", "%2.0f", "RDR_AZW", { -0.31, -0.93 }, "CenterCenter", TS, "rdr_search")
-mfd_text("rdr_idx", "IDX", nil, { 0.0, -0.93 }, "CenterCenter", TS)
+mfd_idx("rdr_idx")
 mfd_text("rdr_dcl_t", "DCL", nil, { 0.30, -0.93 }, "CenterCenter", TS, "rdr_on")
 mfd_group("rdr_dcl_box_g", "rdr_on", { "RDR_DCL" }, { vis(0, 0.5, 1.5) })
 mfd_lines("rdr_dcl_box", { { 0.23, -0.965 }, { 0.37, -0.965 }, { 0.37, -0.965 }, { 0.37, -0.895 }, { 0.37, -0.895 }, { 0.23, -0.895 },

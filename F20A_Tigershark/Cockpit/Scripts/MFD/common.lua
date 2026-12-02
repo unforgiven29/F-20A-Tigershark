@@ -1,14 +1,19 @@
 -- Shared drawing helpers for the F-20A MFD pages.
 -- Units: SetScale(FOV) -> the display face spans -1..+1 in x and y
 -- (PNT_MFD_x_CENTER / _DOWN / _RIGHT connectors in Cockpit_F20A.edm).
+if MFD_COMMON_LOADED then return end           -- loaded once per indicator (every page script dofiles it)
+MFD_COMMON_LOADED = true
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 SetScale(FOV)
+MFD_ROOT = nil                                   -- page root: elements created without a parent attach here
 
 MFD_LEVEL = 8
 local LINE_W = 0.012
 
 -- full-screen background; also defines the clip area for everything else
 function mfd_background(name)
+    if MFD_BG_DONE then return end               -- one clip mask per DDI, shared by all pages
+    MFD_BG_DONE = true
     local e = CreateElement "ceMeshPoly"
     e.name = name
     e.primitivetype = "triangles"
@@ -30,6 +35,7 @@ local function finish(e, parent, params, ctrls, pos)
     e.level = MFD_LEVEL
     e.collimated = false
     e.isvisible = true
+    parent = parent or MFD_ROOT
     if parent then e.parent_element = parent end
     if params then e.element_params = params end
     if ctrls then e.controllers = ctrls end
@@ -90,6 +96,7 @@ function mfd_group(name, parent, params, ctrls, pos)
     e.name = name
     e.init_pos = pos or { 0, 0, 0 }
     e.collimated = false
+    parent = parent or MFD_ROOT
     if parent then e.parent_element = parent end
     if params then e.element_params = params end
     if ctrls then e.controllers = ctrls end
@@ -123,6 +130,50 @@ function mfd_text(name, text_or_fmt, param, pos, align, size, parent)
     t.level = MFD_LEVEL
     t.collimated = false
     t.use_mipfilter = true
+    parent = parent or MFD_ROOT
     if parent then t.parent_element = parent end
     Add(t)
+end
+
+-- ---------------------------------------------------------------- DDI pages
+-- Every page script starts with mfd_page(): a root group shown only while this DDI (DDI_SIDE, set by
+-- MFD/ddi_left.lua / ddi_right.lua) shows that page (param DDI_<side>_PAGE, codes in weapon_commands.lua).
+-- extra = optional { param, lo, hi } condition (e.g. the radar A/A or A/G domain).
+function mfd_page(name, code, extra)
+    MFD_ROOT = nil
+    local pp = "DDI_" .. (DDI_SIDE or "L") .. "_PAGE"
+    local params, ctrls = { pp }, { { "parameter_in_range", 0, code - 0.5, code + 0.5 } }
+    if extra then params[2] = extra[1]; ctrls[2] = { "parameter_in_range", 1, extra[2], extra[3] } end
+    mfd_group(name, nil, params, ctrls)
+    MFD_ROOT = name
+    return name
+end
+-- pushbutton label position (NTM fig 1-63: PB-1..5 left column bottom-to-top, PB-6..10 top row left-to-right,
+-- PB-11..15 right column top-to-bottom, PB-16..20 bottom row right-to-left)
+local PB_STEP = { -0.62, -0.31, 0.0, 0.31, 0.62 }
+function PB_POS(n)
+    if n <= 5 then return { -0.92, PB_STEP[n] }, "LeftCenter"
+    elseif n <= 10 then return { PB_STEP[n - 5], 0.93 }, "CenterCenter"
+    elseif n <= 15 then return { 0.92, PB_STEP[16 - n] }, "RightCenter"
+    else return { PB_STEP[21 - n], -0.93 }, "CenterCenter" end
+end
+function mfd_pb(name, n, txt, param, size, parent)
+    local pos, al = PB_POS(n)
+    mfd_text(name, txt, param, pos, al, size or 0.05, parent)
+end
+-- box around a pushbutton label (selected option), width in characters
+function mfd_pb_box(name, n, nchar, parent, params, ctrls)
+    local pos = PB_POS(n)
+    local w, h = 0.0195 * nchar + 0.025, 0.036
+    local cx = pos[1]
+    if n <= 5 then cx = pos[1] + w - 0.012 elseif n >= 11 and n <= 15 then cx = pos[1] - w + 0.012 end
+    local x0, x1, y0, y1 = cx - w, cx + w, pos[2] - h, pos[2] + h
+    mfd_lines(name, { { x0, y0 }, { x1, y0 }, { x1, y0 }, { x1, y1 }, { x1, y1 }, { x0, y1 }, { x0, y1 }, { x0, y0 } },
+              "MFD_WHITE", parent, params, ctrls, nil, 0.008)
+end
+-- PB-18 IDX legend; boxed when continuous BIT has found a fault (p 1-56)
+function mfd_idx(name, parent)
+    mfd_pb(name, 18, "IDX", nil, nil, parent)
+    mfd_group(name .. "_f", parent, { "BIT_FAULT" }, { { "parameter_in_range", 0, 0.5, 1.5 } })
+    mfd_pb_box(name .. "_box", 18, 3, name .. "_f")
 end
