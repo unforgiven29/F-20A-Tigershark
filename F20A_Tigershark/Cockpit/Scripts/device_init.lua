@@ -17,6 +17,7 @@ creators[devices.RADAR]       = { "avSimpleRadar", LockOn_Options.script_path ..
 creators[devices.CLICK]       = { "avLuaDevice", LockOn_Options.script_path .. "clickable_dev.lua" }
 creators[devices.RADAR_CTL]   = { "avLuaDevice", LockOn_Options.script_path .. "RADAR/apg67_ctl.lua" }
 creators[devices.WEAPONS]     = { "avSimpleWeaponSystem", LockOn_Options.script_path .. "Systems/weapons.lua" }
+creators[devices.RWR]         = { "avLuaDevice", LockOn_Options.script_path .. "Systems/alr46.lua" }
 
 -- HUD symbology is drawn on the combiner using the PNT_HUD_* connectors in Cockpit_F20A.edm
 materials = {}
@@ -47,5 +48,10 @@ indicators[#indicators + 1] = { "ccIndicator", LockOn_Options.script_path .. "MF
 -- panel digital readouts (engine windows, fuel totalizer, altimeter counter, clock, data control)
 indicators[#indicators + 1] = { "ccIndicator", LockOn_Options.script_path .. "PANEL/init.lua", nil,
     { { "PNT_PNL_CENTER", "PNT_PNL_DOWN", "PNT_PNL_RIGHT" } } }
+
+-- AN/ALR-46 azimuth indicator (round scope). Connectors PNT_RWR_CENTER / _DOWN / _RIGHT must exist in
+-- Cockpit_F20A.edm (Shapes/source/build_native_cockpit.py plane("RWR", ...)); until then nothing is drawn.
+indicators[#indicators + 1] = { "ccIndicator", LockOn_Options.script_path .. "RWR/init.lua", nil,
+    { { "PNT_RWR_CENTER", "PNT_RWR_DOWN", "PNT_RWR_RIGHT" } } }
 
 attributes = {}

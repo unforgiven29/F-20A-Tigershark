@@ -27,6 +27,7 @@ local GUN_ROUNDS = 280
 local GUN_RATE = 1500 / 60          -- rounds per second per gun (M39)
 
 for _, c in pairs(WPN_CMD) do dev:listen_command(c) end
+for _, c in pairs(CMS_CMD) do dev:listen_command(c) end
 for n = 1, 20 do dev:listen_command(DDI_R_PB0 + n) end
 dev:listen_command(RDR_CMD.UNDESIGNATE)
 
@@ -197,7 +198,56 @@ local function launch_selected()
     return true
 end
 
+-- ================================================================ countermeasures (AN/ALE-40 type programmer)
+-- Programs: { chaff = { burst qty, burst interval s, salvos, salvo interval s }, flare = { qty, interval s } }.
+-- Values are ESTIMATES in the ALE-40 programming range (0-? cartridges, 0.1-? s); no F-20 data.
+local CMS_PROGS = {
+    { chaff = { 1, 0.1, 1, 0 },   flare = { 1, 0 } },
+    { chaff = { 2, 0.1, 2, 1.0 }, flare = { 2, 0.25 } },
+    { chaff = { 2, 0.1, 4, 0.5 }, flare = { 2, 0.5 } },
+    { chaff = { 4, 0.1, 2, 1.0 }, flare = { 4, 0.25 } },
+}
+local cms = { prog = 1, queue = {}, side = 0 }
+local function cms_drop(kind)
+    cms.side = 1 - cms.side                                 -- alternate left / right dispenser
+    if kind == "chaff" then dev:drop_chaff(1, cms.side) else dev:drop_flare(1, cms.side) end
+end
+local function cms_schedule(kind)
+    local pr = CMS_PROGS[cms.prog]
+    local t = 0
+    if kind == "chaff" then
+        local q, bi, n, si = pr.chaff[1], pr.chaff[2], pr.chaff[3], pr.chaff[4]
+        for s = 1, n do
+            for k = 1, q do cms.queue[#cms.queue + 1] = { t = t + (k - 1) * bi, kind = "chaff" } end
+            t = t + (q - 1) * bi + si
+        end
+    else
+        local q, i = pr.flare[1], pr.flare[2]
+        for k = 1, q do cms.queue[#cms.queue + 1] = { t = (k - 1) * i, kind = "flare" } end
+    end
+end
+local function cms_update(dt)
+    local keep = {}
+    for _, e in ipairs(cms.queue) do
+        e.t = e.t - dt
+        if e.t <= 0 then cms_drop(e.kind) else keep[#keep + 1] = e end
+    end
+    cms.queue = keep
+    local function cnt(fn) local ok, v = pcall(fn, dev); return ok and v or 0 end
+    get_param_handle("CMS_CHAFF_N"):set(cnt(dev.get_chaff_count))
+    get_param_handle("CMS_FLARE_N"):set(cnt(dev.get_flare_count))
+    get_param_handle("CMS_PROG"):set(cms.prog)
+    get_param_handle("CMS_ACTIVE"):set(#cms.queue > 0 and 1 or 0)
+end
+
 function SetCommand(command, value)
+    if command == CMS_CMD.CHAFF then cms_schedule("chaff"); return
+    elseif command == CMS_CMD.FLARE then cms_schedule("flare"); return
+    elseif command == CMS_CMD.BOTH then cms_schedule("chaff"); cms_schedule("flare"); return
+    elseif command == CMS_CMD.STOP then cms.queue = {}; return
+    elseif command == CMS_CMD.PROG then cms.prog = (cms.prog % #CMS_PROGS) + 1; return
+    elseif command == CMS_CMD.SINGLE_CHAFF then cms_drop("chaff"); return
+    elseif command == CMS_CMD.SINGLE_FLARE then cms_drop("flare"); return end
     -- right DDI stores-display pushbuttons (fig 1-61): PB-6/7/8 priority 1/2/3 weapon select, PB-10 gun
     -- select, PB-12 weapons step (STP)
     if command > DDI_R_PB0 and command <= DDI_R_PB0 + 20 then
@@ -273,6 +323,7 @@ end
 
 local scan_t = 0
 function update()
+    cms_update(DT)
     scan_t = scan_t + DT
     if scan_t > 1.0 then scan_t = 0; scan_stations() end
 

@@ -384,6 +384,7 @@ plane("HUD", (3.30, 0.0, 0.775), 0.05)
 plane("MFD_L", (3.43, 0.157, 0.575), 0.068)
 plane("MFD_R", (3.43, -0.157, 0.575), 0.068)
 plane("PNL", (3.45, 0.0, 0.48), 0.40)
+plane("RWR", (3.42, 0.315, 0.650), 0.035)        # AN/ALR-46 azimuth indicator, upper left of the left DDI (position ESTIMATE)
 
 for ng in list(bpy.data.node_groups):
     mo = re.match(r"^(EDM_\w+?)\.\d+$", ng.name)

@@ -55,6 +55,13 @@ constexpr double TSFC_AB = 5.00e-5;    // kg/(N s)  (1.77 lb/lbf/h)
 constexpr double EMPTY_MASS = 5965.0;          // 13,150 lb incl. pilot (Config/aircraft.lua, derived from manual p 1-2)
 constexpr double GUN_AMMO_MASS = 145.0;        // 2 x 280 rds M39 20 mm
 constexpr double AIM9_PAIR_MASS = 172.0;       // 2 x AIM-9 on the tips: inside the fitted clean drag (combat config)
+// Internal fuel system (NTM 1F-20A-1 p 1-19, fig 1-12): forward tank 1,747 lb, aft tank (4 cells) 2,768 lb.
+// AUTO feed: 1,500 lb from the aft tank first, then both tanks to 150 lb in the aft tank; 30 s later the aft
+// shutoff valve closes and the forward tank feeds the rest. Aft low-level light 10 s after 150 lb aft; forward
+// low-level light at 700 lb forward. Tank centroid stations are ESTIMATES (body x, m).
+constexpr double FWD_CAP = 1747.0 * 0.45359237, AFT_CAP = 2768.0 * 0.45359237;
+constexpr double FWD_TANK_X = 0.40, AFT_TANK_X = -1.90;
+constexpr double AFT_FIRST = 1500.0 * 0.45359237, AFT_RESERVE = 150.0 * 0.45359237, FWD_LOW = 700.0 * 0.45359237;
 constexpr double MAX_INTERNAL_FUEL = 2048.0;   // 4,515 lb fully serviced (NTM 1F-20A-1 fig 1-12; 4,400 lb usable)
 
 template <class T> T clamp(T v, T lo, T hi) { return std::max(lo, std::min(hi, v)); }
@@ -186,6 +193,9 @@ struct State {
     double rpm = 0.70, ab = 0;
     double thrust = 0, fuel_flow = 0;
     double fuel = MAX_INTERNAL_FUEL, ext_fuel = 0, fuel_burned_pending = 0;
+    double fuel_fwd = FWD_CAP, fuel_aft = AFT_CAP, aft_used = 0, aft_reserve_t = 0;
+    double pend_fwd = 0, pend_aft = 0;
+    bool aft_closed = false, aft_low = false, fwd_low = false, manual_aft = false;
     // external tanks by DCS station index; is_cl marks the centreline tank (fed last, manual p 1-19)
     static constexpr int MAX_ST = 16;
     double ext[MAX_ST] = {};
@@ -436,7 +446,9 @@ double engine_thrust(double thr, double rpm, double ab_frac, double mach, double
 
 void compute_engine(double dt) {
     double thr = clamp(s.in_throttle, 0.0, 1.0);
-    if (s.fuel <= 0.0 && !s.unlimited_fuel) s.engine_on = false;
+    // fuel starvation: the engine flames out when no tank can feed it (trapped aft reserve in AUTO)
+    bool feed_ok = s.fuel_fwd > 0.0 || (s.fuel_aft > 0.0 && (!s.aft_closed || s.manual_aft));
+    if (!feed_ok && !s.unlimited_fuel) s.engine_on = false;
     double rpm_target;
     if (s.engine_on) rpm_target = 0.70 + 0.30 * std::min(thr / 0.80, 1.0);
     else if (s.starting) rpm_target = 0.72;
@@ -454,7 +466,26 @@ void compute_engine(double dt) {
     s.fuel_flow = s.engine_on ? std::max(0.07, dry_part * TSFC_MIL + ab_part * TSFC_AB) : 0.0;
     if (!s.unlimited_fuel) {
         double burn = s.fuel_flow * dt;
-        s.fuel = std::max(0.0, s.fuel - burn);
+        // AUTO feed sequencing between the forward and aft tanks
+        double from_aft;
+        if (s.aft_closed || s.fuel_aft <= 0.0) from_aft = 0.0;
+        else if (s.aft_used < AFT_FIRST) from_aft = burn;                      // aft tank first
+        else if (s.fuel_aft > AFT_RESERVE) from_aft = 0.5 * burn;              // then both tanks
+        else from_aft = 0.0;                                                    // aft at reserve: forward only
+        from_aft = std::min(from_aft, s.fuel_aft);
+        double from_fwd = std::min(burn - from_aft, s.fuel_fwd);
+        // forward tank empty: the aft reserve is only usable with MANUAL aft feed selected (p 1-19, 1-21)
+        if (from_fwd < burn - from_aft && (!s.aft_closed || s.manual_aft)) from_aft = std::min(s.fuel_aft, burn - from_fwd);
+        if (s.manual_aft && s.fuel_aft > 0.0) { from_aft = std::min(s.fuel_aft, burn); from_fwd = 0.0; }
+        s.fuel_aft -= from_aft; s.aft_used += from_aft; s.fuel_fwd -= from_fwd;
+        s.pend_aft += from_aft; s.pend_fwd += from_fwd;
+        if (s.fuel_aft <= AFT_RESERVE) {
+            s.aft_reserve_t += dt;
+            if (s.aft_reserve_t > 10.0) s.aft_low = true;                       // AFT FUEL LOW light
+            if (s.aft_reserve_t > 30.0) s.aft_closed = true;                    // aft shutoff valve closes
+        }
+        s.fwd_low = s.fuel_fwd <= FWD_LOW;                                       // FWD FUEL LOW light
+        s.fuel = s.fuel_fwd + s.fuel_aft;
         s.fuel_burned_pending += burn;
     }
     // External fuel transfer by bleed-air pressure (manual p 1-19): pylon tanks first, then centreline.
@@ -469,6 +500,9 @@ void compute_engine(double dt) {
             if (s.ext[i] <= 0.0 || s.ext_cl[i] == pylons_left) continue;
             double take = std::min(room / n, s.ext[i]);
             s.ext[i] -= take; s.fuel += take;
+            // external fuel refills the internal cells, forward tank first (ESTIMATE)
+            double tf = std::min(take, FWD_CAP - s.fuel_fwd); s.fuel_fwd += tf; s.fuel_aft = std::min(AFT_CAP, s.fuel_aft + take - tf);
+            s.pend_fwd -= tf; s.pend_aft -= (take - tf);
         }
         s.ext_fuel = 0; for (double f : s.ext) s.ext_fuel += f;
     }
@@ -548,6 +582,7 @@ enum Cmd {
     EngineStart = 309, EngineStop = 310,
     TrimUp = 95, TrimDown = 96, TrimLeft = 93, TrimRight = 94,
     TrimRudLeft = 98, TrimRudRight = 99, TrimCancel = 97,
+    FuelManualAft = 4801,    // fuel feed mode MANUAL - aft tank (custom input command, Input/f20a_bindings.lua)
 };
 
 void ed_fm_set_command(int command, float value) {
@@ -595,6 +630,7 @@ void ed_fm_set_command(int command, float value) {
 
     case EngineStart: if (!s.engine_on) s.starting = true; break;
     case EngineStop:  s.engine_on = false; s.starting = false; break;
+    case FuelManualAft: s.manual_aft = !s.manual_aft; if (s.manual_aft) s.aft_closed = false; break;
 
     case TrimUp:    s.trim_pitch = clamp(s.trim_pitch + 0.005, -0.3, 0.3); break;
     case TrimDown:  s.trim_pitch = clamp(s.trim_pitch - 0.005, -0.3, 0.3); break;
@@ -608,15 +644,27 @@ void ed_fm_set_command(int command, float value) {
 }
 
 bool ed_fm_change_mass(double& delta_mass, double& px, double& py, double& pz, double& ix, double& iy, double& iz) {
-    if (s.fuel_burned_pending > 0.0) {
-        delta_mass = -s.fuel_burned_pending;
-        px = -0.4; py = 0; pz = 0; ix = iy = iz = 0;
-        s.fuel_burned_pending = 0;
+    // report the mass change per tank at the tank station, so the CG moves as the tanks empty
+    if (std::fabs(s.pend_aft) > 1e-6) {
+        delta_mass = -s.pend_aft; px = AFT_TANK_X; py = 0; pz = 0; ix = iy = iz = 0;
+        s.pend_aft = 0; s.fuel_burned_pending = 0;
+        return true;
+    }
+    if (std::fabs(s.pend_fwd) > 1e-6) {
+        delta_mass = -s.pend_fwd; px = FWD_TANK_X; py = 0; pz = 0; ix = iy = iz = 0;
+        s.pend_fwd = 0; s.fuel_burned_pending = 0;
         return true;
     }
     return false;
 }
-void ed_fm_set_internal_fuel(double fuel) { s.fuel = clamp(fuel, 0.0, MAX_INTERNAL_FUEL); }
+void ed_fm_set_internal_fuel(double fuel) {
+    s.fuel = clamp(fuel, 0.0, MAX_INTERNAL_FUEL);
+    // a partly fuelled aircraft has burned the aft-first fuel: fill the forward tank first, rest aft
+    s.fuel_fwd = std::min(FWD_CAP, s.fuel);
+    s.fuel_aft = s.fuel - s.fuel_fwd;
+    s.aft_used = std::max(0.0, AFT_CAP - s.fuel_aft);
+    s.aft_closed = false; s.aft_reserve_t = 0;
+}
 double ed_fm_get_internal_fuel() { return s.fuel; }
 void ed_fm_set_external_fuel(int station, double fuel, double, double, double z) {
     if (station < 0 || station >= State::MAX_ST) return;
@@ -625,7 +673,11 @@ void ed_fm_set_external_fuel(int station, double fuel, double, double, double z)
     s.ext_fuel = 0; for (double f : s.ext) s.ext_fuel += f;
 }
 double ed_fm_get_external_fuel() { return s.ext_fuel; }
-void ed_fm_refueling_add_fuel(double fuel) { s.fuel = std::min(MAX_INTERNAL_FUEL, s.fuel + fuel); }
+void ed_fm_refueling_add_fuel(double fuel) {
+    double tf = std::min(fuel, FWD_CAP - s.fuel_fwd); s.fuel_fwd += tf;
+    s.fuel_aft = std::min(AFT_CAP, s.fuel_aft + fuel - tf);
+    s.fuel = s.fuel_fwd + s.fuel_aft;
+}
 void ed_fm_unlimited_fuel(bool v) { s.unlimited_fuel = v; }
 void ed_fm_set_immortal(bool v) { s.immortal = v; }
 
@@ -681,7 +733,7 @@ double ed_fm_get_param(unsigned p) {
 
     case ED_FM_FUEL_INTERNAL_FUEL: return s.fuel;
     case ED_FM_FUEL_TOTAL_FUEL:    return s.fuel + s.ext_fuel;
-    case ED_FM_FUEL_LOW_SIGNAL:    return s.fuel < 300.0 ? 1.0 : 0.0;
+    case ED_FM_FUEL_LOW_SIGNAL:    return (s.fwd_low || s.aft_low) ? 1.0 : 0.0;
     case ED_FM_ANTI_SKID_ENABLE:   return 1.0;
 
     case ED_FM_FC3_GEAR_HANDLE_POS:        return s.gear_cmd;

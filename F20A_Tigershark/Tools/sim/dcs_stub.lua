@@ -29,6 +29,11 @@ function Dev:launch_station(i)
     if s and s.count > 0 then s.count = s.count - 1; STUB.launched[#STUB.launched + 1] = i end
 end
 function Dev:emergency_jettison() STUB.jettisoned = true end
+STUB.chaff, STUB.flare, STUB.drops = 30, 15, {}
+function Dev:drop_chaff(n, d) STUB.chaff = math.max(0, STUB.chaff - n); STUB.drops[#STUB.drops + 1] = { "C", d, STUB.t } end
+function Dev:drop_flare(n, d) STUB.flare = math.max(0, STUB.flare - n); STUB.drops[#STUB.drops + 1] = { "F", d, STUB.t } end
+function Dev:get_chaff_count() return STUB.chaff end
+function Dev:get_flare_count() return STUB.flare end
 function Dev:set_power(v) STUB.radar_power = v end
 function Dev:get_power() return STUB.radar_power end
 function GetSelf() return setmetatable({}, Dev) end

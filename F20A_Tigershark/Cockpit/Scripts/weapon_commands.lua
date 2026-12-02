@@ -44,3 +44,13 @@ HUD_CMD = {
 -- PB-6..10 top row left-to-right, PB-11..15 right column top-to-bottom, PB-16..20 bottom row right-to-left)
 DDI_L_PB0 = 4300      -- left DDI  PB-n = DDI_L_PB0 + n  (radar display, routed to devices.RADAR_CTL)
 DDI_R_PB0 = 4400      -- right DDI PB-n = DDI_R_PB0 + n  (stores display, routed to devices.WEAPONS)
+-- Countermeasures dispenser (throttle FLARE/CHAFF switch, NTM 1F-20A-1 fig 1-58)
+CMS_CMD = {
+    CHAFF = 4501,                -- dispense the selected chaff program
+    FLARE = 4502,                -- dispense the selected flare program
+    BOTH = 4503,                 -- chaff + flare programs together
+    STOP = 4504,                 -- stop the running program
+    PROG = 4505,                 -- step program 1..4
+    SINGLE_CHAFF = 4506,         -- manual single chaff cartridge
+    SINGLE_FLARE = 4507,         -- manual single flare
+}

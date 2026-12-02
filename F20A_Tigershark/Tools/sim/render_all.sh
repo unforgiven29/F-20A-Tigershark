@@ -22,5 +22,6 @@ run Cockpit/Scripts/MFD/page_right.lua mfd p_hsi "DDI HSI (NAV)"
 run Cockpit/Scripts/MFD/page_right.lua mfd p_sms "DDI STORES (fig 1-61)"
 run Cockpit/Scripts/MFD/page_right.lua mfd p_sms_mav "DDI STORES Maverick"
 run Cockpit/Scripts/PANEL/page.lua mfd p_panel "panel readouts"
+run Cockpit/Scripts/RWR/page.lua mfd p_rwr "ALR-46 RWR scope"
 [ $fail -eq 0 ] && echo "ALL PAGES FIT" || echo "SOME PAGES DO NOT FIT"
 exit $fail

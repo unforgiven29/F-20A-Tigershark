@@ -237,3 +237,28 @@ and checks that nothing drawn leaves the glass or the display face. It writes PN
 - **`avSimpleRadar`:** kept only as the fallback contact source and as the semi-active illuminator.
 - **Tests:** `Tools/sim/test_radar_feed.lua` runs the Export script against the controller. It checks that a B-52 is seen at 70 nm while an F-16 is not, that terrain masks a target behind a ridge, and that a beaming target drops into the notch.
 - **DDI pushbuttons:** clickable elements `PNT_DDI_L_PB01..20` and `PNT_DDI_R_PB01..20` animate args 1500–1519 (left) and 1520–1539 (right). They take effect once the model contains nodes with those names.
+
+## 9. Countermeasures, AN/ALR-46 RWR, two-tank fuel system
+- **Countermeasures** (`Systems/weapons.lua`, `F20A.lua`):
+  - Fit: ALE-40-type dispensers, the F-5 family fit, with 30 chaff and 15 flares. This is an ASSUMPTION: no F-20 source covers the dispenser, and the NTM shows only the throttle FLARE/CHAFF switch.
+  - Two dispensers, left and right; dispensing alternates between them.
+  - 4 programs, each with burst quantity and interval plus salvo count and interval; values are ESTIMATES. Commands: chaff, flare, both, stop, single chaff, single flare.
+- **AN/ALR-46 RWR** (`Systems/alr46.lua`, `RWR/page.lua`, Export `rwr_feed`):
+  - Attribution: AN/ALR-46 is from reference works, not the NTM.
+  - Inputs: DCS decides which emitters illuminate the aircraft; the true geometry is passed in.
+  - Receiver model:
+    - 2–18 GHz band, so VHF, UHF and L-band early-warning radars are not received.
+    - Four spiral antennas at ±45° and ±135°: −3 dB at 45° and −12 dB at 90° off boresight, plus elevation roll-off. The fuselage shadows the lower hemisphere.
+    - Bearing by amplitude comparison, with noise that grows as the signal weakens and a per-emitter airframe bias. Measured: 9° RMS of noise in the wing plane plus about 7° of bias; 32° at 45° elevation.
+    - Blind zones above about 60° and steeply below.
+    - 16-emitter limit, 1 s identification delay, threat library with "U" for unknowns, 4 s age-out.
+  - Display: radius shows lethality, not range; the top threat gets a priority diamond; LOCK; LAUNCH flashes.
+  - Scope connectors: `PNT_RWR_*` (added to `build_native_cockpit.py`). The position is an ESTIMATE.
+  - ESTIMATES: antenna pattern, sensitivity, DF noise, ERP table and threat lethality.
+  - Tests: `Tools/sim/test_rwr.lua`.
+- **Fuel** (EFM, NTM p 1-19 and fig 1-12):
+  - Tanks: forward 1,747 lb and aft 2,768 lb.
+  - AUTO feed: the first 1,500 lb from the aft tank, then both tanks down to 150 lb aft, then the aft valve closes. FWD and AFT low-level caution logic.
+  - In AUTO the aft reserve is trapped and the engine flames out unless MANUAL aft feed is selected, as the manual warns.
+  - Burn is reported at the tank stations, so the CG moves. The tank stations are ESTIMATES.
+  - Tests: `EFM/test/fuel_check.cpp`.

@@ -53,15 +53,23 @@ function F20A_BIND(res, keys)
         { k('Y', { 'LShift' }), down = RDR_CMD.MODE_VS, dev = R, name = _('Radar VS'), cat = cat_r },
         { k('R', { 'LShift' }), down = RDR_CMD.MODE_RWS, dev = R, name = _('Radar RWS'), cat = cat_r },
         { k('H', { 'LCtrl', 'LShift' }), down = HUD_CMD.DCL, dev = devices.INSTRUMENTS, name = _('HUD Declutter (DEP DCL)'), cat = cat_h },
+        { k('Delete'), down = CMS_CMD.CHAFF, dev = W, name = _('FLARE/CHAFF switch - Chaff program'), cat = cat_h },
+        { k('Insert'), down = CMS_CMD.FLARE, dev = W, name = _('FLARE/CHAFF switch - Flare program'), cat = cat_h },
+        { k('End'), down = CMS_CMD.BOTH, dev = W, name = _('FLARE/CHAFF - Chaff + flare programs'), cat = cat_h },
+        { k('Home'), down = CMS_CMD.STOP, dev = W, name = _('Countermeasures - Stop program'), cat = cat_h },
+        { k('Delete', { 'RCtrl' }), down = CMS_CMD.SINGLE_CHAFF, dev = W, name = _('Countermeasures - Single chaff'), cat = cat_w },
+        { k('Insert', { 'RCtrl' }), down = CMS_CMD.SINGLE_FLARE, dev = W, name = _('Countermeasures - Single flare'), cat = cat_w },
+        { k('Home', { 'RCtrl' }), down = CMS_CMD.PROG, dev = W, name = _('Countermeasures - Program select 1-4'), cat = cat_w },
         { k('PageUp', { 'LShift' }), pressed = RDR_CMD.ELEV_UP, up = RDR_CMD.ELEV_STOP, dev = R, name = _('Antenna Elevation Up'), cat = cat_h },
         { k('PageDown', { 'LShift' }), pressed = RDR_CMD.ELEV_DOWN, up = RDR_CMD.ELEV_STOP, dev = R, name = _('Antenna Elevation Down'), cat = cat_h },
     }
+    list[#list + 1] = { k('F', { 'RCtrl', 'RShift' }), down = 4801, name = _('Fuel feed MANUAL - aft tank (toggle)'), cat = _('Systems') }
     for n = 1, 20 do
         list[#list + 1] = { nil, down = DDI_L_PB0 + n, dev = R, name = _('Left DDI PB-') .. n, cat = _('DDI (F-20A)') }
         list[#list + 1] = { nil, down = DDI_R_PB0 + n, dev = W, name = _('Right DDI PB-') .. n, cat = _('DDI (F-20A)') }
     end
     for _, b in ipairs(list) do
-        local e = { down = b.down, up = b.up, pressed = b.pressed, cockpit_device_id = b.dev,
+        local e = { down = b.down, up = b.up, pressed = b.pressed, cockpit_device_id = b.dev,   -- nil dev = flight model command
                     value_down = 1, value_up = 0, value_pressed = 1, name = b.name, category = b.cat }
         if keys then e.combos = b[1] end
         res.keyCommands[#res.keyCommands + 1] = e

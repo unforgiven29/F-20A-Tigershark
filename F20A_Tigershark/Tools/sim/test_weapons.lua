@@ -17,7 +17,7 @@ post_initialize()
 local fails = 0
 local function P(n) return get_param_handle(n):get() end
 local function check(what, cond) print((cond and "ok   " or "FAIL ") .. what); if not cond then fails = fails + 1 end end
-local function tick(n) for _ = 1, (n or 1) do update() end end
+local function tick(n) for _ = 1, (n or 1) do STUB.t = (STUB.t or 0) + 0.05; update() end end
 tick(25)
 check("station types: 1=AIM9 2=AIM7 3=bomb 4=tank", P("WPN_ST1_TYPE") == 1 and P("WPN_ST2_TYPE") == 2 and P("WPN_ST3_TYPE") == 3 and P("WPN_ST4_TYPE") == 5)
 check("counts AIM-9 2, AIM-7 2", P("WPN_N_AIM9") == 2 and P("WPN_N_AIM7") == 2)
@@ -100,5 +100,18 @@ SetCommand(WPN_CMD.TDC_DEPRESS, 1); tick()
 check("TDC depress designates (stabilised)", P("HUD_AGTD_DES") == 1 and math.abs(P("HUD_AGTD_X") - x1) < 1)
 SetCommand(RDR_CMD.UNDESIGNATE, 1); tick()
 check("undesignate clears the A/G target", P("HUD_AGTD_DES") == 0)
+-- ---- countermeasures
+local c0, f0 = STUB.chaff, STUB.flare
+SetCommand(CMS_CMD.PROG, 1); SetCommand(CMS_CMD.PROG, 1); tick()        -- program 3: chaff 2 x 4 salvos, flare 2
+check("program 3 selected", P("CMS_PROG") == 3)
+SetCommand(CMS_CMD.FLARE, 1); tick(20)
+check("flare program drops 2 flares", f0 - STUB.flare == 2 and P("CMS_FLARE_N") == STUB.flare)
+SetCommand(CMS_CMD.CHAFF, 1); tick(60)
+check("chaff program drops 8 cartridges over ~1.6 s", c0 - STUB.chaff == 8)
+local l, r = 0, 0
+for _, d in ipairs(STUB.drops) do if d[2] == 0 then l = l + 1 else r = r + 1 end end
+check("dispensers alternate left/right", math.abs(l - r) <= 1)
+SetCommand(CMS_CMD.CHAFF, 1); tick(3); SetCommand(CMS_CMD.STOP, 1); local cs = STUB.chaff; tick(40)
+check("STOP cancels the running program", STUB.chaff == cs)
 print(fails .. " failure(s)")
 os.exit(fails == 0 and 0 or 1)

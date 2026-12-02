@@ -327,8 +327,18 @@ F20A = {
     engines_nozzles = {
         { azimuth = 0, diameter = 0.75, elevation = 0, exhaust_length_ab = 5.5, exhaust_length_ab_K = 0.76, pos = { -6.92, 0.12, 0 }, smokiness_level = 0.08 },
     },
+    -- Countermeasures: AN/ALE-40 type dispensers (F-5 family fit; the F-20A manual shows only the throttle
+    -- FLARE/CHAFF switch, inoperative on the flight-test aircraft). Load as the F-5E in DCS: 30 chaff, 15 flares
+    -- (flares use two cartridge slots, 60 slots total). Two dispensers, left and right lower aft fuselage.
+    passivCounterm = {
+        CMDS_Edit = true,
+        SingleChargeTotal = 60,
+        chaff = { default = 30, increment = 30, chargeSz = 1 },
+        flare = { default = 15, increment = 15, chargeSz = 2 },
+    },
     chaff_flare_dispenser = {
-        { dir = { 0, -1, 0 }, pos = { -1.3, -0.506, -0.496 } },
+        { dir = { 0, -1, -0.3 }, pos = { -1.3, -0.506, -0.496 } },
+        { dir = { 0, -1, 0.3 }, pos = { -1.3, -0.506, 0.496 } },
     },
 
     engines_count = cfg.engines_count,

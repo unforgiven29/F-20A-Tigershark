@@ -123,10 +123,77 @@ local function feed()
     F20.prev = seen
 end
 
+-- ================================================================ AN/ALR-46 RWR intercept feed
+-- DCS's sensor model decides which emitters are illuminating the aircraft (LoGetTWSInfo). The RWR device
+-- (Cockpit/Scripts/Systems/alr46.lua) gets the TRUE emitter geometry and does its own antenna, band,
+-- direction-finding and identification modelling - DCS's own bearing is not used.
+F20.RWR_DEV = 7                  -- devices.RWR
+F20.RWR_BEGIN, F20.RWR_OBJ, F20.RWR_F0, F20.RWR_END = 4700, 4701, 4702, 4740
+-- threat library: DCS type-name pattern -> symbol code (see alr46.lua SYMBOLS). Code 0 = outside 2-18 GHz.
+F20.THREATS = {
+    { "1L13", 0 }, { "55G6", 0 }, { "P%-19", 0 }, { "FPS%-117", 0 },                       -- VHF/UHF/L-band EW
+    { "SNR_75", 1 }, { "S%-75", 1 }, { "snr s%-125", 2 }, { "S%-125", 2 }, { "Kub 1S91", 3 }, { "Kub", 3 },
+    { "Osa", 4 }, { "S%-300PS 40B6M tr", 5 }, { "S%-300PS 30N6", 5 }, { "S%-300PS 40B6MD", 13 },
+    { "S%-300PS 64H6E", 13 }, { "SA%-11 Buk SR", 13 }, { "Buk", 6 }, { "Tor", 7 }, { "Tunguska", 8 },
+    { "ZSU%-23", 9 }, { "Gepard", 9 }, { "Hawk tr", 10 }, { "Hawk cwar", 10 }, { "Hawk sr", 13 },
+    { "Patriot str", 11 }, { "Roland ADS", 12 }, { "Roland Radar", 13 }, { "Dog Ear", 13 }, { "p%-19", 0 },
+    { "MiG%-29", 14 }, { "Su%-27", 15 }, { "Su%-30", 15 }, { "Su%-33", 15 }, { "J%-11", 15 }, { "Su%-34", 15 },
+    { "MiG%-21", 16 }, { "MiG%-23", 17 }, { "MiG%-25", 18 }, { "MiG%-31", 19 },
+    { "F%-14", 20 }, { "F%-15", 20 }, { "F%-16", 20 }, { "F/A%-18", 20 }, { "FA%-18", 20 }, { "F%-4", 20 },
+    { "M%-2000", 20 }, { "Mirage", 20 }, { "JF%-17", 20 }, { "F%-5", 20 }, { "Tornado", 20 }, { "F20A", 20 },
+    { "E%-3", 13 }, { "A%-50", 13 }, { "E%-2", 13 },
+    { "MOSCOW", 22 }, { "MOLNIYA", 22 }, { "PERRY", 22 }, { "TICONDEROG", 22 }, { "KUZNECOW", 22 }, { "ALBATROS", 22 },
+    { "REZKY", 22 }, { "NEUSTRASH", 22 }, { "PIOTR", 22 }, { "VINSON", 22 }, { "Stennis", 22 }, { "LHA", 22 },
+}
+local function threat_code(name)
+    if name then for _, e in ipairs(F20.THREATS) do if string.find(name, e[1]) then return e[2] end end end
+    return 21                    -- unknown
+end
+local function rwr_feed(me, t)
+    local dev = GetDevice and GetDevice(F20.RWR_DEV)
+    local tws = LoGetTWSInfo and LoGetTWSInfo()
+    if not dev or not tws or not tws.Emitters then return end
+    local P = me.Position
+    local psi, th, ph = me.Heading or 0, me.Pitch or 0, me.Bank or 0
+    local cps, sps, cth, sth, cph, sph = math.cos(psi), math.sin(psi), math.cos(th), math.sin(th), math.cos(ph), math.sin(ph)
+    dev:SetCommand(F20.RWR_BEGIN, #tws.Emitters)
+    local k = 0
+    for _, e in ipairs(tws.Emitters) do
+        local o = LoGetObjectById and LoGetObjectById(e.ID)
+        if o and o.Position then
+            local dx, dy, dz = o.Position.x - P.x, o.Position.y - P.y, o.Position.z - P.z
+            local r = math.sqrt(dx * dx + dy * dy + dz * dz)
+            local xl, zl, yl = dx * cps + dz * sps, -dx * sps + dz * cps, dy
+            local xp, yp = xl * cth + yl * sth, -xl * sth + yl * cth
+            local yb, zb = yp * cph + zl * sph, -yp * sph + zl * cph
+            local azb = math.atan2(zb, xp)
+            local elb = math.atan2(yb, math.sqrt(xp * xp + zb * zb))
+            local sig = 0
+            local st = tostring(e.SignalType or "")
+            if st == "lock" then sig = 1 elseif st:find("missile") then sig = 2 end
+            local code = threat_code(o.Name)
+            if o.Type and o.Type.level1 == 4 then code = 23 end   -- active missile seeker
+            k = k + 1
+            dev:SetCommand(F20.RWR_OBJ, k)
+            local f = { azb, elb, r, sig, code, e.ID % 1000000, e.Power or 0 }
+            for i, v in ipairs(f) do dev:SetCommand(F20.RWR_F0 + i - 1, v) end
+        end
+    end
+    dev:SetCommand(F20.RWR_END, k)
+end
+
 -- chain into Export.lua callbacks
 local prev_after = LuaExportAfterNextFrame
 LuaExportAfterNextFrame = function()
     if prev_after then prev_after() end
     local ok, err = pcall(feed)
+    pcall(function()
+        local me = LoGetSelfData and LoGetSelfData()
+        if not me or me.Name ~= "F20A" then return end
+        local t = LoGetModelTime()
+        if t - (F20.rwr_t or -1) < F20.RATE then return end
+        F20.rwr_t = t
+        rwr_feed(me, t)
+    end)
     if not ok and log and log.write then log.write("F20A_RADAR", log.ERROR, tostring(err)) end
 end
