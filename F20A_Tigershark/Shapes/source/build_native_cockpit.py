@@ -404,8 +404,39 @@ def ddi_buttons(side, centre, half_w):
         p = c + right * (u * half_w) + up * (v * half_w) + Vector((-0.004, 0, 0))   # just in front of the bezel
         L.box("PNT_DDI_%s_PB%02d" % (side, n), p, (0.004, 0.012, 0.010), mat, COL)
 
-ddi_buttons("L", (3.43, 0.157, 0.575), 0.068)
-ddi_buttons("R", (3.43, -0.157, 0.575), 0.068)
+# Modelled DDI buttons: mfd_buttons.blend (written by name_mfd_buttons.py from the hand-separated buttons, already in
+# the eye frame, origin on the front face). Each cap becomes the clickable node PNT_DDI_<L|R>_PBnn itself and is
+# pushed 1.5 mm into the bezel (+X) on arg 1499+n (left) / 1519+n (right), the args clickabledata.lua presses.
+# Without that file the invisible click boxes above are built instead.
+DDI_PB_ARG0 = dict(L=1499, R=1519)
+DDI_PB_TRAVEL = 0.0015
+BTN_SRC = os.path.join(HERE, "mfd_buttons.blend")
+
+
+def ddi_modelled_buttons(path):
+    with bpy.data.libraries.load(path) as (src, dst):
+        dst.objects = [n for n in src.objects if n.startswith("BTN_DDI_")]
+    for ob in dst.objects:
+        side, n = ob.name[8], int(ob.name[-2:])
+        for slot in ob.material_slots:              # use the cockpit's own (converted) material when it has one
+            mt = slot.material
+            if mt is None:
+                continue
+            base = re.sub(r"\.\d+$", "", mt.name)
+            if base != mt.name and base in bpy.data.materials:
+                slot.material = bpy.data.materials[base]
+            elif mt.node_tree and not any(nd.bl_idname.startswith("Edm") for nd in mt.node_tree.nodes):
+                convert(mt)
+        ob.name = ob.data.name = "PNT_DDI_%s_PB%02d" % (side, n)
+        COL.objects.link(ob)
+        L.animate_loc(ob, DDI_PB_ARG0[side] + n, "ddi_%s_pb%02d_push" % (side.lower(), n), "X", {0: 0.0, 1: DDI_PB_TRAVEL})
+    print("DDI BUTTONS modelled", len(dst.objects))
+    return len(dst.objects)
+
+
+if not (os.path.exists(BTN_SRC) and ddi_modelled_buttons(BTN_SRC) == 40):
+    ddi_buttons("L", (3.43, 0.157, 0.575), 0.068)
+    ddi_buttons("R", (3.43, -0.157, 0.575), 0.068)
 
 for ng in list(bpy.data.node_groups):
     mo = re.match(r"^(EDM_\w+?)\.\d+$", ng.name)
