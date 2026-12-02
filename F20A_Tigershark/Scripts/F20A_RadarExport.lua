@@ -10,6 +10,8 @@
 --              dofile(lfs.writedir() .. [[Scripts\F20A_RadarExport.lua]])
 -- Multiplayer servers can disable world-object export; the radar then falls back to avSimpleRadar contacts.
 -- Previous Export.lua callbacks are preserved (chained).
+if F20A_RADAR_EXPORT_LOADED then return end     -- loaded once even if Export.lua references it twice
+F20A_RADAR_EXPORT_LOADED = true
 local F20 = {}
 F20.RADAR_DEV = 4                -- devices.RADAR_CTL (Cockpit/Scripts/devices.lua)
 F20.CMD_BEGIN, F20.CMD_OBJ, F20.CMD_F0, F20.CMD_END = 4600, 4601, 4602, 4640
