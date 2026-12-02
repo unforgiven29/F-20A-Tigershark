@@ -15,6 +15,9 @@ elements = {}
 for _, sw in ipairs(SWITCH_TABLE) do
     if sw.kind == "button" then
         elements[sw.name] = default_button(_(sw.hint), devices.CLICK, device_commands[sw.name], sw.arg)
+    elseif sw.kind == "knob" then
+        -- rotary knob: continuous 0..1 travel (mouse wheel / drag), stops at both ends like the real knob
+        elements[sw.name] = default_axis_limited(_(sw.hint), devices.CLICK, device_commands[sw.name], sw.arg, 0.0, 0.1, false, false)
     else
         elements[sw.name] = default_2_position_tumb(_(sw.hint), devices.CLICK, device_commands[sw.name], sw.arg)
     end

@@ -5,6 +5,96 @@
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
+1.6822,
+-0.0661,
+0.9309
+],
+"size": [
+0.022,
+0.0216
+]
+},
+{
+"name": "PTR_SW_002",
+"arg": 301,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.6892,
+-0.2856,
+0.6303
+],
+"size": [
+0.0213,
+0.0462
+]
+},
+{
+"name": "PTR_SW_003",
+"arg": 302,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.6892,
+-0.2856,
+0.6303
+],
+"size": [
+0.0213,
+0.0462
+]
+},
+{
+"name": "PTR_SW_004",
+"arg": 303,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.6856,
+-0.0627,
+0.9246
+],
+"size": [
+0.0162,
+0.0185
+]
+},
+{
+"name": "PTR_SW_005",
+"arg": 304,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.6892,
+0.2856,
+0.6303
+],
+"size": [
+0.0211,
+0.0462
+]
+},
+{
+"name": "PTR_SW_006",
+"arg": 305,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.6892,
+0.2856,
+0.6303
+],
+"size": [
+0.0211,
+0.0462
+]
+},
+{
+"name": "PTR_SW_007",
+"arg": 306,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
 1.7132,
 0.0663,
 0.9722
@@ -15,8 +105,68 @@
 ]
 },
 {
-"name": "PTR_SW_002",
-"arg": 301,
+"name": "PTR_SW_008",
+"arg": 307,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7218,
+-0.2856,
+0.5804
+],
+"size": [
+0.0236,
+0.0473
+]
+},
+{
+"name": "PTR_SW_009",
+"arg": 308,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7218,
+-0.2856,
+0.5804
+],
+"size": [
+0.0236,
+0.0472
+]
+},
+{
+"name": "PTR_SW_010",
+"arg": 309,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+1.7152,
+0.0703,
+0.9715
+],
+"size": [
+0.0114,
+0.011
+]
+},
+{
+"name": "PTR_SW_011",
+"arg": 310,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+1.7152,
+0.0703,
+0.9715
+],
+"size": [
+0.0114,
+0.0109
+]
+},
+{
+"name": "PTR_SW_012",
+"arg": 311,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -30,8 +180,8 @@
 ]
 },
 {
-"name": "PTR_SW_003",
-"arg": 302,
+"name": "PTR_SW_013",
+"arg": 312,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -45,8 +195,8 @@
 ]
 },
 {
-"name": "PTR_SW_004",
-"arg": 303,
+"name": "PTR_SW_014",
+"arg": 313,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -60,8 +210,8 @@
 ]
 },
 {
-"name": "PTR_SW_005",
-"arg": 304,
+"name": "PTR_SW_015",
+"arg": 314,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -75,8 +225,53 @@
 ]
 },
 {
-"name": "PTR_SW_006",
-"arg": 305,
+"name": "PTR_SW_016",
+"arg": 315,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7218,
+0.2856,
+0.5804
+],
+"size": [
+0.023,
+0.047
+]
+},
+{
+"name": "PTR_SW_017",
+"arg": 316,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7218,
+0.2856,
+0.5804
+],
+"size": [
+0.023,
+0.047
+]
+},
+{
+"name": "PTR_SW_018",
+"arg": 317,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.732,
+-0.2176,
+0.6515
+],
+"size": [
+0.0142,
+0.024
+]
+},
+{
+"name": "PTR_SW_019",
+"arg": 318,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -90,8 +285,8 @@
 ]
 },
 {
-"name": "PTR_SW_007",
-"arg": 306,
+"name": "PTR_SW_020",
+"arg": 319,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -105,8 +300,23 @@
 ]
 },
 {
-"name": "PTR_SW_008",
-"arg": 307,
+"name": "PTR_SW_021",
+"arg": 320,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.732,
+0.2175,
+0.6514
+],
+"size": [
+0.012,
+0.024
+]
+},
+{
+"name": "PTR_SW_022",
+"arg": 321,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -120,8 +330,8 @@
 ]
 },
 {
-"name": "PTR_SW_009",
-"arg": 308,
+"name": "PTR_SW_023",
+"arg": 322,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -135,8 +345,8 @@
 ]
 },
 {
-"name": "PTR_SW_010",
-"arg": 309,
+"name": "PTR_SW_024",
+"arg": 323,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -150,8 +360,8 @@
 ]
 },
 {
-"name": "PTR_SW_011",
-"arg": 310,
+"name": "PTR_SW_025",
+"arg": 324,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -165,8 +375,8 @@
 ]
 },
 {
-"name": "PTR_SW_012",
-"arg": 311,
+"name": "PTR_SW_026",
+"arg": 325,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -180,8 +390,8 @@
 ]
 },
 {
-"name": "PTR_SW_013",
-"arg": 312,
+"name": "PTR_SW_027",
+"arg": 326,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -195,8 +405,8 @@
 ]
 },
 {
-"name": "PTR_SW_014",
-"arg": 313,
+"name": "PTR_SW_028",
+"arg": 327,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -210,8 +420,23 @@
 ]
 },
 {
-"name": "PTR_SW_015",
-"arg": 314,
+"name": "PTR_SW_029",
+"arg": 328,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7513,
+-0.2026,
+0.6341
+],
+"size": [
+0.0153,
+0.0221
+]
+},
+{
+"name": "PTR_SW_030",
+"arg": 329,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -225,8 +450,23 @@
 ]
 },
 {
-"name": "PTR_SW_016",
-"arg": 315,
+"name": "PTR_SW_031",
+"arg": 330,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7512,
+-0.1982,
+0.9202
+],
+"size": [
+0.0115,
+0.0176
+]
+},
+{
+"name": "PTR_SW_032",
+"arg": 331,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -240,8 +480,38 @@
 ]
 },
 {
-"name": "PTR_SW_017",
-"arg": 316,
+"name": "PTR_SW_033",
+"arg": 332,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7512,
+-0.1873,
+0.6343
+],
+"size": [
+0.0421,
+0.0466
+]
+},
+{
+"name": "PTR_SW_034",
+"arg": 333,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7513,
+-0.1759,
+0.6341
+],
+"size": [
+0.0198,
+0.0221
+]
+},
+{
+"name": "PTR_SW_035",
+"arg": 334,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -255,8 +525,8 @@
 ]
 },
 {
-"name": "PTR_SW_018",
-"arg": 317,
+"name": "PTR_SW_036",
+"arg": 335,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -270,8 +540,8 @@
 ]
 },
 {
-"name": "PTR_SW_019",
-"arg": 318,
+"name": "PTR_SW_037",
+"arg": 336,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -285,8 +555,8 @@
 ]
 },
 {
-"name": "PTR_SW_020",
-"arg": 319,
+"name": "PTR_SW_038",
+"arg": 337,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -300,8 +570,8 @@
 ]
 },
 {
-"name": "PTR_SW_021",
-"arg": 320,
+"name": "PTR_SW_039",
+"arg": 338,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -315,8 +585,8 @@
 ]
 },
 {
-"name": "PTR_SW_022",
-"arg": 321,
+"name": "PTR_SW_040",
+"arg": 339,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -330,8 +600,53 @@
 ]
 },
 {
-"name": "PTR_SW_023",
-"arg": 322,
+"name": "PTR_SW_041",
+"arg": 340,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7513,
+0.176,
+0.6341
+],
+"size": [
+0.0213,
+0.0221
+]
+},
+{
+"name": "PTR_SW_042",
+"arg": 341,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7512,
+0.1873,
+0.6342
+],
+"size": [
+0.0425,
+0.0464
+]
+},
+{
+"name": "PTR_SW_043",
+"arg": 342,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7513,
+0.2025,
+0.6341
+],
+"size": [
+0.017,
+0.0223
+]
+},
+{
+"name": "PTR_SW_044",
+"arg": 343,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -345,8 +660,8 @@
 ]
 },
 {
-"name": "PTR_SW_024",
-"arg": 323,
+"name": "PTR_SW_045",
+"arg": 344,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -360,8 +675,8 @@
 ]
 },
 {
-"name": "PTR_SW_025",
-"arg": 324,
+"name": "PTR_SW_046",
+"arg": 345,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -375,8 +690,8 @@
 ]
 },
 {
-"name": "PTR_SW_026",
-"arg": 325,
+"name": "PTR_SW_047",
+"arg": 346,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -390,8 +705,38 @@
 ]
 },
 {
-"name": "PTR_SW_027",
-"arg": 326,
+"name": "PTR_SW_048",
+"arg": 347,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+1.7558,
+0.2128,
+0.9232
+],
+"size": [
+0.012,
+0.0113
+]
+},
+{
+"name": "PTR_SW_049",
+"arg": 348,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+1.7558,
+0.2128,
+0.9232
+],
+"size": [
+0.012,
+0.0112
+]
+},
+{
+"name": "PTR_SW_050",
+"arg": 349,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -405,8 +750,8 @@
 ]
 },
 {
-"name": "PTR_SW_028",
-"arg": 327,
+"name": "PTR_SW_051",
+"arg": 350,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -420,8 +765,8 @@
 ]
 },
 {
-"name": "PTR_SW_029",
-"arg": 328,
+"name": "PTR_SW_052",
+"arg": 351,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -435,8 +780,8 @@
 ]
 },
 {
-"name": "PTR_SW_030",
-"arg": 329,
+"name": "PTR_SW_053",
+"arg": 352,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -450,8 +795,8 @@
 ]
 },
 {
-"name": "PTR_SW_031",
-"arg": 330,
+"name": "PTR_SW_054",
+"arg": 353,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -465,8 +810,8 @@
 ]
 },
 {
-"name": "PTR_SW_032",
-"arg": 331,
+"name": "PTR_SW_055",
+"arg": 354,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -480,8 +825,23 @@
 ]
 },
 {
-"name": "PTR_SW_033",
-"arg": 332,
+"name": "PTR_SW_056",
+"arg": 355,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7668,
+-0.2049,
+0.7898
+],
+"size": [
+0.0102,
+0.0181
+]
+},
+{
+"name": "PTR_SW_057",
+"arg": 356,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -495,8 +855,8 @@
 ]
 },
 {
-"name": "PTR_SW_034",
-"arg": 333,
+"name": "PTR_SW_058",
+"arg": 357,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -510,8 +870,23 @@
 ]
 },
 {
-"name": "PTR_SW_035",
-"arg": 334,
+"name": "PTR_SW_059",
+"arg": 358,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.767,
+-0.2023,
+0.7898
+],
+"size": [
+0.0056,
+0.0205
+]
+},
+{
+"name": "PTR_SW_060",
+"arg": 359,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -525,8 +900,23 @@
 ]
 },
 {
-"name": "PTR_SW_036",
-"arg": 335,
+"name": "PTR_SW_061",
+"arg": 360,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7668,
+-0.1762,
+0.7898
+],
+"size": [
+0.0014,
+0.0205
+]
+},
+{
+"name": "PTR_SW_062",
+"arg": 361,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -540,8 +930,8 @@
 ]
 },
 {
-"name": "PTR_SW_037",
-"arg": 336,
+"name": "PTR_SW_063",
+"arg": 362,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -555,8 +945,23 @@
 ]
 },
 {
-"name": "PTR_SW_038",
-"arg": 337,
+"name": "PTR_SW_064",
+"arg": 363,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7668,
+-0.1737,
+0.7899
+],
+"size": [
+0.0074,
+0.0178
+]
+},
+{
+"name": "PTR_SW_065",
+"arg": 364,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -570,8 +975,8 @@
 ]
 },
 {
-"name": "PTR_SW_039",
-"arg": 338,
+"name": "PTR_SW_066",
+"arg": 365,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -585,8 +990,23 @@
 ]
 },
 {
-"name": "PTR_SW_040",
-"arg": 339,
+"name": "PTR_SW_067",
+"arg": 366,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7669,
+0.1737,
+0.7898
+],
+"size": [
+0.0062,
+0.0174
+]
+},
+{
+"name": "PTR_SW_068",
+"arg": 367,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -600,8 +1020,8 @@
 ]
 },
 {
-"name": "PTR_SW_041",
-"arg": 340,
+"name": "PTR_SW_069",
+"arg": 368,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -615,8 +1035,23 @@
 ]
 },
 {
-"name": "PTR_SW_042",
-"arg": 341,
+"name": "PTR_SW_070",
+"arg": 369,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7669,
+0.1761,
+0.7898
+],
+"size": [
+0.0005,
+0.0203
+]
+},
+{
+"name": "PTR_SW_071",
+"arg": 370,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -630,8 +1065,23 @@
 ]
 },
 {
-"name": "PTR_SW_043",
-"arg": 342,
+"name": "PTR_SW_072",
+"arg": 371,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7669,
+0.2023,
+0.7898
+],
+"size": [
+0.0007,
+0.0203
+]
+},
+{
+"name": "PTR_SW_073",
+"arg": 372,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -645,8 +1095,8 @@
 ]
 },
 {
-"name": "PTR_SW_044",
-"arg": 343,
+"name": "PTR_SW_074",
+"arg": 373,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -660,8 +1110,23 @@
 ]
 },
 {
-"name": "PTR_SW_045",
-"arg": 344,
+"name": "PTR_SW_075",
+"arg": 374,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7669,
+0.2049,
+0.7898
+],
+"size": [
+0.0062,
+0.0175
+]
+},
+{
+"name": "PTR_SW_076",
+"arg": 375,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -675,8 +1140,98 @@
 ]
 },
 {
-"name": "PTR_SW_046",
-"arg": 345,
+"name": "PTR_SW_077",
+"arg": 376,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7792,
+-0.2039,
+0.7562
+],
+"size": [
+0.0239,
+0.0356
+]
+},
+{
+"name": "PTR_SW_078",
+"arg": 377,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7794,
+-0.1892,
+0.8031
+],
+"size": [
+0.0156,
+0.0233
+]
+},
+{
+"name": "PTR_SW_079",
+"arg": 378,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7793,
+-0.1745,
+0.7562
+],
+"size": [
+0.0054,
+0.0369
+]
+},
+{
+"name": "PTR_SW_080",
+"arg": 379,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+1.7794,
+0.1746,
+0.7562
+],
+"size": [
+0.0293,
+0.0285
+]
+},
+{
+"name": "PTR_SW_081",
+"arg": 380,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7793,
+0.1893,
+0.8032
+],
+"size": [
+0.0203,
+0.0229
+]
+},
+{
+"name": "PTR_SW_082",
+"arg": 381,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7794,
+0.2039,
+0.7562
+],
+"size": [
+0.0044,
+0.0371
+]
+},
+{
+"name": "PTR_SW_083",
+"arg": 382,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -690,8 +1245,8 @@
 ]
 },
 {
-"name": "PTR_SW_047",
-"arg": 346,
+"name": "PTR_SW_084",
+"arg": 383,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -705,8 +1260,53 @@
 ]
 },
 {
-"name": "PTR_SW_048",
-"arg": 347,
+"name": "PTR_SW_085",
+"arg": 384,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7915,
+-0.2025,
+0.7593
+],
+"size": [
+0.0094,
+0.0402
+]
+},
+{
+"name": "PTR_SW_086",
+"arg": 385,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7865,
+-0.2025,
+0.7582
+],
+"size": [
+0.0027,
+0.0275
+]
+},
+{
+"name": "PTR_SW_087",
+"arg": 386,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7866,
+-0.1977,
+0.758
+],
+"size": [
+0.0035,
+0.0361
+]
+},
+{
+"name": "PTR_SW_088",
+"arg": 387,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -720,8 +1320,68 @@
 ]
 },
 {
-"name": "PTR_SW_049",
-"arg": 348,
+"name": "PTR_SW_089",
+"arg": 388,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7895,
+-0.1863,
+0.71
+],
+"size": [
+0.0186,
+0.0456
+]
+},
+{
+"name": "PTR_SW_090",
+"arg": 389,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7866,
+-0.1802,
+0.758
+],
+"size": [
+0.0021,
+0.0362
+]
+},
+{
+"name": "PTR_SW_091",
+"arg": 390,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7865,
+-0.1759,
+0.7582
+],
+"size": [
+0.0015,
+0.0276
+]
+},
+{
+"name": "PTR_SW_092",
+"arg": 391,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7915,
+-0.1758,
+0.7593
+],
+"size": [
+0.0083,
+0.0396
+]
+},
+{
+"name": "PTR_SW_093",
+"arg": 392,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -735,8 +1395,8 @@
 ]
 },
 {
-"name": "PTR_SW_050",
-"arg": 349,
+"name": "PTR_SW_094",
+"arg": 393,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -750,8 +1410,8 @@
 ]
 },
 {
-"name": "PTR_SW_051",
-"arg": 350,
+"name": "PTR_SW_095",
+"arg": 394,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -765,8 +1425,8 @@
 ]
 },
 {
-"name": "PTR_SW_052",
-"arg": 351,
+"name": "PTR_SW_096",
+"arg": 395,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -780,8 +1440,68 @@
 ]
 },
 {
-"name": "PTR_SW_053",
-"arg": 352,
+"name": "PTR_SW_097",
+"arg": 396,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7915,
+0.1759,
+0.7594
+],
+"size": [
+0.0076,
+0.0397
+]
+},
+{
+"name": "PTR_SW_098",
+"arg": 397,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7865,
+0.1759,
+0.7582
+],
+"size": [
+0.0009,
+0.0276
+]
+},
+{
+"name": "PTR_SW_099",
+"arg": 398,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7867,
+0.1805,
+0.7578
+],
+"size": [
+0.0011,
+0.0362
+]
+},
+{
+"name": "PTR_SW_100",
+"arg": 399,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.7894,
+0.1863,
+0.71
+],
+"size": [
+0.0147,
+0.0476
+]
+},
+{
+"name": "PTR_SW_101",
+"arg": 400,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -795,8 +1515,53 @@
 ]
 },
 {
-"name": "PTR_SW_054",
-"arg": 353,
+"name": "PTR_SW_102",
+"arg": 401,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7868,
+0.1979,
+0.7578
+],
+"size": [
+0.0007,
+0.0363
+]
+},
+{
+"name": "PTR_SW_103",
+"arg": 402,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7864,
+0.2025,
+0.7582
+],
+"size": [
+0.0005,
+0.0276
+]
+},
+{
+"name": "PTR_SW_104",
+"arg": 403,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.7915,
+0.2026,
+0.7594
+],
+"size": [
+0.0073,
+0.0396
+]
+},
+{
+"name": "PTR_SW_105",
+"arg": 404,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -810,8 +1575,8 @@
 ]
 },
 {
-"name": "PTR_SW_055",
-"arg": 354,
+"name": "PTR_SW_106",
+"arg": 405,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -825,8 +1590,8 @@
 ]
 },
 {
-"name": "PTR_SW_056",
-"arg": 355,
+"name": "PTR_SW_107",
+"arg": 406,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -840,8 +1605,23 @@
 ]
 },
 {
-"name": "PTR_SW_057",
-"arg": 356,
+"name": "PTR_SW_108",
+"arg": 407,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.8041,
+-0.189,
+0.7683
+],
+"size": [
+0.0142,
+0.0222
+]
+},
+{
+"name": "PTR_SW_109",
+"arg": 408,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -855,8 +1635,8 @@
 ]
 },
 {
-"name": "PTR_SW_058",
-"arg": 357,
+"name": "PTR_SW_110",
+"arg": 409,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -870,8 +1650,23 @@
 ]
 },
 {
-"name": "PTR_SW_059",
-"arg": 358,
+"name": "PTR_SW_111",
+"arg": 410,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.8043,
+0.1892,
+0.7683
+],
+"size": [
+0.0136,
+0.0223
+]
+},
+{
+"name": "PTR_SW_112",
+"arg": 411,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -885,8 +1680,8 @@
 ]
 },
 {
-"name": "PTR_SW_060",
-"arg": 359,
+"name": "PTR_SW_113",
+"arg": 412,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -900,8 +1695,8 @@
 ]
 },
 {
-"name": "PTR_SW_061",
-"arg": 360,
+"name": "PTR_SW_114",
+"arg": 413,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -915,8 +1710,8 @@
 ]
 },
 {
-"name": "PTR_SW_062",
-"arg": 361,
+"name": "PTR_SW_115",
+"arg": 414,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -930,8 +1725,8 @@
 ]
 },
 {
-"name": "PTR_SW_063",
-"arg": 362,
+"name": "PTR_SW_116",
+"arg": 415,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -945,8 +1740,23 @@
 ]
 },
 {
-"name": "PTR_SW_064",
-"arg": 363,
+"name": "PTR_SW_117",
+"arg": 416,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.8586,
+-0.2417,
+0.5794
+],
+"size": [
+0.0313,
+0.0337
+]
+},
+{
+"name": "PTR_SW_118",
+"arg": 417,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -960,8 +1770,8 @@
 ]
 },
 {
-"name": "PTR_SW_065",
-"arg": 364,
+"name": "PTR_SW_119",
+"arg": 418,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -975,8 +1785,8 @@
 ]
 },
 {
-"name": "PTR_SW_066",
-"arg": 365,
+"name": "PTR_SW_120",
+"arg": 419,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -990,8 +1800,8 @@
 ]
 },
 {
-"name": "PTR_SW_067",
-"arg": 366,
+"name": "PTR_SW_121",
+"arg": 420,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1005,8 +1815,53 @@
 ]
 },
 {
-"name": "PTR_SW_068",
-"arg": 367,
+"name": "PTR_SW_122",
+"arg": 421,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+1.8586,
+0.2417,
+0.5794
+],
+"size": [
+0.0029,
+0.0341
+]
+},
+{
+"name": "PTR_SW_123",
+"arg": 422,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.8652,
+-0.2037,
+0.6091
+],
+"size": [
+0.0213,
+0.0226
+]
+},
+{
+"name": "PTR_SW_124",
+"arg": 423,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.8654,
+-0.1973,
+0.6091
+],
+"size": [
+0.0363,
+0.0376
+]
+},
+{
+"name": "PTR_SW_125",
+"arg": 424,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1020,8 +1875,38 @@
 ]
 },
 {
-"name": "PTR_SW_069",
-"arg": 368,
+"name": "PTR_SW_126",
+"arg": 425,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.8654,
+-0.1815,
+0.6091
+],
+"size": [
+0.0345,
+0.0377
+]
+},
+{
+"name": "PTR_SW_127",
+"arg": 426,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.8654,
+0.1815,
+0.6091
+],
+"size": [
+0.0111,
+0.0379
+]
+},
+{
+"name": "PTR_SW_128",
+"arg": 427,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1035,8 +1920,38 @@
 ]
 },
 {
-"name": "PTR_SW_070",
-"arg": 369,
+"name": "PTR_SW_129",
+"arg": 428,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.8654,
+0.1973,
+0.6091
+],
+"size": [
+0.0172,
+0.0379
+]
+},
+{
+"name": "PTR_SW_130",
+"arg": 429,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.8652,
+0.2037,
+0.6091
+],
+"size": [
+0.0193,
+0.0231
+]
+},
+{
+"name": "PTR_SW_131",
+"arg": 430,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1050,8 +1965,8 @@
 ]
 },
 {
-"name": "PTR_SW_071",
-"arg": 370,
+"name": "PTR_SW_132",
+"arg": 431,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1065,8 +1980,8 @@
 ]
 },
 {
-"name": "PTR_SW_072",
-"arg": 371,
+"name": "PTR_SW_133",
+"arg": 432,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1080,8 +1995,8 @@
 ]
 },
 {
-"name": "PTR_SW_073",
-"arg": 372,
+"name": "PTR_SW_134",
+"arg": 433,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1095,8 +2010,8 @@
 ]
 },
 {
-"name": "PTR_SW_074",
-"arg": 373,
+"name": "PTR_SW_135",
+"arg": 434,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1110,8 +2025,38 @@
 ]
 },
 {
-"name": "PTR_SW_075",
-"arg": 374,
+"name": "PTR_SW_136",
+"arg": 435,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+1.9856,
+-0.3339,
+0.6436
+],
+"size": [
+0.0372,
+0.0297
+]
+},
+{
+"name": "PTR_SW_137",
+"arg": 436,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+1.9856,
+-0.3291,
+0.6436
+],
+"size": [
+0.0363,
+0.0304
+]
+},
+{
+"name": "PTR_SW_138",
+"arg": 437,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1125,8 +2070,8 @@
 ]
 },
 {
-"name": "PTR_SW_076",
-"arg": 375,
+"name": "PTR_SW_139",
+"arg": 438,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1140,8 +2085,38 @@
 ]
 },
 {
-"name": "PTR_SW_077",
-"arg": 376,
+"name": "PTR_SW_140",
+"arg": 439,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.9856,
+0.3291,
+0.6436
+],
+"size": [
+0.0321,
+0.0346
+]
+},
+{
+"name": "PTR_SW_141",
+"arg": 440,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+1.9856,
+0.334,
+0.6436
+],
+"size": [
+0.0318,
+0.035
+]
+},
+{
+"name": "PTR_SW_142",
+"arg": 441,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1155,8 +2130,23 @@
 ]
 },
 {
-"name": "PTR_SW_078",
-"arg": 377,
+"name": "PTR_SW_143",
+"arg": 442,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0221,
+-0.3408,
+0.6657
+],
+"size": [
+0.0175,
+0.034
+]
+},
+{
+"name": "PTR_SW_144",
+"arg": 443,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1170,8 +2160,38 @@
 ]
 },
 {
-"name": "PTR_SW_079",
-"arg": 378,
+"name": "PTR_SW_145",
+"arg": 444,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0216,
+-0.3349,
+0.6655
+],
+"size": [
+0.0219,
+0.0289
+]
+},
+{
+"name": "PTR_SW_146",
+"arg": 445,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0209,
+-0.3256,
+0.665
+],
+"size": [
+0.016,
+0.0284
+]
+},
+{
+"name": "PTR_SW_147",
+"arg": 446,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1185,8 +2205,38 @@
 ]
 },
 {
-"name": "PTR_SW_080",
-"arg": 379,
+"name": "PTR_SW_148",
+"arg": 447,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0204,
+-0.3197,
+0.6647
+],
+"size": [
+0.0159,
+0.0284
+]
+},
+{
+"name": "PTR_SW_149",
+"arg": 448,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0204,
+0.3198,
+0.6647
+],
+"size": [
+0.0159,
+0.0284
+]
+},
+{
+"name": "PTR_SW_150",
+"arg": 449,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1200,8 +2250,38 @@
 ]
 },
 {
-"name": "PTR_SW_081",
-"arg": 380,
+"name": "PTR_SW_151",
+"arg": 450,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0209,
+0.3257,
+0.665
+],
+"size": [
+0.016,
+0.0284
+]
+},
+{
+"name": "PTR_SW_152",
+"arg": 451,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0216,
+0.335,
+0.6655
+],
+"size": [
+0.0159,
+0.0286
+]
+},
+{
+"name": "PTR_SW_153",
+"arg": 452,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1215,8 +2295,38 @@
 ]
 },
 {
-"name": "PTR_SW_082",
-"arg": 381,
+"name": "PTR_SW_154",
+"arg": 453,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0221,
+0.3409,
+0.6657
+],
+"size": [
+0.0178,
+0.0335
+]
+},
+{
+"name": "PTR_SW_155",
+"arg": 454,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.031,
+-0.334,
+0.6643
+],
+"size": [
+0.018,
+0.0543
+]
+},
+{
+"name": "PTR_SW_156",
+"arg": 455,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1230,8 +2340,68 @@
 ]
 },
 {
-"name": "PTR_SW_083",
-"arg": 382,
+"name": "PTR_SW_157",
+"arg": 456,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.0315,
+-0.3252,
+0.6636
+],
+"size": [
+0.0407,
+0.0209
+]
+},
+{
+"name": "PTR_SW_158",
+"arg": 457,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.0335,
+-0.2207,
+0.7668
+],
+"size": [
+0.0072,
+0.0203
+]
+},
+{
+"name": "PTR_SW_159",
+"arg": 458,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0335,
+-0.2182,
+0.7668
+],
+"size": [
+0.0116,
+0.0221
+]
+},
+{
+"name": "PTR_SW_160",
+"arg": 459,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.0335,
+-0.2181,
+0.7668
+],
+"size": [
+0.0096,
+0.0152
+]
+},
+{
+"name": "PTR_SW_161",
+"arg": 460,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1245,8 +2415,68 @@
 ]
 },
 {
-"name": "PTR_SW_084",
-"arg": 383,
+"name": "PTR_SW_162",
+"arg": 461,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0335,
+-0.2072,
+0.7668
+],
+"size": [
+0.0131,
+0.0381
+]
+},
+{
+"name": "PTR_SW_163",
+"arg": 462,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0334,
+-0.1559,
+0.7668
+],
+"size": [
+0.0279,
+0.04
+]
+},
+{
+"name": "PTR_SW_164",
+"arg": 463,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0335,
+0.156,
+0.7668
+],
+"size": [
+0.0338,
+0.039
+]
+},
+{
+"name": "PTR_SW_165",
+"arg": 464,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0336,
+0.2073,
+0.7668
+],
+"size": [
+0.01,
+0.0381
+]
+},
+{
+"name": "PTR_SW_166",
+"arg": 465,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1260,8 +2490,68 @@
 ]
 },
 {
-"name": "PTR_SW_085",
-"arg": 384,
+"name": "PTR_SW_167",
+"arg": 466,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.0336,
+0.2182,
+0.7668
+],
+"size": [
+0.0083,
+0.0152
+]
+},
+{
+"name": "PTR_SW_168",
+"arg": 467,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.0335,
+0.2183,
+0.7668
+],
+"size": [
+0.0097,
+0.0222
+]
+},
+{
+"name": "PTR_SW_169",
+"arg": 468,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.0335,
+0.2208,
+0.7668
+],
+"size": [
+0.0052,
+0.0207
+]
+},
+{
+"name": "PTR_SW_170",
+"arg": 469,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0315,
+0.3253,
+0.6636
+],
+"size": [
+0.0287,
+0.0401
+]
+},
+{
+"name": "PTR_SW_171",
+"arg": 470,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1275,8 +2565,23 @@
 ]
 },
 {
-"name": "PTR_SW_086",
-"arg": 385,
+"name": "PTR_SW_172",
+"arg": 471,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.031,
+0.334,
+0.6643
+],
+"size": [
+0.0046,
+0.0559
+]
+},
+{
+"name": "PTR_SW_173",
+"arg": 472,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1290,8 +2595,8 @@
 ]
 },
 {
-"name": "PTR_SW_087",
-"arg": 386,
+"name": "PTR_SW_174",
+"arg": 473,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1305,8 +2610,23 @@
 ]
 },
 {
-"name": "PTR_SW_088",
-"arg": 387,
+"name": "PTR_SW_175",
+"arg": 474,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.0584,
+-0.3679,
+0.5643
+],
+"size": [
+0.0066,
+0.0148
+]
+},
+{
+"name": "PTR_SW_176",
+"arg": 475,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1320,8 +2640,68 @@
 ]
 },
 {
-"name": "PTR_SW_089",
-"arg": 388,
+"name": "PTR_SW_177",
+"arg": 476,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.0581,
+-0.3601,
+0.5502
+],
+"size": [
+0.0206,
+0.0193
+]
+},
+{
+"name": "PTR_SW_178",
+"arg": 477,
+"kind": "toggle",
+"zone": "Right console",
+"c": [
+2.058,
+-0.36,
+0.5348
+],
+"size": [
+0.0206,
+0.0184
+]
+},
+{
+"name": "PTR_SW_179",
+"arg": 478,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.0586,
+-0.3531,
+0.5641
+],
+"size": [
+0.0065,
+0.0148
+]
+},
+{
+"name": "PTR_SW_180",
+"arg": 479,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0714,
+-0.2063,
+0.8203
+],
+"size": [
+0.0141,
+0.0193
+]
+},
+{
+"name": "PTR_SW_181",
+"arg": 480,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1335,8 +2715,8 @@
 ]
 },
 {
-"name": "PTR_SW_090",
-"arg": 389,
+"name": "PTR_SW_182",
+"arg": 481,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -1350,8 +2730,23 @@
 ]
 },
 {
-"name": "PTR_SW_091",
-"arg": 390,
+"name": "PTR_SW_183",
+"arg": 482,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.0714,
+0.2063,
+0.8203
+],
+"size": [
+0.0052,
+0.0194
+]
+},
+{
+"name": "PTR_SW_184",
+"arg": 483,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1365,8 +2760,8 @@
 ]
 },
 {
-"name": "PTR_SW_092",
-"arg": 391,
+"name": "PTR_SW_185",
+"arg": 484,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1380,8 +2775,8 @@
 ]
 },
 {
-"name": "PTR_SW_093",
-"arg": 392,
+"name": "PTR_SW_186",
+"arg": 485,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1395,8 +2790,23 @@
 ]
 },
 {
-"name": "PTR_SW_094",
-"arg": 393,
+"name": "PTR_SW_187",
+"arg": 486,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0767,
+-0.2038,
+0.5761
+],
+"size": [
+0.0216,
+0.023
+]
+},
+{
+"name": "PTR_SW_188",
+"arg": 487,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1410,8 +2820,8 @@
 ]
 },
 {
-"name": "PTR_SW_095",
-"arg": 394,
+"name": "PTR_SW_189",
+"arg": 488,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1425,8 +2835,23 @@
 ]
 },
 {
-"name": "PTR_SW_096",
-"arg": 395,
+"name": "PTR_SW_190",
+"arg": 489,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.0767,
+0.2039,
+0.5762
+],
+"size": [
+0.022,
+0.024
+]
+},
+{
+"name": "PTR_SW_191",
+"arg": 490,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1440,8 +2865,8 @@
 ]
 },
 {
-"name": "PTR_SW_097",
-"arg": 396,
+"name": "PTR_SW_192",
+"arg": 491,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -1455,8 +2880,8 @@
 ]
 },
 {
-"name": "PTR_SW_098",
-"arg": 397,
+"name": "PTR_SW_193",
+"arg": 492,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1470,8 +2895,8 @@
 ]
 },
 {
-"name": "PTR_SW_099",
-"arg": 398,
+"name": "PTR_SW_194",
+"arg": 493,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1485,8 +2910,8 @@
 ]
 },
 {
-"name": "PTR_SW_100",
-"arg": 399,
+"name": "PTR_SW_195",
+"arg": 494,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -1500,8 +2925,8 @@
 ]
 },
 {
-"name": "PTR_SW_101",
-"arg": 400,
+"name": "PTR_SW_196",
+"arg": 495,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1515,8 +2940,8 @@
 ]
 },
 {
-"name": "PTR_SW_102",
-"arg": 401,
+"name": "PTR_SW_197",
+"arg": 496,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1530,8 +2955,8 @@
 ]
 },
 {
-"name": "PTR_SW_103",
-"arg": 402,
+"name": "PTR_SW_198",
+"arg": 497,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1545,8 +2970,8 @@
 ]
 },
 {
-"name": "PTR_SW_104",
-"arg": 403,
+"name": "PTR_SW_199",
+"arg": 498,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1560,8 +2985,8 @@
 ]
 },
 {
-"name": "PTR_SW_105",
-"arg": 404,
+"name": "PTR_SW_200",
+"arg": 499,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1575,8 +3000,8 @@
 ]
 },
 {
-"name": "PTR_SW_106",
-"arg": 405,
+"name": "PTR_SW_201",
+"arg": 500,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1590,8 +3015,23 @@
 ]
 },
 {
-"name": "PTR_SW_107",
-"arg": 406,
+"name": "PTR_SW_202",
+"arg": 501,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.1694,
+0.113,
+0.6969
+],
+"size": [
+0.0104,
+0.0081
+]
+},
+{
+"name": "PTR_SW_203",
+"arg": 502,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1605,8 +3045,8 @@
 ]
 },
 {
-"name": "PTR_SW_108",
-"arg": 407,
+"name": "PTR_SW_204",
+"arg": 503,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1620,8 +3060,8 @@
 ]
 },
 {
-"name": "PTR_SW_109",
-"arg": 408,
+"name": "PTR_SW_205",
+"arg": 504,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1635,8 +3075,8 @@
 ]
 },
 {
-"name": "PTR_SW_110",
-"arg": 409,
+"name": "PTR_SW_206",
+"arg": 505,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1650,8 +3090,8 @@
 ]
 },
 {
-"name": "PTR_SW_111",
-"arg": 410,
+"name": "PTR_SW_207",
+"arg": 506,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1665,8 +3105,8 @@
 ]
 },
 {
-"name": "PTR_SW_112",
-"arg": 411,
+"name": "PTR_SW_208",
+"arg": 507,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1680,8 +3120,23 @@
 ]
 },
 {
-"name": "PTR_SW_113",
-"arg": 412,
+"name": "PTR_SW_209",
+"arg": 508,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.201,
+-0.15,
+0.886
+],
+"size": [
+0.0259,
+0.0267
+]
+},
+{
+"name": "PTR_SW_210",
+"arg": 509,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1695,8 +3150,38 @@
 ]
 },
 {
-"name": "PTR_SW_114",
-"arg": 413,
+"name": "PTR_SW_211",
+"arg": 510,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.201,
+-0.1382,
+0.886
+],
+"size": [
+0.0252,
+0.0268
+]
+},
+{
+"name": "PTR_SW_212",
+"arg": 511,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.201,
+0.1382,
+0.886
+],
+"size": [
+0.0201,
+0.0266
+]
+},
+{
+"name": "PTR_SW_213",
+"arg": 512,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1710,8 +3195,23 @@
 ]
 },
 {
-"name": "PTR_SW_115",
-"arg": 414,
+"name": "PTR_SW_214",
+"arg": 513,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.201,
+0.15,
+0.886
+],
+"size": [
+0.0225,
+0.0266
+]
+},
+{
+"name": "PTR_SW_215",
+"arg": 514,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1725,8 +3225,8 @@
 ]
 },
 {
-"name": "PTR_SW_116",
-"arg": 415,
+"name": "PTR_SW_216",
+"arg": 515,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1740,8 +3240,83 @@
 ]
 },
 {
-"name": "PTR_SW_117",
-"arg": 416,
+"name": "PTR_SW_217",
+"arg": 516,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.1978,
+0.3393,
+0.5859
+],
+"size": [
+0.0118,
+0.0099
+]
+},
+{
+"name": "PTR_SW_218",
+"arg": 517,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.2198,
+-0.1441,
+0.8795
+],
+"size": [
+0.0076,
+0.0176
+]
+},
+{
+"name": "PTR_SW_219",
+"arg": 518,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.2155,
+-0.144,
+0.8815
+],
+"size": [
+0.014,
+0.0118
+]
+},
+{
+"name": "PTR_SW_220",
+"arg": 519,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.2155,
+0.144,
+0.8815
+],
+"size": [
+0.0152,
+0.0147
+]
+},
+{
+"name": "PTR_SW_221",
+"arg": 520,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.2198,
+0.1441,
+0.8795
+],
+"size": [
+0.0071,
+0.0173
+]
+},
+{
+"name": "PTR_SW_222",
+"arg": 521,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1755,8 +3330,8 @@
 ]
 },
 {
-"name": "PTR_SW_118",
-"arg": 417,
+"name": "PTR_SW_223",
+"arg": 522,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1770,8 +3345,113 @@
 ]
 },
 {
-"name": "PTR_SW_119",
-"arg": 418,
+"name": "PTR_SW_224",
+"arg": 523,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.2291,
+-0.2292,
+0.6293
+],
+"size": [
+0.0233,
+0.031
+]
+},
+{
+"name": "PTR_SW_225",
+"arg": 524,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.2291,
+-0.225,
+0.672
+],
+"size": [
+0.0234,
+0.0305
+]
+},
+{
+"name": "PTR_SW_226",
+"arg": 525,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.2291,
+-0.2204,
+0.7131
+],
+"size": [
+0.0239,
+0.0312
+]
+},
+{
+"name": "PTR_SW_227",
+"arg": 526,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.2268,
+0.2078,
+0.628
+],
+"size": [
+0.0299,
+0.0311
+]
+},
+{
+"name": "PTR_SW_228",
+"arg": 527,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.2268,
+0.2089,
+0.6709
+],
+"size": [
+0.0281,
+0.0318
+]
+},
+{
+"name": "PTR_SW_229",
+"arg": 528,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.2268,
+0.2095,
+0.7122
+],
+"size": [
+0.0271,
+0.0316
+]
+},
+{
+"name": "PTR_SW_230",
+"arg": 529,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.24,
+-0.3777,
+0.6149
+],
+"size": [
+0.0174,
+0.0189
+]
+},
+{
+"name": "PTR_SW_231",
+"arg": 530,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1785,8 +3465,8 @@
 ]
 },
 {
-"name": "PTR_SW_120",
-"arg": 419,
+"name": "PTR_SW_232",
+"arg": 531,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1800,8 +3480,23 @@
 ]
 },
 {
-"name": "PTR_SW_121",
-"arg": 420,
+"name": "PTR_SW_233",
+"arg": 532,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.24,
+0.3777,
+0.6149
+],
+"size": [
+0.0119,
+0.0189
+]
+},
+{
+"name": "PTR_SW_234",
+"arg": 533,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1815,8 +3510,8 @@
 ]
 },
 {
-"name": "PTR_SW_122",
-"arg": 421,
+"name": "PTR_SW_235",
+"arg": 534,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1830,8 +3525,8 @@
 ]
 },
 {
-"name": "PTR_SW_123",
-"arg": 422,
+"name": "PTR_SW_236",
+"arg": 535,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1845,8 +3540,8 @@
 ]
 },
 {
-"name": "PTR_SW_124",
-"arg": 423,
+"name": "PTR_SW_237",
+"arg": 536,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1860,8 +3555,8 @@
 ]
 },
 {
-"name": "PTR_SW_125",
-"arg": 424,
+"name": "PTR_SW_238",
+"arg": 537,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1875,8 +3570,8 @@
 ]
 },
 {
-"name": "PTR_SW_126",
-"arg": 425,
+"name": "PTR_SW_239",
+"arg": 538,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1890,8 +3585,68 @@
 ]
 },
 {
-"name": "PTR_SW_127",
-"arg": 426,
+"name": "PTR_SW_240",
+"arg": 539,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.27,
+-0.3735,
+0.6095
+],
+"size": [
+0.0311,
+0.0187
+]
+},
+{
+"name": "PTR_SW_241",
+"arg": 540,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.27,
+-0.3447,
+0.6095
+],
+"size": [
+0.0305,
+0.0172
+]
+},
+{
+"name": "PTR_SW_242",
+"arg": 541,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.27,
+0.3447,
+0.6095
+],
+"size": [
+0.0055,
+0.0343
+]
+},
+{
+"name": "PTR_SW_243",
+"arg": 542,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.27,
+0.3735,
+0.6095
+],
+"size": [
+0.0186,
+0.0315
+]
+},
+{
+"name": "PTR_SW_244",
+"arg": 543,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1905,8 +3660,98 @@
 ]
 },
 {
-"name": "PTR_SW_128",
-"arg": 427,
+"name": "PTR_SW_245",
+"arg": 544,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.3045,
+-0.3456,
+0.6495
+],
+"size": [
+0.0242,
+0.0227
+]
+},
+{
+"name": "PTR_SW_246",
+"arg": 545,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.3049,
+-0.3367,
+0.6488
+],
+"size": [
+0.0275,
+0.0216
+]
+},
+{
+"name": "PTR_SW_247",
+"arg": 546,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3012,
+-0.2215,
+0.6466
+],
+"size": [
+0.0197,
+0.02
+]
+},
+{
+"name": "PTR_SW_248",
+"arg": 547,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3049,
+0.3368,
+0.6488
+],
+"size": [
+0.0107,
+0.0346
+]
+},
+{
+"name": "PTR_SW_249",
+"arg": 548,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3045,
+0.3456,
+0.6495
+],
+"size": [
+0.0155,
+0.0345
+]
+},
+{
+"name": "PTR_SW_250",
+"arg": 549,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3111,
+-0.3475,
+0.6468
+],
+"size": [
+0.0238,
+0.0431
+]
+},
+{
+"name": "PTR_SW_251",
+"arg": 550,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -1920,8 +3765,38 @@
 ]
 },
 {
-"name": "PTR_SW_129",
-"arg": 428,
+"name": "PTR_SW_252",
+"arg": 551,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3104,
+-0.3365,
+0.6461
+],
+"size": [
+0.0198,
+0.0388
+]
+},
+{
+"name": "PTR_SW_253",
+"arg": 552,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3104,
+0.3365,
+0.6461
+],
+"size": [
+0.0147,
+0.0404
+]
+},
+{
+"name": "PTR_SW_254",
+"arg": 553,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1935,8 +3810,53 @@
 ]
 },
 {
-"name": "PTR_SW_130",
-"arg": 429,
+"name": "PTR_SW_255",
+"arg": 554,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.3098,
+0.3417,
+0.65
+],
+"size": [
+0.0139,
+0.0135
+]
+},
+{
+"name": "PTR_SW_256",
+"arg": 555,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3111,
+0.3476,
+0.6468
+],
+"size": [
+0.0222,
+0.0368
+]
+},
+{
+"name": "PTR_SW_257",
+"arg": 556,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3212,
+-0.3513,
+0.5995
+],
+"size": [
+0.0175,
+0.0242
+]
+},
+{
+"name": "PTR_SW_258",
+"arg": 557,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1950,8 +3870,8 @@
 ]
 },
 {
-"name": "PTR_SW_131",
-"arg": 430,
+"name": "PTR_SW_259",
+"arg": 558,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1965,8 +3885,83 @@
 ]
 },
 {
-"name": "PTR_SW_132",
-"arg": 431,
+"name": "PTR_SW_260",
+"arg": 559,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3216,
+-0.3439,
+0.599
+],
+"size": [
+0.0156,
+0.0283
+]
+},
+{
+"name": "PTR_SW_261",
+"arg": 560,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3156,
+-0.2215,
+0.6497
+],
+"size": [
+0.0158,
+0.0208
+]
+},
+{
+"name": "PTR_SW_262",
+"arg": 561,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3247,
+-0.1441,
+0.8418
+],
+"size": [
+0.0154,
+0.0166
+]
+},
+{
+"name": "PTR_SW_263",
+"arg": 562,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3247,
+0.1441,
+0.8418
+],
+"size": [
+0.0137,
+0.0177
+]
+},
+{
+"name": "PTR_SW_264",
+"arg": 563,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.3216,
+0.3439,
+0.599
+],
+"size": [
+0.0029,
+0.0287
+]
+},
+{
+"name": "PTR_SW_265",
+"arg": 564,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1980,8 +3975,23 @@
 ]
 },
 {
-"name": "PTR_SW_133",
-"arg": 432,
+"name": "PTR_SW_266",
+"arg": 565,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.3187,
+0.346,
+0.5999
+],
+"size": [
+0.0119,
+0.0107
+]
+},
+{
+"name": "PTR_SW_267",
+"arg": 566,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -1995,8 +4005,83 @@
 ]
 },
 {
-"name": "PTR_SW_134",
-"arg": 433,
+"name": "PTR_SW_268",
+"arg": 567,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.3212,
+0.3514,
+0.5995
+],
+"size": [
+0.0087,
+0.0281
+]
+},
+{
+"name": "PTR_SW_269",
+"arg": 568,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3339,
+-0.2214,
+0.6553
+],
+"size": [
+0.0355,
+0.0376
+]
+},
+{
+"name": "PTR_SW_270",
+"arg": 569,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3289,
+-0.144,
+0.8396
+],
+"size": [
+0.0121,
+0.0162
+]
+},
+{
+"name": "PTR_SW_271",
+"arg": 570,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3289,
+0.144,
+0.8396
+],
+"size": [
+0.0152,
+0.016
+]
+},
+{
+"name": "PTR_SW_272",
+"arg": 571,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3428,
+-0.15,
+0.8336
+],
+"size": [
+0.0205,
+0.0269
+]
+},
+{
+"name": "PTR_SW_273",
+"arg": 572,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2010,8 +4095,38 @@
 ]
 },
 {
-"name": "PTR_SW_135",
-"arg": 434,
+"name": "PTR_SW_274",
+"arg": 573,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3428,
+-0.1382,
+0.8336
+],
+"size": [
+0.0205,
+0.0269
+]
+},
+{
+"name": "PTR_SW_275",
+"arg": 574,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3428,
+0.1382,
+0.8336
+],
+"size": [
+0.0209,
+0.0267
+]
+},
+{
+"name": "PTR_SW_276",
+"arg": 575,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2025,8 +4140,23 @@
 ]
 },
 {
-"name": "PTR_SW_136",
-"arg": 435,
+"name": "PTR_SW_277",
+"arg": 576,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3428,
+0.15,
+0.8336
+],
+"size": [
+0.0209,
+0.0267
+]
+},
+{
+"name": "PTR_SW_278",
+"arg": 577,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2040,8 +4170,8 @@
 ]
 },
 {
-"name": "PTR_SW_137",
-"arg": 436,
+"name": "PTR_SW_279",
+"arg": 578,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -2055,8 +4185,8 @@
 ]
 },
 {
-"name": "PTR_SW_138",
-"arg": 437,
+"name": "PTR_SW_280",
+"arg": 579,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -2070,8 +4200,38 @@
 ]
 },
 {
-"name": "PTR_SW_139",
-"arg": 438,
+"name": "PTR_SW_281",
+"arg": 580,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.3649,
+0.215,
+0.5652
+],
+"size": [
+0.0,
+0.0362
+]
+},
+{
+"name": "PTR_SW_282",
+"arg": 581,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.362,
+0.2151,
+0.5649
+],
+"size": [
+0.0005,
+0.0401
+]
+},
+{
+"name": "PTR_SW_283",
+"arg": 582,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2085,8 +4245,38 @@
 ]
 },
 {
-"name": "PTR_SW_140",
-"arg": 439,
+"name": "PTR_SW_284",
+"arg": 583,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3649,
+0.2632,
+0.5652
+],
+"size": [
+0.0328,
+0.036
+]
+},
+{
+"name": "PTR_SW_285",
+"arg": 584,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.362,
+0.2633,
+0.5649
+],
+"size": [
+0.0366,
+0.0399
+]
+},
+{
+"name": "PTR_SW_286",
+"arg": 585,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2100,8 +4290,38 @@
 ]
 },
 {
-"name": "PTR_SW_141",
-"arg": 440,
+"name": "PTR_SW_287",
+"arg": 586,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3649,
+0.3104,
+0.5652
+],
+"size": [
+0.0349,
+0.0358
+]
+},
+{
+"name": "PTR_SW_288",
+"arg": 587,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.362,
+0.3105,
+0.5649
+],
+"size": [
+0.0399,
+0.0399
+]
+},
+{
+"name": "PTR_SW_289",
+"arg": 588,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2115,8 +4335,38 @@
 ]
 },
 {
-"name": "PTR_SW_142",
-"arg": 441,
+"name": "PTR_SW_290",
+"arg": 589,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.3671,
+-0.3215,
+0.5757
+],
+"size": [
+0.0038,
+0.0184
+]
+},
+{
+"name": "PTR_SW_291",
+"arg": 590,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3672,
+-0.3214,
+0.556
+],
+"size": [
+0.0324,
+0.0369
+]
+},
+{
+"name": "PTR_SW_292",
+"arg": 591,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2130,8 +4380,8 @@
 ]
 },
 {
-"name": "PTR_SW_143",
-"arg": 442,
+"name": "PTR_SW_293",
+"arg": 592,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -2145,8 +4395,83 @@
 ]
 },
 {
-"name": "PTR_SW_144",
-"arg": 443,
+"name": "PTR_SW_294",
+"arg": 593,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.3699,
+-0.2737,
+0.5195
+],
+"size": [
+0.0209,
+0.0291
+]
+},
+{
+"name": "PTR_SW_295",
+"arg": 594,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.3666,
+-0.2712,
+0.5195
+],
+"size": [
+0.022,
+0.0246
+]
+},
+{
+"name": "PTR_SW_296",
+"arg": 595,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.3731,
+-0.2712,
+0.5195
+],
+"size": [
+0.0176,
+0.0266
+]
+},
+{
+"name": "PTR_SW_297",
+"arg": 596,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.3699,
+-0.2687,
+0.5195
+],
+"size": [
+0.0215,
+0.029
+]
+},
+{
+"name": "PTR_SW_298",
+"arg": 597,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.3663,
+-0.2455,
+0.5548
+],
+"size": [
+0.0345,
+0.0369
+]
+},
+{
+"name": "PTR_SW_299",
+"arg": 598,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -2160,8 +4485,8 @@
 ]
 },
 {
-"name": "PTR_SW_145",
-"arg": 444,
+"name": "PTR_SW_300",
+"arg": 599,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -2175,8 +4500,8 @@
 ]
 },
 {
-"name": "PTR_SW_146",
-"arg": 445,
+"name": "PTR_SW_301",
+"arg": 600,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2190,8 +4515,8 @@
 ]
 },
 {
-"name": "PTR_SW_147",
-"arg": 446,
+"name": "PTR_SW_302",
+"arg": 601,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2205,8 +4530,8 @@
 ]
 },
 {
-"name": "PTR_SW_148",
-"arg": 447,
+"name": "PTR_SW_303",
+"arg": 602,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -2220,8 +4545,8 @@
 ]
 },
 {
-"name": "PTR_SW_149",
-"arg": 448,
+"name": "PTR_SW_304",
+"arg": 603,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2235,8 +4560,53 @@
 ]
 },
 {
-"name": "PTR_SW_150",
-"arg": 449,
+"name": "PTR_SW_305",
+"arg": 604,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.394,
+0.215,
+0.5652
+],
+"size": [
+0.0152,
+0.0264
+]
+},
+{
+"name": "PTR_SW_306",
+"arg": 605,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.394,
+0.2632,
+0.5652
+],
+"size": [
+0.0123,
+0.0263
+]
+},
+{
+"name": "PTR_SW_307",
+"arg": 606,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.394,
+0.3104,
+0.5652
+],
+"size": [
+0.0205,
+0.0264
+]
+},
+{
+"name": "PTR_SW_308",
+"arg": 607,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2250,8 +4620,8 @@
 ]
 },
 {
-"name": "PTR_SW_151",
-"arg": 450,
+"name": "PTR_SW_309",
+"arg": 608,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2265,8 +4635,8 @@
 ]
 },
 {
-"name": "PTR_SW_152",
-"arg": 451,
+"name": "PTR_SW_310",
+"arg": 609,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -2280,8 +4650,8 @@
 ]
 },
 {
-"name": "PTR_SW_153",
-"arg": 452,
+"name": "PTR_SW_311",
+"arg": 610,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2295,8 +4665,8 @@
 ]
 },
 {
-"name": "PTR_SW_154",
-"arg": 453,
+"name": "PTR_SW_312",
+"arg": 611,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2310,8 +4680,8 @@
 ]
 },
 {
-"name": "PTR_SW_155",
-"arg": 454,
+"name": "PTR_SW_313",
+"arg": 612,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2325,8 +4695,23 @@
 ]
 },
 {
-"name": "PTR_SW_156",
-"arg": 455,
+"name": "PTR_SW_314",
+"arg": 613,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.4092,
+0.1975,
+0.5573
+],
+"size": [
+0.0181,
+0.0181
+]
+},
+{
+"name": "PTR_SW_315",
+"arg": 614,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2340,8 +4725,8 @@
 ]
 },
 {
-"name": "PTR_SW_157",
-"arg": 456,
+"name": "PTR_SW_316",
+"arg": 615,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2355,8 +4740,8 @@
 ]
 },
 {
-"name": "PTR_SW_158",
-"arg": 457,
+"name": "PTR_SW_317",
+"arg": 616,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -2370,8 +4755,8 @@
 ]
 },
 {
-"name": "PTR_SW_159",
-"arg": 458,
+"name": "PTR_SW_318",
+"arg": 617,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2385,8 +4770,8 @@
 ]
 },
 {
-"name": "PTR_SW_160",
-"arg": 459,
+"name": "PTR_SW_319",
+"arg": 618,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2400,8 +4785,23 @@
 ]
 },
 {
-"name": "PTR_SW_161",
-"arg": 460,
+"name": "PTR_SW_320",
+"arg": 619,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.4092,
+0.2457,
+0.5573
+],
+"size": [
+0.0112,
+0.0183
+]
+},
+{
+"name": "PTR_SW_321",
+"arg": 620,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2415,8 +4815,8 @@
 ]
 },
 {
-"name": "PTR_SW_162",
-"arg": 461,
+"name": "PTR_SW_322",
+"arg": 621,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -2430,8 +4830,8 @@
 ]
 },
 {
-"name": "PTR_SW_163",
-"arg": 462,
+"name": "PTR_SW_323",
+"arg": 622,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2445,8 +4845,8 @@
 ]
 },
 {
-"name": "PTR_SW_164",
-"arg": 463,
+"name": "PTR_SW_324",
+"arg": 623,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2460,8 +4860,8 @@
 ]
 },
 {
-"name": "PTR_SW_165",
-"arg": 464,
+"name": "PTR_SW_325",
+"arg": 624,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2475,8 +4875,23 @@
 ]
 },
 {
-"name": "PTR_SW_166",
-"arg": 465,
+"name": "PTR_SW_326",
+"arg": 625,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.4092,
+0.2929,
+0.5573
+],
+"size": [
+0.0137,
+0.0183
+]
+},
+{
+"name": "PTR_SW_327",
+"arg": 626,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -2490,8 +4905,8 @@
 ]
 },
 {
-"name": "PTR_SW_167",
-"arg": 466,
+"name": "PTR_SW_328",
+"arg": 627,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -2505,8 +4920,23 @@
 ]
 },
 {
-"name": "PTR_SW_168",
-"arg": 467,
+"name": "PTR_SW_329",
+"arg": 628,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.4467,
+-0.1421,
+0.8668
+],
+"size": [
+0.0139,
+0.0123
+]
+},
+{
+"name": "PTR_SW_330",
+"arg": 629,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -2520,8 +4950,8 @@
 ]
 },
 {
-"name": "PTR_SW_169",
-"arg": 468,
+"name": "PTR_SW_331",
+"arg": 630,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -2535,8 +4965,8 @@
 ]
 },
 {
-"name": "PTR_SW_170",
-"arg": 469,
+"name": "PTR_SW_332",
+"arg": 631,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -2550,8 +4980,53 @@
 ]
 },
 {
-"name": "PTR_SW_171",
-"arg": 470,
+"name": "PTR_SW_333",
+"arg": 632,
+"kind": "button",
+"zone": "Right console",
+"c": [
+2.4586,
+-0.3998,
+0.4546
+],
+"size": [
+0.0083,
+0.0159
+]
+},
+{
+"name": "PTR_SW_334",
+"arg": 633,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.465,
+0.142,
+0.7858
+],
+"size": [
+0.0081,
+0.0146
+]
+},
+{
+"name": "PTR_SW_335",
+"arg": 634,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+2.4586,
+0.3998,
+0.4545
+],
+"size": [
+0.0139,
+0.0159
+]
+},
+{
+"name": "PTR_SW_336",
+"arg": 635,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -2565,8 +5040,8 @@
 ]
 },
 {
-"name": "PTR_SW_172",
-"arg": 471,
+"name": "PTR_SW_337",
+"arg": 636,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -2580,8 +5055,8 @@
 ]
 },
 {
-"name": "PTR_SW_173",
-"arg": 472,
+"name": "PTR_SW_338",
+"arg": 637,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -2595,8 +5070,8 @@
 ]
 },
 {
-"name": "PTR_SW_174",
-"arg": 473,
+"name": "PTR_SW_339",
+"arg": 638,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -2610,8 +5085,68 @@
 ]
 },
 {
-"name": "PTR_SW_175",
-"arg": 474,
+"name": "PTR_SW_340",
+"arg": 639,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.4973,
+-0.1421,
+0.6368
+],
+"size": [
+0.0131,
+0.0105
+]
+},
+{
+"name": "PTR_SW_341",
+"arg": 640,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.4973,
+0.1422,
+0.6368
+],
+"size": [
+0.0143,
+0.0102
+]
+},
+{
+"name": "PTR_SW_342",
+"arg": 641,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.5081,
+-0.4015,
+0.4761
+],
+"size": [
+0.0239,
+0.0265
+]
+},
+{
+"name": "PTR_SW_343",
+"arg": 642,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+2.5081,
+0.4015,
+0.4761
+],
+"size": [
+0.0247,
+0.0261
+]
+},
+{
+"name": "PTR_SW_344",
+"arg": 643,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -2625,8 +5160,8 @@
 ]
 },
 {
-"name": "PTR_SW_176",
-"arg": 475,
+"name": "PTR_SW_345",
+"arg": 644,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -2640,8 +5175,23 @@
 ]
 },
 {
-"name": "PTR_SW_177",
-"arg": 476,
+"name": "PTR_SW_346",
+"arg": 645,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.5247,
+-0.3981,
+0.4497
+],
+"size": [
+0.021,
+0.0227
+]
+},
+{
+"name": "PTR_SW_347",
+"arg": 646,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -2655,8 +5205,53 @@
 ]
 },
 {
-"name": "PTR_SW_178",
-"arg": 477,
+"name": "PTR_SW_348",
+"arg": 647,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.5155,
+-0.1419,
+0.5558
+],
+"size": [
+0.0143,
+0.0096
+]
+},
+{
+"name": "PTR_SW_349",
+"arg": 648,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.5155,
+0.142,
+0.5558
+],
+"size": [
+0.0077,
+0.0157
+]
+},
+{
+"name": "PTR_SW_350",
+"arg": 649,
+"kind": "button",
+"zone": "Left console",
+"c": [
+2.5247,
+0.3981,
+0.4497
+],
+"size": [
+0.0096,
+0.0226
+]
+},
+{
+"name": "PTR_SW_351",
+"arg": 650,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -2670,8 +5265,8 @@
 ]
 },
 {
-"name": "PTR_SW_179",
-"arg": 478,
+"name": "PTR_SW_352",
+"arg": 651,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -2685,8 +5280,8 @@
 ]
 },
 {
-"name": "PTR_SW_180",
-"arg": 479,
+"name": "PTR_SW_353",
+"arg": 652,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -2700,8 +5295,8 @@
 ]
 },
 {
-"name": "PTR_SW_181",
-"arg": 480,
+"name": "PTR_SW_354",
+"arg": 653,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -2715,8 +5310,8 @@
 ]
 },
 {
-"name": "PTR_SW_182",
-"arg": 481,
+"name": "PTR_SW_355",
+"arg": 654,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -2730,8 +5325,38 @@
 ]
 },
 {
-"name": "PTR_SW_183",
-"arg": 482,
+"name": "PTR_SW_356",
+"arg": 655,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.5568,
+-0.1421,
+0.3657
+],
+"size": [
+0.0142,
+0.0111
+]
+},
+{
+"name": "PTR_SW_357",
+"arg": 656,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.5568,
+0.1422,
+0.3657
+],
+"size": [
+0.014,
+0.0122
+]
+},
+{
+"name": "PTR_SW_358",
+"arg": 657,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -2745,8 +5370,8 @@
 ]
 },
 {
-"name": "PTR_SW_184",
-"arg": 483,
+"name": "PTR_SW_359",
+"arg": 658,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -2760,8 +5385,8 @@
 ]
 },
 {
-"name": "PTR_SW_185",
-"arg": 484,
+"name": "PTR_SW_360",
+"arg": 659,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -2775,8 +5400,8 @@
 ]
 },
 {
-"name": "PTR_SW_186",
-"arg": 485,
+"name": "PTR_SW_361",
+"arg": 660,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -2790,8 +5415,8 @@
 ]
 },
 {
-"name": "PTR_SW_187",
-"arg": 486,
+"name": "PTR_SW_362",
+"arg": 661,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -2805,8 +5430,8 @@
 ]
 },
 {
-"name": "PTR_SW_188",
-"arg": 487,
+"name": "PTR_SW_363",
+"arg": 662,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -2820,8 +5445,38 @@
 ]
 },
 {
-"name": "PTR_SW_189",
-"arg": 488,
+"name": "PTR_SW_364",
+"arg": 663,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.5752,
+-0.1419,
+0.2845
+],
+"size": [
+0.0143,
+0.0103
+]
+},
+{
+"name": "PTR_SW_365",
+"arg": 664,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.5752,
+0.142,
+0.2845
+],
+"size": [
+0.0143,
+0.0096
+]
+},
+{
+"name": "PTR_SW_366",
+"arg": 665,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -2835,8 +5490,8 @@
 ]
 },
 {
-"name": "PTR_SW_190",
-"arg": 489,
+"name": "PTR_SW_367",
+"arg": 666,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -2850,8 +5505,8 @@
 ]
 },
 {
-"name": "PTR_SW_191",
-"arg": 490,
+"name": "PTR_SW_368",
+"arg": 667,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -2865,8 +5520,8 @@
 ]
 },
 {
-"name": "PTR_SW_192",
-"arg": 491,
+"name": "PTR_SW_369",
+"arg": 668,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -2880,8 +5535,8 @@
 ]
 },
 {
-"name": "PTR_SW_193",
-"arg": 492,
+"name": "PTR_SW_370",
+"arg": 669,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -2895,8 +5550,68 @@
 ]
 },
 {
-"name": "PTR_SW_194",
-"arg": 493,
+"name": "PTR_SW_371",
+"arg": 670,
+"kind": "toggle",
+"zone": "Right console",
+"c": [
+2.5869,
+-0.3678,
+0.4253
+],
+"size": [
+0.0449,
+0.0366
+]
+},
+{
+"name": "PTR_SW_372",
+"arg": 671,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+2.5869,
+0.3678,
+0.4253
+],
+"size": [
+0.0183,
+0.0611
+]
+},
+{
+"name": "PTR_SW_373",
+"arg": 672,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.5955,
+-0.3813,
+0.4341
+],
+"size": [
+0.0164,
+0.0292
+]
+},
+{
+"name": "PTR_SW_374",
+"arg": 673,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.5971,
+-0.381,
+0.4307
+],
+"size": [
+0.0215,
+0.028
+]
+},
+{
+"name": "PTR_SW_375",
+"arg": 674,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -2910,8 +5625,68 @@
 ]
 },
 {
-"name": "PTR_SW_195",
-"arg": 494,
+"name": "PTR_SW_376",
+"arg": 675,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.5959,
+-0.3739,
+0.4336
+],
+"size": [
+0.0172,
+0.0292
+]
+},
+{
+"name": "PTR_SW_377",
+"arg": 676,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.5965,
+-0.3714,
+0.4313
+],
+"size": [
+0.0226,
+0.0309
+]
+},
+{
+"name": "PTR_SW_378",
+"arg": 677,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+2.5965,
+0.3714,
+0.4313
+],
+"size": [
+0.0196,
+0.0348
+]
+},
+{
+"name": "PTR_SW_379",
+"arg": 678,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+2.5959,
+0.3739,
+0.4336
+],
+"size": [
+0.0198,
+0.0221
+]
+},
+{
+"name": "PTR_SW_380",
+"arg": 679,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -2925,8 +5700,38 @@
 ]
 },
 {
-"name": "PTR_SW_196",
-"arg": 495,
+"name": "PTR_SW_381",
+"arg": 680,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+2.5971,
+0.381,
+0.4307
+],
+"size": [
+0.0115,
+0.0321
+]
+},
+{
+"name": "PTR_SW_382",
+"arg": 681,
+"kind": "button",
+"zone": "Left console",
+"c": [
+2.5955,
+0.3814,
+0.434
+],
+"size": [
+0.0098,
+0.0292
+]
+},
+{
+"name": "PTR_SW_383",
+"arg": 682,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -2940,8 +5745,8 @@
 ]
 },
 {
-"name": "PTR_SW_197",
-"arg": 496,
+"name": "PTR_SW_384",
+"arg": 683,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -2955,8 +5760,8 @@
 ]
 },
 {
-"name": "PTR_SW_198",
-"arg": 497,
+"name": "PTR_SW_385",
+"arg": 684,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -2970,8 +5775,8 @@
 ]
 },
 {
-"name": "PTR_SW_199",
-"arg": 498,
+"name": "PTR_SW_386",
+"arg": 685,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -2985,8 +5790,8 @@
 ]
 },
 {
-"name": "PTR_SW_200",
-"arg": 499,
+"name": "PTR_SW_387",
+"arg": 686,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3000,8 +5805,38 @@
 ]
 },
 {
-"name": "PTR_SW_201",
-"arg": 500,
+"name": "PTR_SW_388",
+"arg": 687,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.6075,
+-0.1421,
+0.1361
+],
+"size": [
+0.0142,
+0.0086
+]
+},
+{
+"name": "PTR_SW_389",
+"arg": 688,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.6075,
+0.1422,
+0.136
+],
+"size": [
+0.0139,
+0.0121
+]
+},
+{
+"name": "PTR_SW_390",
+"arg": 689,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3015,8 +5850,8 @@
 ]
 },
 {
-"name": "PTR_SW_202",
-"arg": 501,
+"name": "PTR_SW_391",
+"arg": 690,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -3030,8 +5865,8 @@
 ]
 },
 {
-"name": "PTR_SW_203",
-"arg": 502,
+"name": "PTR_SW_392",
+"arg": 691,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3045,8 +5880,8 @@
 ]
 },
 {
-"name": "PTR_SW_204",
-"arg": 503,
+"name": "PTR_SW_393",
+"arg": 692,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3060,8 +5895,38 @@
 ]
 },
 {
-"name": "PTR_SW_205",
-"arg": 504,
+"name": "PTR_SW_394",
+"arg": 693,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+2.6254,
+-0.1419,
+0.0549
+],
+"size": [
+0.0093,
+0.0159
+]
+},
+{
+"name": "PTR_SW_395",
+"arg": 694,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+2.6254,
+0.142,
+0.0549
+],
+"size": [
+0.0126,
+0.0112
+]
+},
+{
+"name": "PTR_SW_396",
+"arg": 695,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -3075,8 +5940,8 @@
 ]
 },
 {
-"name": "PTR_SW_206",
-"arg": 505,
+"name": "PTR_SW_397",
+"arg": 696,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -3090,8 +5955,8 @@
 ]
 },
 {
-"name": "PTR_SW_207",
-"arg": 506,
+"name": "PTR_SW_398",
+"arg": 697,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3105,8 +5970,8 @@
 ]
 },
 {
-"name": "PTR_SW_208",
-"arg": 507,
+"name": "PTR_SW_399",
+"arg": 698,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3120,8 +5985,158 @@
 ]
 },
 {
-"name": "PTR_SW_209",
-"arg": 508,
+"name": "PTR_SW_400",
+"arg": 699,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.636,
+-0.3761,
+0.525
+],
+"size": [
+0.0143,
+0.0382
+]
+},
+{
+"name": "PTR_SW_401",
+"arg": 700,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.636,
+-0.3761,
+0.525
+],
+"size": [
+0.0143,
+0.0382
+]
+},
+{
+"name": "PTR_SW_402",
+"arg": 701,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.6394,
+-0.376,
+0.5051
+],
+"size": [
+0.0141,
+0.0281
+]
+},
+{
+"name": "PTR_SW_403",
+"arg": 702,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.6394,
+-0.376,
+0.5051
+],
+"size": [
+0.0141,
+0.028
+]
+},
+{
+"name": "PTR_SW_404",
+"arg": 703,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.6393,
+-0.376,
+0.5053
+],
+"size": [
+0.0142,
+0.0254
+]
+},
+{
+"name": "PTR_SW_405",
+"arg": 704,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.6393,
+-0.376,
+0.5053
+],
+"size": [
+0.0142,
+0.0255
+]
+},
+{
+"name": "PTR_SW_406",
+"arg": 705,
+"kind": "button",
+"zone": "Right console",
+"c": [
+2.639,
+-0.376,
+0.5075
+],
+"size": [
+0.0044,
+0.0175
+]
+},
+{
+"name": "PTR_SW_407",
+"arg": 706,
+"kind": "button",
+"zone": "Right console",
+"c": [
+2.639,
+-0.376,
+0.5075
+],
+"size": [
+0.0044,
+0.0176
+]
+},
+{
+"name": "PTR_SW_408",
+"arg": 707,
+"kind": "button",
+"zone": "Right console",
+"c": [
+2.6385,
+-0.376,
+0.5106
+],
+"size": [
+0.0085,
+0.0183
+]
+},
+{
+"name": "PTR_SW_409",
+"arg": 708,
+"kind": "button",
+"zone": "Right console",
+"c": [
+2.6385,
+-0.376,
+0.5106
+],
+"size": [
+0.0085,
+0.0183
+]
+},
+{
+"name": "PTR_SW_410",
+"arg": 709,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3135,8 +6150,8 @@
 ]
 },
 {
-"name": "PTR_SW_210",
-"arg": 509,
+"name": "PTR_SW_411",
+"arg": 710,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3150,8 +6165,8 @@
 ]
 },
 {
-"name": "PTR_SW_211",
-"arg": 510,
+"name": "PTR_SW_412",
+"arg": 711,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3165,8 +6180,8 @@
 ]
 },
 {
-"name": "PTR_SW_212",
-"arg": 511,
+"name": "PTR_SW_413",
+"arg": 712,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3180,8 +6195,68 @@
 ]
 },
 {
-"name": "PTR_SW_213",
-"arg": 512,
+"name": "PTR_SW_414",
+"arg": 713,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.6362,
+-0.376,
+0.5233
+],
+"size": [
+0.0102,
+0.0398
+]
+},
+{
+"name": "PTR_SW_415",
+"arg": 714,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.6362,
+-0.376,
+0.5233
+],
+"size": [
+0.0102,
+0.0398
+]
+},
+{
+"name": "PTR_SW_416",
+"arg": 715,
+"kind": "toggle",
+"zone": "Right console",
+"c": [
+2.6375,
+-0.376,
+0.5156
+],
+"size": [
+0.0204,
+0.0193
+]
+},
+{
+"name": "PTR_SW_417",
+"arg": 716,
+"kind": "toggle",
+"zone": "Right console",
+"c": [
+2.6375,
+-0.376,
+0.5156
+],
+"size": [
+0.0204,
+0.019
+]
+},
+{
+"name": "PTR_SW_418",
+"arg": 717,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -3195,8 +6270,8 @@
 ]
 },
 {
-"name": "PTR_SW_214",
-"arg": 513,
+"name": "PTR_SW_419",
+"arg": 718,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -3210,8 +6285,8 @@
 ]
 },
 {
-"name": "PTR_SW_215",
-"arg": 514,
+"name": "PTR_SW_420",
+"arg": 719,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -3225,8 +6300,8 @@
 ]
 },
 {
-"name": "PTR_SW_216",
-"arg": 515,
+"name": "PTR_SW_421",
+"arg": 720,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -3240,8 +6315,8 @@
 ]
 },
 {
-"name": "PTR_SW_217",
-"arg": 516,
+"name": "PTR_SW_422",
+"arg": 721,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -3255,8 +6330,8 @@
 ]
 },
 {
-"name": "PTR_SW_218",
-"arg": 517,
+"name": "PTR_SW_423",
+"arg": 722,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -3270,8 +6345,8 @@
 ]
 },
 {
-"name": "PTR_SW_219",
-"arg": 518,
+"name": "PTR_SW_424",
+"arg": 723,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -3285,8 +6360,8 @@
 ]
 },
 {
-"name": "PTR_SW_220",
-"arg": 519,
+"name": "PTR_SW_425",
+"arg": 724,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -3300,8 +6375,8 @@
 ]
 },
 {
-"name": "PTR_SW_221",
-"arg": 520,
+"name": "PTR_SW_426",
+"arg": 725,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -3315,8 +6390,8 @@
 ]
 },
 {
-"name": "PTR_SW_222",
-"arg": 521,
+"name": "PTR_SW_427",
+"arg": 726,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -3330,8 +6405,8 @@
 ]
 },
 {
-"name": "PTR_SW_223",
-"arg": 522,
+"name": "PTR_SW_428",
+"arg": 727,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -3345,8 +6420,8 @@
 ]
 },
 {
-"name": "PTR_SW_224",
-"arg": 523,
+"name": "PTR_SW_429",
+"arg": 728,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -3360,8 +6435,8 @@
 ]
 },
 {
-"name": "PTR_SW_225",
-"arg": 524,
+"name": "PTR_SW_430",
+"arg": 729,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3375,8 +6450,8 @@
 ]
 },
 {
-"name": "PTR_SW_226",
-"arg": 525,
+"name": "PTR_SW_431",
+"arg": 730,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3390,8 +6465,8 @@
 ]
 },
 {
-"name": "PTR_SW_227",
-"arg": 526,
+"name": "PTR_SW_432",
+"arg": 731,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3405,8 +6480,8 @@
 ]
 },
 {
-"name": "PTR_SW_228",
-"arg": 527,
+"name": "PTR_SW_433",
+"arg": 732,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3420,8 +6495,8 @@
 ]
 },
 {
-"name": "PTR_SW_229",
-"arg": 528,
+"name": "PTR_SW_434",
+"arg": 733,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3435,8 +6510,23 @@
 ]
 },
 {
-"name": "PTR_SW_230",
-"arg": 529,
+"name": "PTR_SW_435",
+"arg": 734,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+2.7372,
+0.4411,
+0.3086
+],
+"size": [
+0.0338,
+0.0384
+]
+},
+{
+"name": "PTR_SW_436",
+"arg": 735,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -3450,8 +6540,8 @@
 ]
 },
 {
-"name": "PTR_SW_231",
-"arg": 530,
+"name": "PTR_SW_437",
+"arg": 736,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -3465,8 +6555,8 @@
 ]
 },
 {
-"name": "PTR_SW_232",
-"arg": 531,
+"name": "PTR_SW_438",
+"arg": 737,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3480,8 +6570,8 @@
 ]
 },
 {
-"name": "PTR_SW_233",
-"arg": 532,
+"name": "PTR_SW_439",
+"arg": 738,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -3495,8 +6585,8 @@
 ]
 },
 {
-"name": "PTR_SW_234",
-"arg": 533,
+"name": "PTR_SW_440",
+"arg": 739,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3510,8 +6600,8 @@
 ]
 },
 {
-"name": "PTR_SW_235",
-"arg": 534,
+"name": "PTR_SW_441",
+"arg": 740,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3525,8 +6615,23 @@
 ]
 },
 {
-"name": "PTR_SW_236",
-"arg": 535,
+"name": "PTR_SW_442",
+"arg": 741,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.7666,
+-0.3991,
+0.4169
+],
+"size": [
+0.0299,
+0.0384
+]
+},
+{
+"name": "PTR_SW_443",
+"arg": 742,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -3540,8 +6645,8 @@
 ]
 },
 {
-"name": "PTR_SW_237",
-"arg": 536,
+"name": "PTR_SW_444",
+"arg": 743,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -3555,8 +6660,8 @@
 ]
 },
 {
-"name": "PTR_SW_238",
-"arg": 537,
+"name": "PTR_SW_445",
+"arg": 744,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -3570,8 +6675,8 @@
 ]
 },
 {
-"name": "PTR_SW_239",
-"arg": 538,
+"name": "PTR_SW_446",
+"arg": 745,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3585,8 +6690,8 @@
 ]
 },
 {
-"name": "PTR_SW_240",
-"arg": 539,
+"name": "PTR_SW_447",
+"arg": 746,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3600,8 +6705,23 @@
 ]
 },
 {
-"name": "PTR_SW_241",
-"arg": 540,
+"name": "PTR_SW_448",
+"arg": 747,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+2.7869,
+0.4166,
+0.4173
+],
+"size": [
+0.0239,
+0.0386
+]
+},
+{
+"name": "PTR_SW_449",
+"arg": 748,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3615,8 +6735,8 @@
 ]
 },
 {
-"name": "PTR_SW_242",
-"arg": 541,
+"name": "PTR_SW_450",
+"arg": 749,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3630,8 +6750,8 @@
 ]
 },
 {
-"name": "PTR_SW_243",
-"arg": 542,
+"name": "PTR_SW_451",
+"arg": 750,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3645,8 +6765,8 @@
 ]
 },
 {
-"name": "PTR_SW_244",
-"arg": 543,
+"name": "PTR_SW_452",
+"arg": 751,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3660,8 +6780,8 @@
 ]
 },
 {
-"name": "PTR_SW_245",
-"arg": 544,
+"name": "PTR_SW_453",
+"arg": 752,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3675,8 +6795,8 @@
 ]
 },
 {
-"name": "PTR_SW_246",
-"arg": 545,
+"name": "PTR_SW_454",
+"arg": 753,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3690,8 +6810,8 @@
 ]
 },
 {
-"name": "PTR_SW_247",
-"arg": 546,
+"name": "PTR_SW_455",
+"arg": 754,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3705,8 +6825,38 @@
 ]
 },
 {
-"name": "PTR_SW_248",
-"arg": 547,
+"name": "PTR_SW_456",
+"arg": 755,
+"kind": "toggle",
+"zone": "Right console",
+"c": [
+2.8203,
+-0.4061,
+0.4276
+],
+"size": [
+0.0166,
+0.0161
+]
+},
+{
+"name": "PTR_SW_457",
+"arg": 756,
+"kind": "button",
+"zone": "Right console",
+"c": [
+2.8226,
+-0.3955,
+0.4312
+],
+"size": [
+0.0063,
+0.0151
+]
+},
+{
+"name": "PTR_SW_458",
+"arg": 757,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3720,8 +6870,8 @@
 ]
 },
 {
-"name": "PTR_SW_249",
-"arg": 548,
+"name": "PTR_SW_459",
+"arg": 758,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3735,8 +6885,8 @@
 ]
 },
 {
-"name": "PTR_SW_250",
-"arg": 549,
+"name": "PTR_SW_460",
+"arg": 759,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3750,8 +6900,8 @@
 ]
 },
 {
-"name": "PTR_SW_251",
-"arg": 550,
+"name": "PTR_SW_461",
+"arg": 760,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3765,8 +6915,8 @@
 ]
 },
 {
-"name": "PTR_SW_252",
-"arg": 551,
+"name": "PTR_SW_462",
+"arg": 761,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -3780,8 +6930,53 @@
 ]
 },
 {
-"name": "PTR_SW_253",
-"arg": 552,
+"name": "PTR_SW_463",
+"arg": 762,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+2.8326,
+-0.3908,
+0.3754
+],
+"size": [
+0.0246,
+0.034
+]
+},
+{
+"name": "PTR_SW_464",
+"arg": 763,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.8322,
+-0.3615,
+0.5591
+],
+"size": [
+0.016,
+0.0246
+]
+},
+{
+"name": "PTR_SW_465",
+"arg": 764,
+"kind": "button",
+"zone": "Left console",
+"c": [
+2.8327,
+0.3992,
+0.4251
+],
+"size": [
+0.0075,
+0.0155
+]
+},
+{
+"name": "PTR_SW_466",
+"arg": 765,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3795,8 +6990,8 @@
 ]
 },
 {
-"name": "PTR_SW_254",
-"arg": 553,
+"name": "PTR_SW_467",
+"arg": 766,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3810,8 +7005,8 @@
 ]
 },
 {
-"name": "PTR_SW_255",
-"arg": 554,
+"name": "PTR_SW_468",
+"arg": 767,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3825,8 +7020,23 @@
 ]
 },
 {
-"name": "PTR_SW_256",
-"arg": 555,
+"name": "PTR_SW_469",
+"arg": 768,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+2.843,
+-0.37,
+0.5585
+],
+"size": [
+0.0413,
+0.055
+]
+},
+{
+"name": "PTR_SW_470",
+"arg": 769,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3840,8 +7050,8 @@
 ]
 },
 {
-"name": "PTR_SW_257",
-"arg": 556,
+"name": "PTR_SW_471",
+"arg": 770,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3855,8 +7065,8 @@
 ]
 },
 {
-"name": "PTR_SW_258",
-"arg": 557,
+"name": "PTR_SW_472",
+"arg": 771,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3870,8 +7080,8 @@
 ]
 },
 {
-"name": "PTR_SW_259",
-"arg": 558,
+"name": "PTR_SW_473",
+"arg": 772,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3885,8 +7095,8 @@
 ]
 },
 {
-"name": "PTR_SW_260",
-"arg": 559,
+"name": "PTR_SW_474",
+"arg": 773,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3900,8 +7110,8 @@
 ]
 },
 {
-"name": "PTR_SW_261",
-"arg": 560,
+"name": "PTR_SW_475",
+"arg": 774,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3915,8 +7125,8 @@
 ]
 },
 {
-"name": "PTR_SW_262",
-"arg": 561,
+"name": "PTR_SW_476",
+"arg": 775,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -3930,8 +7140,38 @@
 ]
 },
 {
-"name": "PTR_SW_263",
-"arg": 562,
+"name": "PTR_SW_477",
+"arg": 776,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+2.8496,
+0.3852,
+0.3822
+],
+"size": [
+0.0249,
+0.034
+]
+},
+{
+"name": "PTR_SW_478",
+"arg": 777,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+2.8513,
+0.4781,
+0.3002
+],
+"size": [
+0.0166,
+0.0245
+]
+},
+{
+"name": "PTR_SW_479",
+"arg": 778,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3945,8 +7185,8 @@
 ]
 },
 {
-"name": "PTR_SW_264",
-"arg": 563,
+"name": "PTR_SW_480",
+"arg": 779,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3960,8 +7200,8 @@
 ]
 },
 {
-"name": "PTR_SW_265",
-"arg": 564,
+"name": "PTR_SW_481",
+"arg": 780,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3975,8 +7215,8 @@
 ]
 },
 {
-"name": "PTR_SW_266",
-"arg": 565,
+"name": "PTR_SW_482",
+"arg": 781,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -3990,8 +7230,8 @@
 ]
 },
 {
-"name": "PTR_SW_267",
-"arg": 566,
+"name": "PTR_SW_483",
+"arg": 782,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4005,8 +7245,8 @@
 ]
 },
 {
-"name": "PTR_SW_268",
-"arg": 567,
+"name": "PTR_SW_484",
+"arg": 783,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4020,8 +7260,38 @@
 ]
 },
 {
-"name": "PTR_SW_269",
-"arg": 568,
+"name": "PTR_SW_485",
+"arg": 784,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+2.8561,
+0.4732,
+0.2974
+],
+"size": [
+0.0162,
+0.0186
+]
+},
+{
+"name": "PTR_SW_486",
+"arg": 785,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+2.8606,
+0.4781,
+0.3002
+],
+"size": [
+0.0173,
+0.0236
+]
+},
+{
+"name": "PTR_SW_487",
+"arg": 786,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4035,8 +7305,8 @@
 ]
 },
 {
-"name": "PTR_SW_270",
-"arg": 569,
+"name": "PTR_SW_488",
+"arg": 787,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -4050,8 +7320,8 @@
 ]
 },
 {
-"name": "PTR_SW_271",
-"arg": 570,
+"name": "PTR_SW_489",
+"arg": 788,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -4065,8 +7335,8 @@
 ]
 },
 {
-"name": "PTR_SW_272",
-"arg": 571,
+"name": "PTR_SW_490",
+"arg": 789,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4080,8 +7350,8 @@
 ]
 },
 {
-"name": "PTR_SW_273",
-"arg": 572,
+"name": "PTR_SW_491",
+"arg": 790,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4095,8 +7365,23 @@
 ]
 },
 {
-"name": "PTR_SW_274",
-"arg": 573,
+"name": "PTR_SW_492",
+"arg": 791,
+"kind": "button",
+"zone": "Left console",
+"c": [
+2.8741,
+0.3645,
+0.1545
+],
+"size": [
+0.0012,
+0.0383
+]
+},
+{
+"name": "PTR_SW_493",
+"arg": 792,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -4110,8 +7395,38 @@
 ]
 },
 {
-"name": "PTR_SW_275",
-"arg": 574,
+"name": "PTR_SW_494",
+"arg": 793,
+"kind": "button",
+"zone": "Left console",
+"c": [
+2.881,
+0.4876,
+0.1477
+],
+"size": [
+0.0074,
+0.0185
+]
+},
+{
+"name": "PTR_SW_495",
+"arg": 794,
+"kind": "button",
+"zone": "Right console",
+"c": [
+2.9199,
+-0.4553,
+0.2849
+],
+"size": [
+0.0024,
+0.0244
+]
+},
+{
+"name": "PTR_SW_496",
+"arg": 795,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -4125,8 +7440,8 @@
 ]
 },
 {
-"name": "PTR_SW_276",
-"arg": 575,
+"name": "PTR_SW_497",
+"arg": 796,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -4140,8 +7455,8 @@
 ]
 },
 {
-"name": "PTR_SW_277",
-"arg": 576,
+"name": "PTR_SW_498",
+"arg": 797,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -4155,8 +7470,8 @@
 ]
 },
 {
-"name": "PTR_SW_278",
-"arg": 577,
+"name": "PTR_SW_499",
+"arg": 798,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -4170,8 +7485,8 @@
 ]
 },
 {
-"name": "PTR_SW_279",
-"arg": 578,
+"name": "PTR_SW_500",
+"arg": 799,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -4185,23 +7500,8 @@
 ]
 },
 {
-"name": "PTR_SW_280",
-"arg": 579,
-"kind": "knob",
-"zone": "Left console",
-"c": [
-2.9869,
-0.3498,
-0.1556
-],
-"size": [
-0.0183,
-0.0365
-]
-},
-{
-"name": "PTR_SW_281",
-"arg": 580,
+"name": "PTR_SW_501",
+"arg": 800,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4215,8 +7515,23 @@
 ]
 },
 {
-"name": "PTR_SW_282",
-"arg": 581,
+"name": "PTR_SW_502",
+"arg": 801,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+2.9869,
+0.3498,
+0.1556
+],
+"size": [
+0.0183,
+0.0365
+]
+},
+{
+"name": "PTR_SW_503",
+"arg": 802,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4230,8 +7545,8 @@
 ]
 },
 {
-"name": "PTR_SW_283",
-"arg": 582,
+"name": "PTR_SW_504",
+"arg": 803,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4245,8 +7560,8 @@
 ]
 },
 {
-"name": "PTR_SW_284",
-"arg": 583,
+"name": "PTR_SW_505",
+"arg": 804,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4260,8 +7575,8 @@
 ]
 },
 {
-"name": "PTR_SW_285",
-"arg": 584,
+"name": "PTR_SW_506",
+"arg": 805,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4275,8 +7590,8 @@
 ]
 },
 {
-"name": "PTR_SW_286",
-"arg": 585,
+"name": "PTR_SW_507",
+"arg": 806,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4290,8 +7605,8 @@
 ]
 },
 {
-"name": "PTR_SW_287",
-"arg": 586,
+"name": "PTR_SW_508",
+"arg": 807,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4305,8 +7620,38 @@
 ]
 },
 {
-"name": "PTR_SW_288",
-"arg": 587,
+"name": "PTR_SW_509",
+"arg": 808,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.0243,
+0.3821,
+0.1587
+],
+"size": [
+0.0311,
+0.0423
+]
+},
+{
+"name": "PTR_SW_510",
+"arg": 809,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.0243,
+0.3833,
+0.1592
+],
+"size": [
+0.0313,
+0.0428
+]
+},
+{
+"name": "PTR_SW_511",
+"arg": 810,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4320,8 +7665,68 @@
 ]
 },
 {
-"name": "PTR_SW_289",
-"arg": 588,
+"name": "PTR_SW_512",
+"arg": 811,
+"kind": "toggle",
+"zone": "Left console",
+"c": [
+3.0242,
+0.3963,
+0.1635
+],
+"size": [
+0.0178,
+0.0163
+]
+},
+{
+"name": "PTR_SW_513",
+"arg": 812,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.0243,
+0.3968,
+0.1583
+],
+"size": [
+0.0384,
+0.0518
+]
+},
+{
+"name": "PTR_SW_514",
+"arg": 813,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.0243,
+0.4102,
+0.1592
+],
+"size": [
+0.0269,
+0.0371
+]
+},
+{
+"name": "PTR_SW_515",
+"arg": 814,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.0243,
+0.4115,
+0.1587
+],
+"size": [
+0.028,
+0.0373
+]
+},
+{
+"name": "PTR_SW_516",
+"arg": 815,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4335,8 +7740,8 @@
 ]
 },
 {
-"name": "PTR_SW_290",
-"arg": 589,
+"name": "PTR_SW_517",
+"arg": 816,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -4350,8 +7755,8 @@
 ]
 },
 {
-"name": "PTR_SW_291",
-"arg": 590,
+"name": "PTR_SW_518",
+"arg": 817,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4365,8 +7770,8 @@
 ]
 },
 {
-"name": "PTR_SW_292",
-"arg": 591,
+"name": "PTR_SW_519",
+"arg": 818,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -4380,8 +7785,8 @@
 ]
 },
 {
-"name": "PTR_SW_293",
-"arg": 592,
+"name": "PTR_SW_520",
+"arg": 819,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -4395,8 +7800,8 @@
 ]
 },
 {
-"name": "PTR_SW_294",
-"arg": 593,
+"name": "PTR_SW_521",
+"arg": 820,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4410,8 +7815,8 @@
 ]
 },
 {
-"name": "PTR_SW_295",
-"arg": 594,
+"name": "PTR_SW_522",
+"arg": 821,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4425,8 +7830,8 @@
 ]
 },
 {
-"name": "PTR_SW_296",
-"arg": 595,
+"name": "PTR_SW_523",
+"arg": 822,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -4440,8 +7845,8 @@
 ]
 },
 {
-"name": "PTR_SW_297",
-"arg": 596,
+"name": "PTR_SW_524",
+"arg": 823,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -4455,8 +7860,8 @@
 ]
 },
 {
-"name": "PTR_SW_298",
-"arg": 597,
+"name": "PTR_SW_525",
+"arg": 824,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4470,8 +7875,8 @@
 ]
 },
 {
-"name": "PTR_SW_299",
-"arg": 598,
+"name": "PTR_SW_526",
+"arg": 825,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -4488,8 +7893,23 @@
 "cmd_off": 148
 },
 {
-"name": "PTR_SW_300",
-"arg": 599,
+"name": "PTR_SW_527",
+"arg": 826,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.0446,
+0.449,
+0.2064
+],
+"size": [
+0.0323,
+0.0393
+]
+},
+{
+"name": "PTR_SW_528",
+"arg": 827,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4503,8 +7923,38 @@
 ]
 },
 {
-"name": "PTR_SW_301",
-"arg": 600,
+"name": "PTR_SW_529",
+"arg": 828,
+"kind": "toggle",
+"zone": "Right console",
+"c": [
+3.0467,
+-0.4738,
+0.3139
+],
+"size": [
+0.0209,
+0.0194
+]
+},
+{
+"name": "PTR_SW_530",
+"arg": 829,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.0514,
+-0.469,
+0.311
+],
+"size": [
+0.0173,
+0.0189
+]
+},
+{
+"name": "PTR_SW_531",
+"arg": 830,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4518,8 +7968,8 @@
 ]
 },
 {
-"name": "PTR_SW_302",
-"arg": 601,
+"name": "PTR_SW_532",
+"arg": 831,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4533,8 +7983,8 @@
 ]
 },
 {
-"name": "PTR_SW_303",
-"arg": 602,
+"name": "PTR_SW_533",
+"arg": 832,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4548,8 +7998,8 @@
 ]
 },
 {
-"name": "PTR_SW_304",
-"arg": 603,
+"name": "PTR_SW_534",
+"arg": 833,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4563,8 +8013,8 @@
 ]
 },
 {
-"name": "PTR_SW_305",
-"arg": 604,
+"name": "PTR_SW_535",
+"arg": 834,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4578,8 +8028,8 @@
 ]
 },
 {
-"name": "PTR_SW_306",
-"arg": 605,
+"name": "PTR_SW_536",
+"arg": 835,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4593,7 +8043,7 @@
 ]
 },
 {
-"name": "PTR_SW_307",
+"name": "PTR_SW_537",
 "arg": 111,
 "kind": "toggle",
 "zone": "Left console",
@@ -4611,8 +8061,68 @@
 "cmd_off": 146
 },
 {
-"name": "PTR_SW_308",
-"arg": 607,
+"name": "PTR_SW_538",
+"arg": 837,
+"kind": "toggle",
+"zone": "Right console",
+"c": [
+3.0559,
+-0.4738,
+0.3139
+],
+"size": [
+0.0213,
+0.0185
+]
+},
+{
+"name": "PTR_SW_539",
+"arg": 838,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.0553,
+0.3686,
+0.2329
+],
+"size": [
+0.006,
+0.0152
+]
+},
+{
+"name": "PTR_SW_540",
+"arg": 839,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.0553,
+0.3706,
+0.2329
+],
+"size": [
+0.0057,
+0.0149
+]
+},
+{
+"name": "PTR_SW_541",
+"arg": 840,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.0694,
+-0.4892,
+0.1481
+],
+"size": [
+0.0071,
+0.0183
+]
+},
+{
+"name": "PTR_SW_542",
+"arg": 841,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -4626,8 +8136,23 @@
 ]
 },
 {
-"name": "PTR_SW_309",
-"arg": 608,
+"name": "PTR_SW_543",
+"arg": 842,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.0782,
+-0.3898,
+0.5764
+],
+"size": [
+0.0151,
+0.0208
+]
+},
+{
+"name": "PTR_SW_544",
+"arg": 843,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -4641,8 +8166,8 @@
 ]
 },
 {
-"name": "PTR_SW_310",
-"arg": 609,
+"name": "PTR_SW_545",
+"arg": 844,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -4656,8 +8181,23 @@
 ]
 },
 {
-"name": "PTR_SW_311",
-"arg": 610,
+"name": "PTR_SW_546",
+"arg": 845,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.0782,
+0.3918,
+0.5763
+],
+"size": [
+0.0192,
+0.0203
+]
+},
+{
+"name": "PTR_SW_547",
+"arg": 846,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4671,8 +8211,8 @@
 ]
 },
 {
-"name": "PTR_SW_312",
-"arg": 611,
+"name": "PTR_SW_548",
+"arg": 847,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4686,8 +8226,8 @@
 ]
 },
 {
-"name": "PTR_SW_313",
-"arg": 612,
+"name": "PTR_SW_549",
+"arg": 848,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4701,8 +8241,8 @@
 ]
 },
 {
-"name": "PTR_SW_314",
-"arg": 613,
+"name": "PTR_SW_550",
+"arg": 849,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4716,8 +8256,8 @@
 ]
 },
 {
-"name": "PTR_SW_315",
-"arg": 614,
+"name": "PTR_SW_551",
+"arg": 850,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -4731,8 +8271,8 @@
 ]
 },
 {
-"name": "PTR_SW_316",
-"arg": 615,
+"name": "PTR_SW_552",
+"arg": 851,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -4746,8 +8286,8 @@
 ]
 },
 {
-"name": "PTR_SW_317",
-"arg": 616,
+"name": "PTR_SW_553",
+"arg": 852,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -4761,8 +8301,8 @@
 ]
 },
 {
-"name": "PTR_SW_318",
-"arg": 617,
+"name": "PTR_SW_554",
+"arg": 853,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -4776,8 +8316,8 @@
 ]
 },
 {
-"name": "PTR_SW_319",
-"arg": 618,
+"name": "PTR_SW_555",
+"arg": 854,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -4791,8 +8331,8 @@
 ]
 },
 {
-"name": "PTR_SW_320",
-"arg": 619,
+"name": "PTR_SW_556",
+"arg": 855,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -4806,8 +8346,8 @@
 ]
 },
 {
-"name": "PTR_SW_321",
-"arg": 620,
+"name": "PTR_SW_557",
+"arg": 856,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -4821,8 +8361,8 @@
 ]
 },
 {
-"name": "PTR_SW_322",
-"arg": 621,
+"name": "PTR_SW_558",
+"arg": 857,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -4836,8 +8376,8 @@
 ]
 },
 {
-"name": "PTR_SW_323",
-"arg": 622,
+"name": "PTR_SW_559",
+"arg": 858,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4851,8 +8391,8 @@
 ]
 },
 {
-"name": "PTR_SW_324",
-"arg": 623,
+"name": "PTR_SW_560",
+"arg": 859,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4866,8 +8406,8 @@
 ]
 },
 {
-"name": "PTR_SW_325",
-"arg": 624,
+"name": "PTR_SW_561",
+"arg": 860,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -4881,8 +8421,8 @@
 ]
 },
 {
-"name": "PTR_SW_326",
-"arg": 625,
+"name": "PTR_SW_562",
+"arg": 861,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -4896,8 +8436,8 @@
 ]
 },
 {
-"name": "PTR_SW_327",
-"arg": 626,
+"name": "PTR_SW_563",
+"arg": 862,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -4911,8 +8451,8 @@
 ]
 },
 {
-"name": "PTR_SW_328",
-"arg": 627,
+"name": "PTR_SW_564",
+"arg": 863,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -4926,8 +8466,8 @@
 ]
 },
 {
-"name": "PTR_SW_329",
-"arg": 628,
+"name": "PTR_SW_565",
+"arg": 864,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -4941,8 +8481,8 @@
 ]
 },
 {
-"name": "PTR_SW_330",
-"arg": 629,
+"name": "PTR_SW_566",
+"arg": 865,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -4956,8 +8496,8 @@
 ]
 },
 {
-"name": "PTR_SW_331",
-"arg": 630,
+"name": "PTR_SW_567",
+"arg": 866,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4971,8 +8511,8 @@
 ]
 },
 {
-"name": "PTR_SW_332",
-"arg": 631,
+"name": "PTR_SW_568",
+"arg": 867,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -4986,8 +8526,8 @@
 ]
 },
 {
-"name": "PTR_SW_333",
-"arg": 632,
+"name": "PTR_SW_569",
+"arg": 868,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -5001,8 +8541,8 @@
 ]
 },
 {
-"name": "PTR_SW_334",
-"arg": 633,
+"name": "PTR_SW_570",
+"arg": 869,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -5016,8 +8556,8 @@
 ]
 },
 {
-"name": "PTR_SW_335",
-"arg": 634,
+"name": "PTR_SW_571",
+"arg": 870,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -5031,8 +8571,8 @@
 ]
 },
 {
-"name": "PTR_SW_336",
-"arg": 635,
+"name": "PTR_SW_572",
+"arg": 871,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -5046,8 +8586,8 @@
 ]
 },
 {
-"name": "PTR_SW_337",
-"arg": 636,
+"name": "PTR_SW_573",
+"arg": 872,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -5061,8 +8601,8 @@
 ]
 },
 {
-"name": "PTR_SW_338",
-"arg": 637,
+"name": "PTR_SW_574",
+"arg": 873,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -5076,8 +8616,8 @@
 ]
 },
 {
-"name": "PTR_SW_339",
-"arg": 638,
+"name": "PTR_SW_575",
+"arg": 874,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -5091,8 +8631,8 @@
 ]
 },
 {
-"name": "PTR_SW_340",
-"arg": 639,
+"name": "PTR_SW_576",
+"arg": 875,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -5106,8 +8646,8 @@
 ]
 },
 {
-"name": "PTR_SW_341",
-"arg": 640,
+"name": "PTR_SW_577",
+"arg": 876,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5121,8 +8661,8 @@
 ]
 },
 {
-"name": "PTR_SW_342",
-"arg": 641,
+"name": "PTR_SW_578",
+"arg": 877,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5136,8 +8676,8 @@
 ]
 },
 {
-"name": "PTR_SW_343",
-"arg": 642,
+"name": "PTR_SW_579",
+"arg": 878,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5151,8 +8691,8 @@
 ]
 },
 {
-"name": "PTR_SW_344",
-"arg": 643,
+"name": "PTR_SW_580",
+"arg": 879,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5166,8 +8706,8 @@
 ]
 },
 {
-"name": "PTR_SW_345",
-"arg": 644,
+"name": "PTR_SW_581",
+"arg": 880,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -5181,8 +8721,8 @@
 ]
 },
 {
-"name": "PTR_SW_346",
-"arg": 645,
+"name": "PTR_SW_582",
+"arg": 881,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -5196,8 +8736,8 @@
 ]
 },
 {
-"name": "PTR_SW_347",
-"arg": 646,
+"name": "PTR_SW_583",
+"arg": 882,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -5211,8 +8751,8 @@
 ]
 },
 {
-"name": "PTR_SW_348",
-"arg": 647,
+"name": "PTR_SW_584",
+"arg": 883,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -5226,8 +8766,23 @@
 ]
 },
 {
-"name": "PTR_SW_349",
-"arg": 648,
+"name": "PTR_SW_585",
+"arg": 884,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.1425,
+-0.3898,
+0.573
+],
+"size": [
+0.0205,
+0.0205
+]
+},
+{
+"name": "PTR_SW_586",
+"arg": 885,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -5241,8 +8796,8 @@
 ]
 },
 {
-"name": "PTR_SW_350",
-"arg": 649,
+"name": "PTR_SW_587",
+"arg": 886,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -5256,8 +8811,8 @@
 ]
 },
 {
-"name": "PTR_SW_351",
-"arg": 650,
+"name": "PTR_SW_588",
+"arg": 887,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -5271,8 +8826,8 @@
 ]
 },
 {
-"name": "PTR_SW_352",
-"arg": 651,
+"name": "PTR_SW_589",
+"arg": 888,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -5286,8 +8841,23 @@
 ]
 },
 {
-"name": "PTR_SW_353",
-"arg": 652,
+"name": "PTR_SW_590",
+"arg": 889,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.1427,
+0.3918,
+0.573
+],
+"size": [
+0.0201,
+0.0202
+]
+},
+{
+"name": "PTR_SW_591",
+"arg": 890,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5301,8 +8871,8 @@
 ]
 },
 {
-"name": "PTR_SW_354",
-"arg": 653,
+"name": "PTR_SW_592",
+"arg": 891,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -5316,8 +8886,8 @@
 ]
 },
 {
-"name": "PTR_SW_355",
-"arg": 654,
+"name": "PTR_SW_593",
+"arg": 892,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5331,8 +8901,8 @@
 ]
 },
 {
-"name": "PTR_SW_356",
-"arg": 655,
+"name": "PTR_SW_594",
+"arg": 893,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5346,8 +8916,8 @@
 ]
 },
 {
-"name": "PTR_SW_357",
-"arg": 656,
+"name": "PTR_SW_595",
+"arg": 894,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5361,8 +8931,8 @@
 ]
 },
 {
-"name": "PTR_SW_358",
-"arg": 657,
+"name": "PTR_SW_596",
+"arg": 895,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5376,8 +8946,8 @@
 ]
 },
 {
-"name": "PTR_SW_359",
-"arg": 658,
+"name": "PTR_SW_597",
+"arg": 896,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -5391,8 +8961,8 @@
 ]
 },
 {
-"name": "PTR_SW_360",
-"arg": 659,
+"name": "PTR_SW_598",
+"arg": 897,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -5406,8 +8976,8 @@
 ]
 },
 {
-"name": "PTR_SW_361",
-"arg": 660,
+"name": "PTR_SW_599",
+"arg": 898,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5421,8 +8991,8 @@
 ]
 },
 {
-"name": "PTR_SW_362",
-"arg": 661,
+"name": "PTR_SW_600",
+"arg": 899,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5436,8 +9006,8 @@
 ]
 },
 {
-"name": "PTR_SW_363",
-"arg": 662,
+"name": "PTR_SW_601",
+"arg": 900,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5451,8 +9021,8 @@
 ]
 },
 {
-"name": "PTR_SW_364",
-"arg": 663,
+"name": "PTR_SW_602",
+"arg": 901,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5466,8 +9036,8 @@
 ]
 },
 {
-"name": "PTR_SW_365",
-"arg": 664,
+"name": "PTR_SW_603",
+"arg": 902,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5481,8 +9051,8 @@
 ]
 },
 {
-"name": "PTR_SW_366",
-"arg": 665,
+"name": "PTR_SW_604",
+"arg": 903,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5496,8 +9066,8 @@
 ]
 },
 {
-"name": "PTR_SW_367",
-"arg": 666,
+"name": "PTR_SW_605",
+"arg": 904,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5511,8 +9081,8 @@
 ]
 },
 {
-"name": "PTR_SW_368",
-"arg": 667,
+"name": "PTR_SW_606",
+"arg": 905,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5526,8 +9096,8 @@
 ]
 },
 {
-"name": "PTR_SW_369",
-"arg": 668,
+"name": "PTR_SW_607",
+"arg": 906,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5541,8 +9111,8 @@
 ]
 },
 {
-"name": "PTR_SW_370",
-"arg": 669,
+"name": "PTR_SW_608",
+"arg": 907,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5556,8 +9126,8 @@
 ]
 },
 {
-"name": "PTR_SW_371",
-"arg": 670,
+"name": "PTR_SW_609",
+"arg": 908,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5571,8 +9141,8 @@
 ]
 },
 {
-"name": "PTR_SW_372",
-"arg": 671,
+"name": "PTR_SW_610",
+"arg": 909,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5586,8 +9156,23 @@
 ]
 },
 {
-"name": "PTR_SW_373",
-"arg": 672,
+"name": "PTR_SW_611",
+"arg": 910,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.1639,
+0.3617,
+0.5055
+],
+"size": [
+0.0189,
+0.0779
+]
+},
+{
+"name": "PTR_SW_612",
+"arg": 911,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5601,8 +9186,8 @@
 ]
 },
 {
-"name": "PTR_SW_374",
-"arg": 673,
+"name": "PTR_SW_613",
+"arg": 912,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5616,8 +9201,38 @@
 ]
 },
 {
-"name": "PTR_SW_375",
-"arg": 674,
+"name": "PTR_SW_614",
+"arg": 913,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.1759,
+-0.3885,
+0.507
+],
+"size": [
+0.0259,
+0.0319
+]
+},
+{
+"name": "PTR_SW_615",
+"arg": 914,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.1758,
+-0.3885,
+0.507
+],
+"size": [
+0.0251,
+0.0309
+]
+},
+{
+"name": "PTR_SW_616",
+"arg": 915,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5631,8 +9246,8 @@
 ]
 },
 {
-"name": "PTR_SW_376",
-"arg": 675,
+"name": "PTR_SW_617",
+"arg": 916,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5646,8 +9261,8 @@
 ]
 },
 {
-"name": "PTR_SW_377",
-"arg": 676,
+"name": "PTR_SW_618",
+"arg": 917,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5661,8 +9276,8 @@
 ]
 },
 {
-"name": "PTR_SW_378",
-"arg": 677,
+"name": "PTR_SW_619",
+"arg": 918,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -5676,8 +9291,23 @@
 ]
 },
 {
-"name": "PTR_SW_379",
-"arg": 678,
+"name": "PTR_SW_620",
+"arg": 919,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.2007,
+-0.4451,
+0.2906
+],
+"size": [
+0.0019,
+0.0244
+]
+},
+{
+"name": "PTR_SW_621",
+"arg": 920,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5691,8 +9321,8 @@
 ]
 },
 {
-"name": "PTR_SW_380",
-"arg": 679,
+"name": "PTR_SW_622",
+"arg": 921,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5706,8 +9336,8 @@
 ]
 },
 {
-"name": "PTR_SW_381",
-"arg": 680,
+"name": "PTR_SW_623",
+"arg": 922,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -5721,8 +9351,8 @@
 ]
 },
 {
-"name": "PTR_SW_382",
-"arg": 681,
+"name": "PTR_SW_624",
+"arg": 923,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5736,8 +9366,8 @@
 ]
 },
 {
-"name": "PTR_SW_383",
-"arg": 682,
+"name": "PTR_SW_625",
+"arg": 924,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5751,8 +9381,8 @@
 ]
 },
 {
-"name": "PTR_SW_384",
-"arg": 683,
+"name": "PTR_SW_626",
+"arg": 925,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5766,8 +9396,8 @@
 ]
 },
 {
-"name": "PTR_SW_385",
-"arg": 684,
+"name": "PTR_SW_627",
+"arg": 926,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5781,8 +9411,8 @@
 ]
 },
 {
-"name": "PTR_SW_386",
-"arg": 685,
+"name": "PTR_SW_628",
+"arg": 927,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5796,8 +9426,68 @@
 ]
 },
 {
-"name": "PTR_SW_387",
-"arg": 686,
+"name": "PTR_SW_629",
+"arg": 928,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.2228,
+-0.4036,
+0.5081
+],
+"size": [
+0.0433,
+0.0631
+]
+},
+{
+"name": "PTR_SW_630",
+"arg": 929,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.2229,
+-0.402,
+0.5081
+],
+"size": [
+0.0424,
+0.0635
+]
+},
+{
+"name": "PTR_SW_631",
+"arg": 930,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.2241,
+-0.3131,
+0.7501
+],
+"size": [
+0.0325,
+0.0441
+]
+},
+{
+"name": "PTR_SW_632",
+"arg": 931,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.2241,
+-0.3119,
+0.752
+],
+"size": [
+0.0359,
+0.0412
+]
+},
+{
+"name": "PTR_SW_633",
+"arg": 932,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -5811,8 +9501,8 @@
 ]
 },
 {
-"name": "PTR_SW_388",
-"arg": 687,
+"name": "PTR_SW_634",
+"arg": 933,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -5826,8 +9516,38 @@
 ]
 },
 {
-"name": "PTR_SW_389",
-"arg": 688,
+"name": "PTR_SW_635",
+"arg": 934,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+3.2241,
+0.3121,
+0.752
+],
+"size": [
+0.0368,
+0.0254
+]
+},
+{
+"name": "PTR_SW_636",
+"arg": 935,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+3.2241,
+0.3133,
+0.7501
+],
+"size": [
+0.0373,
+0.0277
+]
+},
+{
+"name": "PTR_SW_637",
+"arg": 936,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -5841,8 +9561,8 @@
 ]
 },
 {
-"name": "PTR_SW_390",
-"arg": 689,
+"name": "PTR_SW_638",
+"arg": 937,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -5856,8 +9576,8 @@
 ]
 },
 {
-"name": "PTR_SW_391",
-"arg": 690,
+"name": "PTR_SW_639",
+"arg": 938,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -5871,8 +9591,8 @@
 ]
 },
 {
-"name": "PTR_SW_392",
-"arg": 691,
+"name": "PTR_SW_640",
+"arg": 939,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5886,8 +9606,8 @@
 ]
 },
 {
-"name": "PTR_SW_393",
-"arg": 692,
+"name": "PTR_SW_641",
+"arg": 940,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5901,8 +9621,8 @@
 ]
 },
 {
-"name": "PTR_SW_394",
-"arg": 693,
+"name": "PTR_SW_642",
+"arg": 941,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5916,8 +9636,8 @@
 ]
 },
 {
-"name": "PTR_SW_395",
-"arg": 694,
+"name": "PTR_SW_643",
+"arg": 942,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5931,8 +9651,8 @@
 ]
 },
 {
-"name": "PTR_SW_396",
-"arg": 695,
+"name": "PTR_SW_644",
+"arg": 943,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5946,8 +9666,8 @@
 ]
 },
 {
-"name": "PTR_SW_397",
-"arg": 696,
+"name": "PTR_SW_645",
+"arg": 944,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -5961,8 +9681,38 @@
 ]
 },
 {
-"name": "PTR_SW_398",
-"arg": 697,
+"name": "PTR_SW_646",
+"arg": 945,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.2229,
+0.4021,
+0.508
+],
+"size": [
+0.0399,
+0.0634
+]
+},
+{
+"name": "PTR_SW_647",
+"arg": 946,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.2228,
+0.4038,
+0.508
+],
+"size": [
+0.0401,
+0.0692
+]
+},
+{
+"name": "PTR_SW_648",
+"arg": 947,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -5976,8 +9726,8 @@
 ]
 },
 {
-"name": "PTR_SW_399",
-"arg": 698,
+"name": "PTR_SW_649",
+"arg": 948,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -5991,8 +9741,8 @@
 ]
 },
 {
-"name": "PTR_SW_400",
-"arg": 699,
+"name": "PTR_SW_650",
+"arg": 949,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -6006,8 +9756,8 @@
 ]
 },
 {
-"name": "PTR_SW_401",
-"arg": 700,
+"name": "PTR_SW_651",
+"arg": 950,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -6021,8 +9771,8 @@
 ]
 },
 {
-"name": "PTR_SW_402",
-"arg": 701,
+"name": "PTR_SW_652",
+"arg": 951,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6036,8 +9786,8 @@
 ]
 },
 {
-"name": "PTR_SW_403",
-"arg": 702,
+"name": "PTR_SW_653",
+"arg": 952,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6051,8 +9801,8 @@
 ]
 },
 {
-"name": "PTR_SW_404",
-"arg": 703,
+"name": "PTR_SW_654",
+"arg": 953,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6066,8 +9816,23 @@
 ]
 },
 {
-"name": "PTR_SW_405",
-"arg": 704,
+"name": "PTR_SW_655",
+"arg": 954,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+3.239,
+-0.3124,
+0.7511
+],
+"size": [
+0.0224,
+0.0154
+]
+},
+{
+"name": "PTR_SW_656",
+"arg": 955,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6081,8 +9846,23 @@
 ]
 },
 {
-"name": "PTR_SW_406",
-"arg": 705,
+"name": "PTR_SW_657",
+"arg": 956,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.239,
+0.3126,
+0.7511
+],
+"size": [
+0.0052,
+0.0236
+]
+},
+{
+"name": "PTR_SW_658",
+"arg": 957,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6096,8 +9876,8 @@
 ]
 },
 {
-"name": "PTR_SW_407",
-"arg": 706,
+"name": "PTR_SW_659",
+"arg": 958,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6111,8 +9891,38 @@
 ]
 },
 {
-"name": "PTR_SW_408",
-"arg": 707,
+"name": "PTR_SW_660",
+"arg": 959,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.2369,
+0.4856,
+0.2193
+],
+"size": [
+0.0072,
+0.0184
+]
+},
+{
+"name": "PTR_SW_661",
+"arg": 960,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.2461,
+-0.3887,
+0.5178
+],
+"size": [
+0.033,
+0.0803
+]
+},
+{
+"name": "PTR_SW_662",
+"arg": 961,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -6126,8 +9936,8 @@
 ]
 },
 {
-"name": "PTR_SW_409",
-"arg": 708,
+"name": "PTR_SW_663",
+"arg": 962,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -6141,8 +9951,8 @@
 ]
 },
 {
-"name": "PTR_SW_410",
-"arg": 709,
+"name": "PTR_SW_664",
+"arg": 963,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6156,8 +9966,8 @@
 ]
 },
 {
-"name": "PTR_SW_411",
-"arg": 710,
+"name": "PTR_SW_665",
+"arg": 964,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6171,8 +9981,8 @@
 ]
 },
 {
-"name": "PTR_SW_412",
-"arg": 711,
+"name": "PTR_SW_666",
+"arg": 965,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6186,8 +9996,8 @@
 ]
 },
 {
-"name": "PTR_SW_413",
-"arg": 712,
+"name": "PTR_SW_667",
+"arg": 966,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6201,8 +10011,23 @@
 ]
 },
 {
-"name": "PTR_SW_414",
-"arg": 713,
+"name": "PTR_SW_668",
+"arg": 967,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.2461,
+0.3889,
+0.5178
+],
+"size": [
+0.032,
+0.0829
+]
+},
+{
+"name": "PTR_SW_669",
+"arg": 968,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -6216,8 +10041,8 @@
 ]
 },
 {
-"name": "PTR_SW_415",
-"arg": 714,
+"name": "PTR_SW_670",
+"arg": 969,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -6231,8 +10056,23 @@
 ]
 },
 {
-"name": "PTR_SW_416",
-"arg": 715,
+"name": "PTR_SW_671",
+"arg": 970,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.2643,
+-0.3881,
+0.5137
+],
+"size": [
+0.0293,
+0.0574
+]
+},
+{
+"name": "PTR_SW_672",
+"arg": 971,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6246,8 +10086,8 @@
 ]
 },
 {
-"name": "PTR_SW_417",
-"arg": 716,
+"name": "PTR_SW_673",
+"arg": 972,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6261,8 +10101,23 @@
 ]
 },
 {
-"name": "PTR_SW_418",
-"arg": 717,
+"name": "PTR_SW_674",
+"arg": 973,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.2643,
+0.3883,
+0.5137
+],
+"size": [
+0.027,
+0.0563
+]
+},
+{
+"name": "PTR_SW_675",
+"arg": 974,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -6276,8 +10131,8 @@
 ]
 },
 {
-"name": "PTR_SW_419",
-"arg": 718,
+"name": "PTR_SW_676",
+"arg": 975,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -6291,8 +10146,8 @@
 ]
 },
 {
-"name": "PTR_SW_420",
-"arg": 719,
+"name": "PTR_SW_677",
+"arg": 976,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -6306,8 +10161,8 @@
 ]
 },
 {
-"name": "PTR_SW_421",
-"arg": 720,
+"name": "PTR_SW_678",
+"arg": 977,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -6321,8 +10176,8 @@
 ]
 },
 {
-"name": "PTR_SW_422",
-"arg": 721,
+"name": "PTR_SW_679",
+"arg": 978,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -6336,8 +10191,8 @@
 ]
 },
 {
-"name": "PTR_SW_423",
-"arg": 722,
+"name": "PTR_SW_680",
+"arg": 979,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -6351,8 +10206,53 @@
 ]
 },
 {
-"name": "PTR_SW_424",
-"arg": 723,
+"name": "PTR_SW_681",
+"arg": 980,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.2602,
+0.4521,
+0.3578
+],
+"size": [
+0.0173,
+0.0187
+]
+},
+{
+"name": "PTR_SW_682",
+"arg": 981,
+"kind": "toggle",
+"zone": "Left console",
+"c": [
+3.2648,
+0.4569,
+0.3606
+],
+"size": [
+0.0216,
+0.0183
+]
+},
+{
+"name": "PTR_SW_683",
+"arg": 982,
+"kind": "toggle",
+"zone": "Left console",
+"c": [
+3.2557,
+0.4569,
+0.3606
+],
+"size": [
+0.0213,
+0.0189
+]
+},
+{
+"name": "PTR_SW_684",
+"arg": 983,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -6366,8 +10266,8 @@
 ]
 },
 {
-"name": "PTR_SW_425",
-"arg": 724,
+"name": "PTR_SW_685",
+"arg": 984,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -6381,8 +10281,8 @@
 ]
 },
 {
-"name": "PTR_SW_426",
-"arg": 725,
+"name": "PTR_SW_686",
+"arg": 985,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -6396,8 +10296,23 @@
 ]
 },
 {
-"name": "PTR_SW_427",
-"arg": 726,
+"name": "PTR_SW_687",
+"arg": 986,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.2774,
+-0.0075,
+0.9292
+],
+"size": [
+0.0064,
+0.0168
+]
+},
+{
+"name": "PTR_SW_688",
+"arg": 987,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -6411,8 +10326,8 @@
 ]
 },
 {
-"name": "PTR_SW_428",
-"arg": 727,
+"name": "PTR_SW_689",
+"arg": 988,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -6426,8 +10341,83 @@
 ]
 },
 {
-"name": "PTR_SW_429",
-"arg": 728,
+"name": "PTR_SW_690",
+"arg": 989,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.284,
+0.4856,
+0.2193
+],
+"size": [
+0.0113,
+0.0184
+]
+},
+{
+"name": "PTR_SW_691",
+"arg": 990,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.2947,
+-0.4314,
+0.1499
+],
+"size": [
+0.0035,
+0.0275
+]
+},
+{
+"name": "PTR_SW_692",
+"arg": 991,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.2947,
+-0.4044,
+0.1499
+],
+"size": [
+0.0019,
+0.0274
+]
+},
+{
+"name": "PTR_SW_693",
+"arg": 992,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.2947,
+-0.3776,
+0.1499
+],
+"size": [
+0.0029,
+0.0275
+]
+},
+{
+"name": "PTR_SW_694",
+"arg": 993,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.2947,
+-0.3506,
+0.1499
+],
+"size": [
+0.0173,
+0.0216
+]
+},
+{
+"name": "PTR_SW_695",
+"arg": 994,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -6441,8 +10431,8 @@
 ]
 },
 {
-"name": "PTR_SW_430",
-"arg": 729,
+"name": "PTR_SW_696",
+"arg": 995,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -6456,8 +10446,38 @@
 ]
 },
 {
-"name": "PTR_SW_431",
-"arg": 730,
+"name": "PTR_SW_697",
+"arg": 996,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.2863,
+0.3921,
+0.1629
+],
+"size": [
+0.0168,
+0.0412
+]
+},
+{
+"name": "PTR_SW_698",
+"arg": 997,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.288,
+0.3936,
+0.1658
+],
+"size": [
+0.0175,
+0.0452
+]
+},
+{
+"name": "PTR_SW_699",
+"arg": 998,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -6471,8 +10491,188 @@
 ]
 },
 {
-"name": "PTR_SW_432",
-"arg": 731,
+"name": "PTR_SW_700",
+"arg": 999,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.305,
+-0.4314,
+0.1499
+],
+"size": [
+0.0039,
+0.0275
+]
+},
+{
+"name": "PTR_SW_701",
+"arg": 1000,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.305,
+-0.4044,
+0.1499
+],
+"size": [
+0.0019,
+0.0274
+]
+},
+{
+"name": "PTR_SW_702",
+"arg": 1001,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.3058,
+-0.3931,
+0.5154
+],
+"size": [
+0.0113,
+0.0356
+]
+},
+{
+"name": "PTR_SW_703",
+"arg": 1002,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.305,
+-0.3776,
+0.1499
+],
+"size": [
+0.0029,
+0.0275
+]
+},
+{
+"name": "PTR_SW_704",
+"arg": 1003,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.305,
+-0.3506,
+0.1499
+],
+"size": [
+0.0172,
+0.0225
+]
+},
+{
+"name": "PTR_SW_705",
+"arg": 1004,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.3058,
+0.3932,
+0.5153
+],
+"size": [
+0.0023,
+0.0383
+]
+},
+{
+"name": "PTR_SW_706",
+"arg": 1005,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3154,
+-0.4314,
+0.1499
+],
+"size": [
+0.0045,
+0.0275
+]
+},
+{
+"name": "PTR_SW_707",
+"arg": 1006,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3154,
+-0.4044,
+0.1499
+],
+"size": [
+0.0004,
+0.0274
+]
+},
+{
+"name": "PTR_SW_708",
+"arg": 1007,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.3212,
+-0.3958,
+0.5894
+],
+"size": [
+0.0186,
+0.0212
+]
+},
+{
+"name": "PTR_SW_709",
+"arg": 1008,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3154,
+-0.3776,
+0.1499
+],
+"size": [
+0.0014,
+0.0275
+]
+},
+{
+"name": "PTR_SW_710",
+"arg": 1009,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.3154,
+-0.3506,
+0.1499
+],
+"size": [
+0.0172,
+0.0225
+]
+},
+{
+"name": "PTR_SW_711",
+"arg": 1010,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+3.3208,
+-0.3496,
+0.7053
+],
+"size": [
+0.0168,
+0.0157
+]
+},
+{
+"name": "PTR_SW_712",
+"arg": 1011,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -6486,8 +10686,23 @@
 ]
 },
 {
-"name": "PTR_SW_433",
-"arg": 732,
+"name": "PTR_SW_713",
+"arg": 1012,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+3.3181,
+-0.2681,
+0.8147
+],
+"size": [
+0.0177,
+0.0169
+]
+},
+{
+"name": "PTR_SW_714",
+"arg": 1013,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -6501,8 +10716,8 @@
 ]
 },
 {
-"name": "PTR_SW_434",
-"arg": 733,
+"name": "PTR_SW_715",
+"arg": 1014,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -6516,8 +10731,8 @@
 ]
 },
 {
-"name": "PTR_SW_435",
-"arg": 734,
+"name": "PTR_SW_716",
+"arg": 1015,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6531,8 +10746,8 @@
 ]
 },
 {
-"name": "PTR_SW_436",
-"arg": 735,
+"name": "PTR_SW_717",
+"arg": 1016,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -6546,8 +10761,8 @@
 ]
 },
 {
-"name": "PTR_SW_437",
-"arg": 736,
+"name": "PTR_SW_718",
+"arg": 1017,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -6561,8 +10776,8 @@
 ]
 },
 {
-"name": "PTR_SW_438",
-"arg": 737,
+"name": "PTR_SW_719",
+"arg": 1018,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -6576,8 +10791,38 @@
 ]
 },
 {
-"name": "PTR_SW_439",
-"arg": 738,
+"name": "PTR_SW_720",
+"arg": 1019,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3256,
+-0.4314,
+0.1499
+],
+"size": [
+0.0035,
+0.0275
+]
+},
+{
+"name": "PTR_SW_721",
+"arg": 1020,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3256,
+-0.4044,
+0.1499
+],
+"size": [
+0.0,
+0.0274
+]
+},
+{
+"name": "PTR_SW_722",
+"arg": 1021,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -6591,8 +10836,8 @@
 ]
 },
 {
-"name": "PTR_SW_440",
-"arg": 739,
+"name": "PTR_SW_723",
+"arg": 1022,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -6606,8 +10851,8 @@
 ]
 },
 {
-"name": "PTR_SW_441",
-"arg": 740,
+"name": "PTR_SW_724",
+"arg": 1023,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6621,8 +10866,8 @@
 ]
 },
 {
-"name": "PTR_SW_442",
-"arg": 741,
+"name": "PTR_SW_725",
+"arg": 1024,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -6636,8 +10881,8 @@
 ]
 },
 {
-"name": "PTR_SW_443",
-"arg": 742,
+"name": "PTR_SW_726",
+"arg": 1025,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -6651,8 +10896,38 @@
 ]
 },
 {
-"name": "PTR_SW_444",
-"arg": 743,
+"name": "PTR_SW_727",
+"arg": 1026,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3256,
+-0.3776,
+0.1499
+],
+"size": [
+0.0013,
+0.0275
+]
+},
+{
+"name": "PTR_SW_728",
+"arg": 1027,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.3256,
+-0.3506,
+0.1499
+],
+"size": [
+0.0145,
+0.0242
+]
+},
+{
+"name": "PTR_SW_729",
+"arg": 1028,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -6666,8 +10941,8 @@
 ]
 },
 {
-"name": "PTR_SW_445",
-"arg": 744,
+"name": "PTR_SW_730",
+"arg": 1029,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -6681,8 +10956,8 @@
 ]
 },
 {
-"name": "PTR_SW_446",
-"arg": 745,
+"name": "PTR_SW_731",
+"arg": 1030,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -6696,8 +10971,8 @@
 ]
 },
 {
-"name": "PTR_SW_447",
-"arg": 746,
+"name": "PTR_SW_732",
+"arg": 1031,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6711,8 +10986,8 @@
 ]
 },
 {
-"name": "PTR_SW_448",
-"arg": 747,
+"name": "PTR_SW_733",
+"arg": 1032,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -6726,8 +11001,8 @@
 ]
 },
 {
-"name": "PTR_SW_449",
-"arg": 748,
+"name": "PTR_SW_734",
+"arg": 1033,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -6741,8 +11016,128 @@
 ]
 },
 {
-"name": "PTR_SW_450",
-"arg": 749,
+"name": "PTR_SW_735",
+"arg": 1034,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3357,
+-0.4314,
+0.1499
+],
+"size": [
+0.0005,
+0.0274
+]
+},
+{
+"name": "PTR_SW_736",
+"arg": 1035,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3357,
+-0.4044,
+0.1499
+],
+"size": [
+0.0004,
+0.0273
+]
+},
+{
+"name": "PTR_SW_737",
+"arg": 1036,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3357,
+-0.3776,
+0.1499
+],
+"size": [
+0.0015,
+0.0274
+]
+},
+{
+"name": "PTR_SW_738",
+"arg": 1037,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3357,
+-0.3506,
+0.1499
+],
+"size": [
+0.0078,
+0.0271
+]
+},
+{
+"name": "PTR_SW_739",
+"arg": 1038,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3458,
+-0.4314,
+0.1499
+],
+"size": [
+0.0055,
+0.0273
+]
+},
+{
+"name": "PTR_SW_740",
+"arg": 1039,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3458,
+-0.4044,
+0.1499
+],
+"size": [
+0.0003,
+0.0274
+]
+},
+{
+"name": "PTR_SW_741",
+"arg": 1040,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3458,
+-0.3776,
+0.1499
+],
+"size": [
+0.0019,
+0.0275
+]
+},
+{
+"name": "PTR_SW_742",
+"arg": 1041,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.3458,
+-0.3506,
+0.1499
+],
+"size": [
+0.01,
+0.0263
+]
+},
+{
+"name": "PTR_SW_743",
+"arg": 1042,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -6756,8 +11151,8 @@
 ]
 },
 {
-"name": "PTR_SW_451",
-"arg": 750,
+"name": "PTR_SW_744",
+"arg": 1043,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -6771,8 +11166,23 @@
 ]
 },
 {
-"name": "PTR_SW_452",
-"arg": 751,
+"name": "PTR_SW_745",
+"arg": 1044,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.3489,
+0.3494,
+0.1519
+],
+"size": [
+0.0085,
+0.0253
+]
+},
+{
+"name": "PTR_SW_746",
+"arg": 1045,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -6786,8 +11196,8 @@
 ]
 },
 {
-"name": "PTR_SW_453",
-"arg": 752,
+"name": "PTR_SW_747",
+"arg": 1046,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -6801,8 +11211,8 @@
 ]
 },
 {
-"name": "PTR_SW_454",
-"arg": 753,
+"name": "PTR_SW_748",
+"arg": 1047,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -6816,8 +11226,23 @@
 ]
 },
 {
-"name": "PTR_SW_455",
-"arg": 754,
+"name": "PTR_SW_749",
+"arg": 1048,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.349,
+0.4306,
+0.1519
+],
+"size": [
+0.0023,
+0.0272
+]
+},
+{
+"name": "PTR_SW_750",
+"arg": 1049,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -6831,8 +11256,143 @@
 ]
 },
 {
-"name": "PTR_SW_456",
-"arg": 755,
+"name": "PTR_SW_751",
+"arg": 1050,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3561,
+-0.4314,
+0.1499
+],
+"size": [
+0.0064,
+0.027
+]
+},
+{
+"name": "PTR_SW_752",
+"arg": 1051,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3561,
+-0.4044,
+0.1499
+],
+"size": [
+0.0026,
+0.0274
+]
+},
+{
+"name": "PTR_SW_753",
+"arg": 1052,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3561,
+-0.3776,
+0.1499
+],
+"size": [
+0.0026,
+0.0275
+]
+},
+{
+"name": "PTR_SW_754",
+"arg": 1053,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3561,
+-0.3506,
+0.1499
+],
+"size": [
+0.0096,
+0.0263
+]
+},
+{
+"name": "PTR_SW_755",
+"arg": 1054,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3663,
+-0.4314,
+0.1499
+],
+"size": [
+0.0097,
+0.027
+]
+},
+{
+"name": "PTR_SW_756",
+"arg": 1055,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3663,
+-0.4044,
+0.1499
+],
+"size": [
+0.0043,
+0.0273
+]
+},
+{
+"name": "PTR_SW_757",
+"arg": 1056,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.3664,
+-0.3872,
+0.5636
+],
+"size": [
+0.0154,
+0.0164
+]
+},
+{
+"name": "PTR_SW_758",
+"arg": 1057,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3663,
+-0.3776,
+0.1499
+],
+"size": [
+0.0034,
+0.0275
+]
+},
+{
+"name": "PTR_SW_759",
+"arg": 1058,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.3663,
+-0.3506,
+0.1499
+],
+"size": [
+0.0116,
+0.0265
+]
+},
+{
+"name": "PTR_SW_760",
+"arg": 1059,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6846,8 +11406,8 @@
 ]
 },
 {
-"name": "PTR_SW_457",
-"arg": 756,
+"name": "PTR_SW_761",
+"arg": 1060,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -6861,8 +11421,113 @@
 ]
 },
 {
-"name": "PTR_SW_458",
-"arg": 757,
+"name": "PTR_SW_762",
+"arg": 1061,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.3721,
+0.3284,
+0.5005
+],
+"size": [
+0.004,
+0.016
+]
+},
+{
+"name": "PTR_SW_763",
+"arg": 1062,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.3664,
+0.3873,
+0.5636
+],
+"size": [
+0.0148,
+0.0165
+]
+},
+{
+"name": "PTR_SW_764",
+"arg": 1063,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3767,
+-0.4314,
+0.1499
+],
+"size": [
+0.0093,
+0.0269
+]
+},
+{
+"name": "PTR_SW_765",
+"arg": 1064,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3767,
+-0.4044,
+0.1499
+],
+"size": [
+0.0056,
+0.0271
+]
+},
+{
+"name": "PTR_SW_766",
+"arg": 1065,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.3767,
+-0.3776,
+0.1499
+],
+"size": [
+0.0043,
+0.0274
+]
+},
+{
+"name": "PTR_SW_767",
+"arg": 1066,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.3767,
+-0.3506,
+0.1499
+],
+"size": [
+0.0112,
+0.0265
+]
+},
+{
+"name": "PTR_SW_768",
+"arg": 1067,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.3775,
+0.3245,
+0.152
+],
+"size": [
+0.0098,
+0.0183
+]
+},
+{
+"name": "PTR_SW_769",
+"arg": 1068,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -6876,8 +11541,8 @@
 ]
 },
 {
-"name": "PTR_SW_459",
-"arg": 758,
+"name": "PTR_SW_770",
+"arg": 1069,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -6891,8 +11556,23 @@
 ]
 },
 {
-"name": "PTR_SW_460",
-"arg": 759,
+"name": "PTR_SW_771",
+"arg": 1070,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.3809,
+0.3283,
+0.4733
+],
+"size": [
+0.006,
+0.0147
+]
+},
+{
+"name": "PTR_SW_772",
+"arg": 1071,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -6906,8 +11586,8 @@
 ]
 },
 {
-"name": "PTR_SW_461",
-"arg": 760,
+"name": "PTR_SW_773",
+"arg": 1072,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -6921,8 +11601,8 @@
 ]
 },
 {
-"name": "PTR_SW_462",
-"arg": 761,
+"name": "PTR_SW_774",
+"arg": 1073,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -6936,8 +11616,8 @@
 ]
 },
 {
-"name": "PTR_SW_463",
-"arg": 762,
+"name": "PTR_SW_775",
+"arg": 1074,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -6951,8 +11631,8 @@
 ]
 },
 {
-"name": "PTR_SW_464",
-"arg": 763,
+"name": "PTR_SW_776",
+"arg": 1075,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -6966,8 +11646,113 @@
 ]
 },
 {
-"name": "PTR_SW_465",
-"arg": 764,
+"name": "PTR_SW_777",
+"arg": 1076,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.3775,
+0.4546,
+0.152
+],
+"size": [
+0.0096,
+0.0183
+]
+},
+{
+"name": "PTR_SW_778",
+"arg": 1077,
+"kind": "toggle",
+"zone": "Right console",
+"c": [
+3.3918,
+-0.453,
+0.3826
+],
+"size": [
+0.0216,
+0.0213
+]
+},
+{
+"name": "PTR_SW_779",
+"arg": 1078,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.387,
+-0.4314,
+0.1499
+],
+"size": [
+0.0101,
+0.0268
+]
+},
+{
+"name": "PTR_SW_780",
+"arg": 1079,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.387,
+-0.4044,
+0.1499
+],
+"size": [
+0.007,
+0.027
+]
+},
+{
+"name": "PTR_SW_781",
+"arg": 1080,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.387,
+-0.3776,
+0.1499
+],
+"size": [
+0.0059,
+0.0273
+]
+},
+{
+"name": "PTR_SW_782",
+"arg": 1081,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.387,
+-0.3506,
+0.1499
+],
+"size": [
+0.0104,
+0.0267
+]
+},
+{
+"name": "PTR_SW_783",
+"arg": 1082,
+"kind": "toggle",
+"zone": "Left console",
+"c": [
+3.3933,
+0.3283,
+0.5197
+],
+"size": [
+0.0143,
+0.0143
+]
+},
+{
+"name": "PTR_SW_784",
+"arg": 1083,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -6981,8 +11766,8 @@
 ]
 },
 {
-"name": "PTR_SW_466",
-"arg": 765,
+"name": "PTR_SW_785",
+"arg": 1084,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -6996,8 +11781,38 @@
 ]
 },
 {
-"name": "PTR_SW_467",
-"arg": 766,
+"name": "PTR_SW_786",
+"arg": 1085,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.401,
+-0.453,
+0.3826
+],
+"size": [
+0.0142,
+0.0266
+]
+},
+{
+"name": "PTR_SW_787",
+"arg": 1086,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.3964,
+-0.4483,
+0.3798
+],
+"size": [
+0.0172,
+0.0184
+]
+},
+{
+"name": "PTR_SW_788",
+"arg": 1087,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -7011,8 +11826,8 @@
 ]
 },
 {
-"name": "PTR_SW_468",
-"arg": 767,
+"name": "PTR_SW_789",
+"arg": 1088,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -7026,8 +11841,8 @@
 ]
 },
 {
-"name": "PTR_SW_469",
-"arg": 768,
+"name": "PTR_SW_790",
+"arg": 1089,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -7041,8 +11856,8 @@
 ]
 },
 {
-"name": "PTR_SW_470",
-"arg": 769,
+"name": "PTR_SW_791",
+"arg": 1090,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -7056,8 +11871,8 @@
 ]
 },
 {
-"name": "PTR_SW_471",
-"arg": 770,
+"name": "PTR_SW_792",
+"arg": 1091,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -7071,8 +11886,8 @@
 ]
 },
 {
-"name": "PTR_SW_472",
-"arg": 771,
+"name": "PTR_SW_793",
+"arg": 1092,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -7086,8 +11901,8 @@
 ]
 },
 {
-"name": "PTR_SW_473",
-"arg": 772,
+"name": "PTR_SW_794",
+"arg": 1093,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -7101,8 +11916,8 @@
 ]
 },
 {
-"name": "PTR_SW_474",
-"arg": 773,
+"name": "PTR_SW_795",
+"arg": 1094,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -7116,8 +11931,8 @@
 ]
 },
 {
-"name": "PTR_SW_475",
-"arg": 774,
+"name": "PTR_SW_796",
+"arg": 1095,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -7131,8 +11946,8 @@
 ]
 },
 {
-"name": "PTR_SW_476",
-"arg": 775,
+"name": "PTR_SW_797",
+"arg": 1096,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -7146,8 +11961,38 @@
 ]
 },
 {
-"name": "PTR_SW_477",
-"arg": 776,
+"name": "PTR_SW_798",
+"arg": 1097,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.4062,
+-0.3936,
+0.542
+],
+"size": [
+0.0175,
+0.0201
+]
+},
+{
+"name": "PTR_SW_799",
+"arg": 1098,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4148,
+-0.39,
+0.1399
+],
+"size": [
+0.0,
+0.0244
+]
+},
+{
+"name": "PTR_SW_800",
+"arg": 1099,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -7161,8 +12006,8 @@
 ]
 },
 {
-"name": "PTR_SW_478",
-"arg": 777,
+"name": "PTR_SW_801",
+"arg": 1100,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -7176,8 +12021,8 @@
 ]
 },
 {
-"name": "PTR_SW_479",
-"arg": 778,
+"name": "PTR_SW_802",
+"arg": 1101,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -7191,8 +12036,8 @@
 ]
 },
 {
-"name": "PTR_SW_480",
-"arg": 779,
+"name": "PTR_SW_803",
+"arg": 1102,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -7206,8 +12051,8 @@
 ]
 },
 {
-"name": "PTR_SW_481",
-"arg": 780,
+"name": "PTR_SW_804",
+"arg": 1103,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -7221,8 +12066,23 @@
 ]
 },
 {
-"name": "PTR_SW_482",
-"arg": 781,
+"name": "PTR_SW_805",
+"arg": 1104,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4148,
+-0.3452,
+0.1419
+],
+"size": [
+0.0078,
+0.0245
+]
+},
+{
+"name": "PTR_SW_806",
+"arg": 1105,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7236,8 +12096,8 @@
 ]
 },
 {
-"name": "PTR_SW_483",
-"arg": 782,
+"name": "PTR_SW_807",
+"arg": 1106,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7251,7 +12111,7 @@
 ]
 },
 {
-"name": "PTR_SW_484",
+"name": "PTR_SW_808",
 "arg": 112,
 "kind": "toggle",
 "zone": "Left console",
@@ -7269,8 +12129,128 @@
 "cmd_off": 430
 },
 {
-"name": "PTR_SW_485",
-"arg": 784,
+"name": "PTR_SW_809",
+"arg": 1108,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4211,
+0.2608,
+0.5688
+],
+"size": [
+0.0083,
+0.0339
+]
+},
+{
+"name": "PTR_SW_810",
+"arg": 1109,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4211,
+0.3015,
+0.5688
+],
+"size": [
+0.0098,
+0.0341
+]
+},
+{
+"name": "PTR_SW_811",
+"arg": 1110,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4323,
+-0.3507,
+0.1506
+],
+"size": [
+0.0079,
+0.0271
+]
+},
+{
+"name": "PTR_SW_812",
+"arg": 1111,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4321,
+-0.3506,
+0.1504
+],
+"size": [
+0.008,
+0.0262
+]
+},
+{
+"name": "PTR_SW_813",
+"arg": 1112,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4321,
+-0.3506,
+0.1505
+],
+"size": [
+0.008,
+0.0281
+]
+},
+{
+"name": "PTR_SW_814",
+"arg": 1113,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4321,
+-0.3505,
+0.1507
+],
+"size": [
+0.0078,
+0.0259
+]
+},
+{
+"name": "PTR_SW_815",
+"arg": 1114,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4323,
+-0.3505,
+0.1508
+],
+"size": [
+0.0083,
+0.027
+]
+},
+{
+"name": "PTR_SW_816",
+"arg": 1115,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.4333,
+-0.33,
+0.1419
+],
+"size": [
+0.0174,
+0.0397
+]
+},
+{
+"name": "PTR_SW_817",
+"arg": 1116,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -7284,8 +12264,8 @@
 ]
 },
 {
-"name": "PTR_SW_486",
-"arg": 785,
+"name": "PTR_SW_818",
+"arg": 1117,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7299,8 +12279,23 @@
 ]
 },
 {
-"name": "PTR_SW_487",
-"arg": 786,
+"name": "PTR_SW_819",
+"arg": 1118,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4341,
+0.189,
+0.6631
+],
+"size": [
+0.0077,
+0.0198
+]
+},
+{
+"name": "PTR_SW_820",
+"arg": 1119,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -7314,8 +12309,8 @@
 ]
 },
 {
-"name": "PTR_SW_488",
-"arg": 787,
+"name": "PTR_SW_821",
+"arg": 1120,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7329,8 +12324,8 @@
 ]
 },
 {
-"name": "PTR_SW_489",
-"arg": 788,
+"name": "PTR_SW_822",
+"arg": 1121,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -7344,8 +12339,23 @@
 ]
 },
 {
-"name": "PTR_SW_490",
-"arg": 789,
+"name": "PTR_SW_823",
+"arg": 1122,
+"kind": "toggle",
+"zone": "Right console",
+"c": [
+3.4373,
+-0.4099,
+0.1499
+],
+"size": [
+0.0138,
+0.0134
+]
+},
+{
+"name": "PTR_SW_824",
+"arg": 1123,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -7359,8 +12369,8 @@
 ]
 },
 {
-"name": "PTR_SW_491",
-"arg": 790,
+"name": "PTR_SW_825",
+"arg": 1124,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -7374,8 +12384,23 @@
 ]
 },
 {
-"name": "PTR_SW_492",
-"arg": 791,
+"name": "PTR_SW_826",
+"arg": 1125,
+"kind": "toggle",
+"zone": "Right console",
+"c": [
+3.4402,
+-0.3801,
+0.5446
+],
+"size": [
+0.0259,
+0.02
+]
+},
+{
+"name": "PTR_SW_827",
+"arg": 1126,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -7389,8 +12414,8 @@
 ]
 },
 {
-"name": "PTR_SW_493",
-"arg": 792,
+"name": "PTR_SW_828",
+"arg": 1127,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -7404,8 +12429,8 @@
 ]
 },
 {
-"name": "PTR_SW_494",
-"arg": 793,
+"name": "PTR_SW_829",
+"arg": 1128,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7419,8 +12444,8 @@
 ]
 },
 {
-"name": "PTR_SW_495",
-"arg": 794,
+"name": "PTR_SW_830",
+"arg": 1129,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7434,8 +12459,8 @@
 ]
 },
 {
-"name": "PTR_SW_496",
-"arg": 795,
+"name": "PTR_SW_831",
+"arg": 1130,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7449,8 +12474,8 @@
 ]
 },
 {
-"name": "PTR_SW_497",
-"arg": 796,
+"name": "PTR_SW_832",
+"arg": 1131,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7464,8 +12489,8 @@
 ]
 },
 {
-"name": "PTR_SW_498",
-"arg": 797,
+"name": "PTR_SW_833",
+"arg": 1132,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -7479,8 +12504,8 @@
 ]
 },
 {
-"name": "PTR_SW_499",
-"arg": 798,
+"name": "PTR_SW_834",
+"arg": 1133,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -7494,8 +12519,8 @@
 ]
 },
 {
-"name": "PTR_SW_500",
-"arg": 799,
+"name": "PTR_SW_835",
+"arg": 1134,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -7509,8 +12534,8 @@
 ]
 },
 {
-"name": "PTR_SW_501",
-"arg": 800,
+"name": "PTR_SW_836",
+"arg": 1135,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7524,8 +12549,8 @@
 ]
 },
 {
-"name": "PTR_SW_502",
-"arg": 801,
+"name": "PTR_SW_837",
+"arg": 1136,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7539,8 +12564,8 @@
 ]
 },
 {
-"name": "PTR_SW_503",
-"arg": 802,
+"name": "PTR_SW_838",
+"arg": 1137,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -7554,8 +12579,23 @@
 ]
 },
 {
-"name": "PTR_SW_504",
-"arg": 803,
+"name": "PTR_SW_839",
+"arg": 1138,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.4389,
+0.3036,
+0.4994
+],
+"size": [
+0.0046,
+0.016
+]
+},
+{
+"name": "PTR_SW_840",
+"arg": 1139,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -7569,23 +12609,8 @@
 ]
 },
 {
-"name": "PTR_SW_505",
-"arg": 804,
-"kind": "button",
-"zone": "Left console",
-"c": [
-3.4389,
-0.3036,
-0.4994
-],
-"size": [
-0.0046,
-0.016
-]
-},
-{
-"name": "PTR_SW_506",
-"arg": 805,
+"name": "PTR_SW_841",
+"arg": 1140,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -7599,23 +12624,8 @@
 ]
 },
 {
-"name": "PTR_SW_507",
-"arg": 806,
-"kind": "button",
-"zone": "Left console",
-"c": [
-3.4441,
-0.3284,
-0.5124
-],
-"size": [
-0.0056,
-0.0164
-]
-},
-{
-"name": "PTR_SW_508",
-"arg": 807,
+"name": "PTR_SW_842",
+"arg": 1141,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -7629,8 +12639,38 @@
 ]
 },
 {
-"name": "PTR_SW_509",
-"arg": 808,
+"name": "PTR_SW_843",
+"arg": 1142,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.4441,
+0.3284,
+0.5124
+],
+"size": [
+0.0056,
+0.0164
+]
+},
+{
+"name": "PTR_SW_844",
+"arg": 1143,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.4415,
+0.3284,
+0.5124
+],
+"size": [
+0.0103,
+0.0173
+]
+},
+{
+"name": "PTR_SW_845",
+"arg": 1144,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -7644,8 +12684,8 @@
 ]
 },
 {
-"name": "PTR_SW_510",
-"arg": 809,
+"name": "PTR_SW_846",
+"arg": 1145,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -7659,8 +12699,23 @@
 ]
 },
 {
-"name": "PTR_SW_511",
-"arg": 810,
+"name": "PTR_SW_847",
+"arg": 1146,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.4415,
+0.353,
+0.4994
+],
+"size": [
+0.0112,
+0.0172
+]
+},
+{
+"name": "PTR_SW_848",
+"arg": 1147,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -7674,8 +12729,23 @@
 ]
 },
 {
-"name": "PTR_SW_512",
-"arg": 811,
+"name": "PTR_SW_849",
+"arg": 1148,
+"kind": "toggle",
+"zone": "Left console",
+"c": [
+3.4402,
+0.3802,
+0.5446
+],
+"size": [
+0.0243,
+0.0218
+]
+},
+{
+"name": "PTR_SW_850",
+"arg": 1149,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -7689,8 +12759,8 @@
 ]
 },
 {
-"name": "PTR_SW_513",
-"arg": 812,
+"name": "PTR_SW_851",
+"arg": 1150,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -7704,8 +12774,8 @@
 ]
 },
 {
-"name": "PTR_SW_514",
-"arg": 813,
+"name": "PTR_SW_852",
+"arg": 1151,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -7719,8 +12789,23 @@
 ]
 },
 {
-"name": "PTR_SW_515",
-"arg": 814,
+"name": "PTR_SW_853",
+"arg": 1152,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.4543,
+-0.3782,
+0.5446
+],
+"size": [
+0.0238,
+0.0242
+]
+},
+{
+"name": "PTR_SW_854",
+"arg": 1153,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -7734,8 +12819,8 @@
 ]
 },
 {
-"name": "PTR_SW_516",
-"arg": 815,
+"name": "PTR_SW_855",
+"arg": 1154,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -7749,8 +12834,8 @@
 ]
 },
 {
-"name": "PTR_SW_517",
-"arg": 816,
+"name": "PTR_SW_856",
+"arg": 1155,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7764,8 +12849,8 @@
 ]
 },
 {
-"name": "PTR_SW_518",
-"arg": 817,
+"name": "PTR_SW_857",
+"arg": 1156,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -7779,8 +12864,8 @@
 ]
 },
 {
-"name": "PTR_SW_519",
-"arg": 818,
+"name": "PTR_SW_858",
+"arg": 1157,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -7794,8 +12879,8 @@
 ]
 },
 {
-"name": "PTR_SW_520",
-"arg": 819,
+"name": "PTR_SW_859",
+"arg": 1158,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -7809,8 +12894,8 @@
 ]
 },
 {
-"name": "PTR_SW_521",
-"arg": 820,
+"name": "PTR_SW_860",
+"arg": 1159,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -7824,8 +12909,8 @@
 ]
 },
 {
-"name": "PTR_SW_522",
-"arg": 821,
+"name": "PTR_SW_861",
+"arg": 1160,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -7839,8 +12924,8 @@
 ]
 },
 {
-"name": "PTR_SW_523",
-"arg": 822,
+"name": "PTR_SW_862",
+"arg": 1161,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -7854,8 +12939,8 @@
 ]
 },
 {
-"name": "PTR_SW_524",
-"arg": 823,
+"name": "PTR_SW_863",
+"arg": 1162,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -7869,8 +12954,8 @@
 ]
 },
 {
-"name": "PTR_SW_525",
-"arg": 824,
+"name": "PTR_SW_864",
+"arg": 1163,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -7884,8 +12969,8 @@
 ]
 },
 {
-"name": "PTR_SW_526",
-"arg": 825,
+"name": "PTR_SW_865",
+"arg": 1164,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -7899,8 +12984,8 @@
 ]
 },
 {
-"name": "PTR_SW_527",
-"arg": 826,
+"name": "PTR_SW_866",
+"arg": 1165,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -7914,8 +12999,8 @@
 ]
 },
 {
-"name": "PTR_SW_528",
-"arg": 827,
+"name": "PTR_SW_867",
+"arg": 1166,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -7929,8 +13014,8 @@
 ]
 },
 {
-"name": "PTR_SW_529",
-"arg": 828,
+"name": "PTR_SW_868",
+"arg": 1167,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7944,8 +13029,8 @@
 ]
 },
 {
-"name": "PTR_SW_530",
-"arg": 829,
+"name": "PTR_SW_869",
+"arg": 1168,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7959,8 +13044,8 @@
 ]
 },
 {
-"name": "PTR_SW_531",
-"arg": 830,
+"name": "PTR_SW_870",
+"arg": 1169,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7974,8 +13059,8 @@
 ]
 },
 {
-"name": "PTR_SW_532",
-"arg": 831,
+"name": "PTR_SW_871",
+"arg": 1170,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -7989,8 +13074,8 @@
 ]
 },
 {
-"name": "PTR_SW_533",
-"arg": 832,
+"name": "PTR_SW_872",
+"arg": 1171,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8004,8 +13089,8 @@
 ]
 },
 {
-"name": "PTR_SW_534",
-"arg": 833,
+"name": "PTR_SW_873",
+"arg": 1172,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8019,8 +13104,8 @@
 ]
 },
 {
-"name": "PTR_SW_535",
-"arg": 834,
+"name": "PTR_SW_874",
+"arg": 1173,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8034,8 +13119,8 @@
 ]
 },
 {
-"name": "PTR_SW_536",
-"arg": 835,
+"name": "PTR_SW_875",
+"arg": 1174,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8049,23 +13134,23 @@
 ]
 },
 {
-"name": "PTR_SW_537",
-"arg": 836,
+"name": "PTR_SW_876",
+"arg": 1175,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
-3.4521,
+3.4504,
 0.2632,
 0.6133
 ],
 "size": [
-0.0075,
-0.0196
+0.007,
+0.02
 ]
 },
 {
-"name": "PTR_SW_538",
-"arg": 837,
+"name": "PTR_SW_877",
+"arg": 1176,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -8079,8 +13164,38 @@
 ]
 },
 {
-"name": "PTR_SW_539",
-"arg": 838,
+"name": "PTR_SW_878",
+"arg": 1177,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4521,
+0.2632,
+0.6133
+],
+"size": [
+0.0075,
+0.0196
+]
+},
+{
+"name": "PTR_SW_879",
+"arg": 1178,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4504,
+0.2632,
+0.6133
+],
+"size": [
+0.007,
+0.0204
+]
+},
+{
+"name": "PTR_SW_880",
+"arg": 1179,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -8094,8 +13209,53 @@
 ]
 },
 {
-"name": "PTR_SW_540",
-"arg": 839,
+"name": "PTR_SW_881",
+"arg": 1180,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4488,
+0.2765,
+0.6296
+],
+"size": [
+0.0088,
+0.0572
+]
+},
+{
+"name": "PTR_SW_882",
+"arg": 1181,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4488,
+0.2765,
+0.6296
+],
+"size": [
+0.0081,
+0.0588
+]
+},
+{
+"name": "PTR_SW_883",
+"arg": 1182,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.4547,
+0.2811,
+0.5688
+],
+"size": [
+0.0166,
+0.0246
+]
+},
+{
+"name": "PTR_SW_884",
+"arg": 1183,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8109,23 +13269,8 @@
 ]
 },
 {
-"name": "PTR_SW_541",
-"arg": 840,
-"kind": "knob",
-"zone": "Instrument panel",
-"c": [
-3.4547,
-0.2811,
-0.5688
-],
-"size": [
-0.0166,
-0.0246
-]
-},
-{
-"name": "PTR_SW_542",
-"arg": 841,
+"name": "PTR_SW_885",
+"arg": 1184,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -8139,8 +13284,23 @@
 ]
 },
 {
-"name": "PTR_SW_543",
-"arg": 842,
+"name": "PTR_SW_886",
+"arg": 1185,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.4476,
+0.3036,
+0.4993
+],
+"size": [
+0.0061,
+0.0164
+]
+},
+{
+"name": "PTR_SW_887",
+"arg": 1186,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -8154,8 +13314,23 @@
 ]
 },
 {
-"name": "PTR_SW_544",
-"arg": 843,
+"name": "PTR_SW_888",
+"arg": 1187,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.4489,
+0.3036,
+0.4994
+],
+"size": [
+0.0049,
+0.0172
+]
+},
+{
+"name": "PTR_SW_889",
+"arg": 1188,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -8169,8 +13344,8 @@
 ]
 },
 {
-"name": "PTR_SW_545",
-"arg": 844,
+"name": "PTR_SW_890",
+"arg": 1189,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -8184,8 +13359,23 @@
 ]
 },
 {
-"name": "PTR_SW_546",
-"arg": 845,
+"name": "PTR_SW_891",
+"arg": 1190,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.4489,
+0.3283,
+0.5125
+],
+"size": [
+0.0063,
+0.0173
+]
+},
+{
+"name": "PTR_SW_892",
+"arg": 1191,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -8199,8 +13389,23 @@
 ]
 },
 {
-"name": "PTR_SW_547",
-"arg": 846,
+"name": "PTR_SW_893",
+"arg": 1192,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.4476,
+0.3283,
+0.5125
+],
+"size": [
+0.0076,
+0.0166
+]
+},
+{
+"name": "PTR_SW_894",
+"arg": 1193,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -8214,8 +13419,8 @@
 ]
 },
 {
-"name": "PTR_SW_548",
-"arg": 847,
+"name": "PTR_SW_895",
+"arg": 1194,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -8229,8 +13434,23 @@
 ]
 },
 {
-"name": "PTR_SW_549",
-"arg": 848,
+"name": "PTR_SW_896",
+"arg": 1195,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.4476,
+0.353,
+0.4993
+],
+"size": [
+0.0077,
+0.0166
+]
+},
+{
+"name": "PTR_SW_897",
+"arg": 1196,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -8244,8 +13464,23 @@
 ]
 },
 {
-"name": "PTR_SW_550",
-"arg": 849,
+"name": "PTR_SW_898",
+"arg": 1197,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.4489,
+0.3531,
+0.4994
+],
+"size": [
+0.0062,
+0.0172
+]
+},
+{
+"name": "PTR_SW_899",
+"arg": 1198,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -8259,8 +13494,8 @@
 ]
 },
 {
-"name": "PTR_SW_551",
-"arg": 850,
+"name": "PTR_SW_900",
+"arg": 1199,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8274,8 +13509,23 @@
 ]
 },
 {
-"name": "PTR_SW_552",
-"arg": 851,
+"name": "PTR_SW_901",
+"arg": 1200,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.4543,
+0.3782,
+0.5446
+],
+"size": [
+0.0227,
+0.0244
+]
+},
+{
+"name": "PTR_SW_902",
+"arg": 1201,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8289,8 +13539,8 @@
 ]
 },
 {
-"name": "PTR_SW_553",
-"arg": 852,
+"name": "PTR_SW_903",
+"arg": 1202,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8304,8 +13554,23 @@
 ]
 },
 {
-"name": "PTR_SW_554",
-"arg": 853,
+"name": "PTR_SW_904",
+"arg": 1203,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.4553,
+-0.448,
+0.1419
+],
+"size": [
+0.0287,
+0.0317
+]
+},
+{
+"name": "PTR_SW_905",
+"arg": 1204,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -8319,8 +13584,8 @@
 ]
 },
 {
-"name": "PTR_SW_555",
-"arg": 854,
+"name": "PTR_SW_906",
+"arg": 1205,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -8334,8 +13599,8 @@
 ]
 },
 {
-"name": "PTR_SW_556",
-"arg": 855,
+"name": "PTR_SW_907",
+"arg": 1206,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -8349,8 +13614,23 @@
 ]
 },
 {
-"name": "PTR_SW_557",
-"arg": 856,
+"name": "PTR_SW_908",
+"arg": 1207,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4584,
+-0.3208,
+0.1429
+],
+"size": [
+0.0065,
+0.0145
+]
+},
+{
+"name": "PTR_SW_909",
+"arg": 1208,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8364,8 +13644,8 @@
 ]
 },
 {
-"name": "PTR_SW_558",
-"arg": 857,
+"name": "PTR_SW_910",
+"arg": 1209,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8379,8 +13659,8 @@
 ]
 },
 {
-"name": "PTR_SW_559",
-"arg": 858,
+"name": "PTR_SW_911",
+"arg": 1210,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8394,8 +13674,8 @@
 ]
 },
 {
-"name": "PTR_SW_560",
-"arg": 859,
+"name": "PTR_SW_912",
+"arg": 1211,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8409,8 +13689,8 @@
 ]
 },
 {
-"name": "PTR_SW_561",
-"arg": 860,
+"name": "PTR_SW_913",
+"arg": 1212,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -8424,8 +13704,8 @@
 ]
 },
 {
-"name": "PTR_SW_562",
-"arg": 861,
+"name": "PTR_SW_914",
+"arg": 1213,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8439,8 +13719,8 @@
 ]
 },
 {
-"name": "PTR_SW_563",
-"arg": 862,
+"name": "PTR_SW_915",
+"arg": 1214,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8454,8 +13734,8 @@
 ]
 },
 {
-"name": "PTR_SW_564",
-"arg": 863,
+"name": "PTR_SW_916",
+"arg": 1215,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8469,8 +13749,8 @@
 ]
 },
 {
-"name": "PTR_SW_565",
-"arg": 864,
+"name": "PTR_SW_917",
+"arg": 1216,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -8484,8 +13764,8 @@
 ]
 },
 {
-"name": "PTR_SW_566",
-"arg": 865,
+"name": "PTR_SW_918",
+"arg": 1217,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -8499,8 +13779,8 @@
 ]
 },
 {
-"name": "PTR_SW_567",
-"arg": 866,
+"name": "PTR_SW_919",
+"arg": 1218,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8514,8 +13794,8 @@
 ]
 },
 {
-"name": "PTR_SW_568",
-"arg": 867,
+"name": "PTR_SW_920",
+"arg": 1219,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8529,8 +13809,8 @@
 ]
 },
 {
-"name": "PTR_SW_569",
-"arg": 868,
+"name": "PTR_SW_921",
+"arg": 1220,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8544,8 +13824,8 @@
 ]
 },
 {
-"name": "PTR_SW_570",
-"arg": 869,
+"name": "PTR_SW_922",
+"arg": 1221,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8559,8 +13839,8 @@
 ]
 },
 {
-"name": "PTR_SW_571",
-"arg": 870,
+"name": "PTR_SW_923",
+"arg": 1222,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8574,8 +13854,8 @@
 ]
 },
 {
-"name": "PTR_SW_572",
-"arg": 871,
+"name": "PTR_SW_924",
+"arg": 1223,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8589,8 +13869,8 @@
 ]
 },
 {
-"name": "PTR_SW_573",
-"arg": 872,
+"name": "PTR_SW_925",
+"arg": 1224,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8604,8 +13884,8 @@
 ]
 },
 {
-"name": "PTR_SW_574",
-"arg": 873,
+"name": "PTR_SW_926",
+"arg": 1225,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8619,8 +13899,8 @@
 ]
 },
 {
-"name": "PTR_SW_575",
-"arg": 874,
+"name": "PTR_SW_927",
+"arg": 1226,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8634,8 +13914,8 @@
 ]
 },
 {
-"name": "PTR_SW_576",
-"arg": 875,
+"name": "PTR_SW_928",
+"arg": 1227,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -8649,8 +13929,8 @@
 ]
 },
 {
-"name": "PTR_SW_577",
-"arg": 876,
+"name": "PTR_SW_929",
+"arg": 1228,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -8664,23 +13944,38 @@
 ]
 },
 {
-"name": "PTR_SW_578",
-"arg": 877,
-"kind": "knob",
+"name": "PTR_SW_930",
+"arg": 1229,
+"kind": "button",
 "zone": "Instrument panel",
 "c": [
-3.4618,
-0.2927,
-0.5693
+3.4611,
+0.2811,
+0.5688
 ],
 "size": [
-0.0305,
-0.0399
+0.0044,
+0.027
 ]
 },
 {
-"name": "PTR_SW_579",
-"arg": 878,
+"name": "PTR_SW_931",
+"arg": 1230,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4611,
+0.2811,
+0.5688
+],
+"size": [
+0.0044,
+0.027
+]
+},
+{
+"name": "PTR_SW_932",
+"arg": 1231,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -8694,8 +13989,23 @@
 ]
 },
 {
-"name": "PTR_SW_580",
-"arg": 879,
+"name": "PTR_SW_933",
+"arg": 1232,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.4618,
+0.2927,
+0.5693
+],
+"size": [
+0.0305,
+0.0399
+]
+},
+{
+"name": "PTR_SW_934",
+"arg": 1233,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -8709,8 +14019,8 @@
 ]
 },
 {
-"name": "PTR_SW_581",
-"arg": 880,
+"name": "PTR_SW_935",
+"arg": 1234,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -8724,8 +14034,8 @@
 ]
 },
 {
-"name": "PTR_SW_582",
-"arg": 881,
+"name": "PTR_SW_936",
+"arg": 1235,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -8739,8 +14049,23 @@
 ]
 },
 {
-"name": "PTR_SW_583",
-"arg": 882,
+"name": "PTR_SW_937",
+"arg": 1236,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.4641,
+0.3816,
+0.3062
+],
+"size": [
+0.0159,
+0.0196
+]
+},
+{
+"name": "PTR_SW_938",
+"arg": 1237,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -8754,8 +14079,8 @@
 ]
 },
 {
-"name": "PTR_SW_584",
-"arg": 883,
+"name": "PTR_SW_939",
+"arg": 1238,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -8769,8 +14094,23 @@
 ]
 },
 {
-"name": "PTR_SW_585",
-"arg": 884,
+"name": "PTR_SW_940",
+"arg": 1239,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.4637,
+0.3905,
+0.1884
+],
+"size": [
+0.0355,
+0.0516
+]
+},
+{
+"name": "PTR_SW_941",
+"arg": 1240,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -8784,8 +14124,8 @@
 ]
 },
 {
-"name": "PTR_SW_586",
-"arg": 885,
+"name": "PTR_SW_942",
+"arg": 1241,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -8799,8 +14139,8 @@
 ]
 },
 {
-"name": "PTR_SW_587",
-"arg": 886,
+"name": "PTR_SW_943",
+"arg": 1242,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -8814,8 +14154,23 @@
 ]
 },
 {
-"name": "PTR_SW_588",
-"arg": 887,
+"name": "PTR_SW_944",
+"arg": 1243,
+"kind": "toggle",
+"zone": "Left console",
+"c": [
+3.4633,
+0.4003,
+0.1876
+],
+"size": [
+0.0334,
+0.0309
+]
+},
+{
+"name": "PTR_SW_945",
+"arg": 1244,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -8829,8 +14184,8 @@
 ]
 },
 {
-"name": "PTR_SW_589",
-"arg": 888,
+"name": "PTR_SW_946",
+"arg": 1245,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -8844,8 +14199,8 @@
 ]
 },
 {
-"name": "PTR_SW_590",
-"arg": 889,
+"name": "PTR_SW_947",
+"arg": 1246,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -8859,8 +14214,8 @@
 ]
 },
 {
-"name": "PTR_SW_591",
-"arg": 890,
+"name": "PTR_SW_948",
+"arg": 1247,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -8874,8 +14229,8 @@
 ]
 },
 {
-"name": "PTR_SW_592",
-"arg": 891,
+"name": "PTR_SW_949",
+"arg": 1248,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -8889,8 +14244,8 @@
 ]
 },
 {
-"name": "PTR_SW_593",
-"arg": 892,
+"name": "PTR_SW_950",
+"arg": 1249,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -8904,8 +14259,8 @@
 ]
 },
 {
-"name": "PTR_SW_594",
-"arg": 893,
+"name": "PTR_SW_951",
+"arg": 1250,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -8919,8 +14274,8 @@
 ]
 },
 {
-"name": "PTR_SW_595",
-"arg": 894,
+"name": "PTR_SW_952",
+"arg": 1251,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -8934,23 +14289,8 @@
 ]
 },
 {
-"name": "PTR_SW_596",
-"arg": 895,
-"kind": "toggle",
-"zone": "Right console",
-"c": [
-3.4662,
--0.2475,
-0.3625
-],
-"size": [
-0.0178,
-0.0158
-]
-},
-{
-"name": "PTR_SW_597",
-"arg": 896,
+"name": "PTR_SW_953",
+"arg": 1252,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -8964,8 +14304,23 @@
 ]
 },
 {
-"name": "PTR_SW_598",
-"arg": 897,
+"name": "PTR_SW_954",
+"arg": 1253,
+"kind": "toggle",
+"zone": "Right console",
+"c": [
+3.4662,
+-0.2475,
+0.3625
+],
+"size": [
+0.0178,
+0.0158
+]
+},
+{
+"name": "PTR_SW_955",
+"arg": 1254,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -8979,8 +14334,8 @@
 ]
 },
 {
-"name": "PTR_SW_599",
-"arg": 898,
+"name": "PTR_SW_956",
+"arg": 1255,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -8994,23 +14349,8 @@
 ]
 },
 {
-"name": "PTR_SW_600",
-"arg": 899,
-"kind": "toggle",
-"zone": "Right console",
-"c": [
-3.4672,
--0.2472,
-0.2961
-],
-"size": [
-0.018,
-0.0149
-]
-},
-{
-"name": "PTR_SW_601",
-"arg": 900,
+"name": "PTR_SW_957",
+"arg": 1256,
 "kind": "toggle",
 "zone": "Right console",
 "c": [
@@ -9024,23 +14364,23 @@
 ]
 },
 {
-"name": "PTR_SW_602",
-"arg": 901,
-"kind": "knob",
+"name": "PTR_SW_958",
+"arg": 1257,
+"kind": "toggle",
 "zone": "Right console",
 "c": [
-3.4661,
+3.4672,
 -0.2472,
-0.2973
+0.2961
 ],
 "size": [
-0.0375,
-0.0486
+0.018,
+0.0149
 ]
 },
 {
-"name": "PTR_SW_603",
-"arg": 902,
+"name": "PTR_SW_959",
+"arg": 1258,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -9054,23 +14394,23 @@
 ]
 },
 {
-"name": "PTR_SW_604",
-"arg": 903,
+"name": "PTR_SW_960",
+"arg": 1259,
 "kind": "knob",
-"zone": "Instrument panel",
+"zone": "Right console",
 "c": [
 3.4661,
--0.2087,
-0.2984
+-0.2472,
+0.2973
 ],
 "size": [
-0.0154,
-0.0224
+0.0375,
+0.0486
 ]
 },
 {
-"name": "PTR_SW_605",
-"arg": 904,
+"name": "PTR_SW_961",
+"arg": 1260,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9084,23 +14424,23 @@
 ]
 },
 {
-"name": "PTR_SW_606",
-"arg": 905,
-"kind": "button",
+"name": "PTR_SW_962",
+"arg": 1261,
+"kind": "knob",
 "zone": "Instrument panel",
 "c": [
-3.4741,
--0.1999,
-0.3509
+3.4661,
+-0.2087,
+0.2984
 ],
 "size": [
-0.0059,
-0.0404
+0.0154,
+0.0224
 ]
 },
 {
-"name": "PTR_SW_607",
-"arg": 906,
+"name": "PTR_SW_963",
+"arg": 1262,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -9114,23 +14454,23 @@
 ]
 },
 {
-"name": "PTR_SW_608",
-"arg": 907,
-"kind": "knob",
+"name": "PTR_SW_964",
+"arg": 1263,
+"kind": "button",
 "zone": "Instrument panel",
 "c": [
-3.4661,
--0.169,
-0.2984
+3.4741,
+-0.1999,
+0.3509
 ],
 "size": [
-0.0173,
-0.018
+0.0059,
+0.0404
 ]
 },
 {
-"name": "PTR_SW_609",
-"arg": 908,
+"name": "PTR_SW_965",
+"arg": 1264,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9144,8 +14484,23 @@
 ]
 },
 {
-"name": "PTR_SW_610",
-"arg": 909,
+"name": "PTR_SW_966",
+"arg": 1265,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.4661,
+-0.169,
+0.2984
+],
+"size": [
+0.0173,
+0.018
+]
+},
+{
+"name": "PTR_SW_967",
+"arg": 1266,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -9159,8 +14514,8 @@
 ]
 },
 {
-"name": "PTR_SW_611",
-"arg": 910,
+"name": "PTR_SW_968",
+"arg": 1267,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -9174,8 +14529,8 @@
 ]
 },
 {
-"name": "PTR_SW_612",
-"arg": 911,
+"name": "PTR_SW_969",
+"arg": 1268,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -9189,8 +14544,8 @@
 ]
 },
 {
-"name": "PTR_SW_613",
-"arg": 912,
+"name": "PTR_SW_970",
+"arg": 1269,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9204,8 +14559,8 @@
 ]
 },
 {
-"name": "PTR_SW_614",
-"arg": 913,
+"name": "PTR_SW_971",
+"arg": 1270,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9219,8 +14574,8 @@
 ]
 },
 {
-"name": "PTR_SW_615",
-"arg": 914,
+"name": "PTR_SW_972",
+"arg": 1271,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9234,8 +14589,8 @@
 ]
 },
 {
-"name": "PTR_SW_616",
-"arg": 915,
+"name": "PTR_SW_973",
+"arg": 1272,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9249,23 +14604,8 @@
 ]
 },
 {
-"name": "PTR_SW_617",
-"arg": 916,
-"kind": "toggle",
-"zone": "Instrument panel",
-"c": [
-3.4677,
--0.1161,
-0.3415
-],
-"size": [
-0.0189,
-0.0078
-]
-},
-{
-"name": "PTR_SW_618",
-"arg": 917,
+"name": "PTR_SW_974",
+"arg": 1273,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -9279,8 +14619,53 @@
 ]
 },
 {
-"name": "PTR_SW_619",
-"arg": 918,
+"name": "PTR_SW_975",
+"arg": 1274,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+3.4677,
+-0.1161,
+0.3415
+],
+"size": [
+0.0189,
+0.0078
+]
+},
+{
+"name": "PTR_SW_976",
+"arg": 1275,
+"kind": "toggle",
+"zone": "Instrument panel",
+"c": [
+3.4741,
+-0.1076,
+0.3572
+],
+"size": [
+0.0115,
+0.0108
+]
+},
+{
+"name": "PTR_SW_977",
+"arg": 1276,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4746,
+-0.0529,
+0.2405
+],
+"size": [
+0.0069,
+0.0199
+]
+},
+{
+"name": "PTR_SW_978",
+"arg": 1277,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -9294,8 +14679,8 @@
 ]
 },
 {
-"name": "PTR_SW_620",
-"arg": 919,
+"name": "PTR_SW_979",
+"arg": 1278,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -9309,8 +14694,8 @@
 ]
 },
 {
-"name": "PTR_SW_621",
-"arg": 920,
+"name": "PTR_SW_980",
+"arg": 1279,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -9324,8 +14709,8 @@
 ]
 },
 {
-"name": "PTR_SW_622",
-"arg": 921,
+"name": "PTR_SW_981",
+"arg": 1280,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -9339,23 +14724,23 @@
 ]
 },
 {
-"name": "PTR_SW_623",
-"arg": 922,
-"kind": "knob",
+"name": "PTR_SW_982",
+"arg": 1281,
+"kind": "button",
 "zone": "Instrument panel",
 "c": [
-3.47,
--0.0363,
-0.2773
+3.4746,
+-0.0374,
+0.2111
 ],
 "size": [
-0.0122,
-0.03
+0.0078,
+0.0198
 ]
 },
 {
-"name": "PTR_SW_624",
-"arg": 923,
+"name": "PTR_SW_983",
+"arg": 1282,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9369,8 +14754,53 @@
 ]
 },
 {
-"name": "PTR_SW_625",
-"arg": 924,
+"name": "PTR_SW_984",
+"arg": 1283,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.47,
+-0.0363,
+0.2773
+],
+"size": [
+0.0122,
+0.03
+]
+},
+{
+"name": "PTR_SW_985",
+"arg": 1284,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4746,
+-0.008,
+0.2198
+],
+"size": [
+0.0055,
+0.0198
+]
+},
+{
+"name": "PTR_SW_986",
+"arg": 1285,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4746,
+-0.008,
+0.2665
+],
+"size": [
+0.003,
+0.0197
+]
+},
+{
+"name": "PTR_SW_987",
+"arg": 1286,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -9384,8 +14814,8 @@
 ]
 },
 {
-"name": "PTR_SW_626",
-"arg": 925,
+"name": "PTR_SW_988",
+"arg": 1287,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -9399,8 +14829,8 @@
 ]
 },
 {
-"name": "PTR_SW_627",
-"arg": 926,
+"name": "PTR_SW_989",
+"arg": 1288,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -9414,8 +14844,8 @@
 ]
 },
 {
-"name": "PTR_SW_628",
-"arg": 927,
+"name": "PTR_SW_990",
+"arg": 1289,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -9429,8 +14859,8 @@
 ]
 },
 {
-"name": "PTR_SW_629",
-"arg": 928,
+"name": "PTR_SW_991",
+"arg": 1290,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9444,8 +14874,38 @@
 ]
 },
 {
-"name": "PTR_SW_630",
-"arg": 929,
+"name": "PTR_SW_992",
+"arg": 1291,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.4743,
+0.0242,
+0.1643
+],
+"size": [
+0.0124,
+0.0196
+]
+},
+{
+"name": "PTR_SW_993",
+"arg": 1292,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.4746,
+0.0242,
+0.2111
+],
+"size": [
+0.0102,
+0.0197
+]
+},
+{
+"name": "PTR_SW_994",
+"arg": 1293,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9459,8 +14919,8 @@
 ]
 },
 {
-"name": "PTR_SW_631",
-"arg": 930,
+"name": "PTR_SW_995",
+"arg": 1294,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9474,8 +14934,23 @@
 ]
 },
 {
-"name": "PTR_SW_632",
-"arg": 931,
+"name": "PTR_SW_996",
+"arg": 1295,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.4746,
+0.0409,
+0.2349
+],
+"size": [
+0.0123,
+0.0196
+]
+},
+{
+"name": "PTR_SW_997",
+"arg": 1296,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -9489,8 +14964,8 @@
 ]
 },
 {
-"name": "PTR_SW_633",
-"arg": 932,
+"name": "PTR_SW_998",
+"arg": 1297,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -9504,8 +14979,23 @@
 ]
 },
 {
-"name": "PTR_SW_634",
-"arg": 933,
+"name": "PTR_SW_999",
+"arg": 1298,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.4732,
+0.065,
+0.321
+],
+"size": [
+0.0105,
+0.0364
+]
+},
+{
+"name": "PTR_SW_1000",
+"arg": 1299,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9519,8 +15009,23 @@
 ]
 },
 {
-"name": "PTR_SW_635",
-"arg": 934,
+"name": "PTR_SW_1001",
+"arg": 1300,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.471,
+0.1181,
+0.3597
+],
+"size": [
+0.0258,
+0.0325
+]
+},
+{
+"name": "PTR_SW_1002",
+"arg": 1301,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9534,8 +15039,8 @@
 ]
 },
 {
-"name": "PTR_SW_636",
-"arg": 935,
+"name": "PTR_SW_1003",
+"arg": 1302,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9549,8 +15054,38 @@
 ]
 },
 {
-"name": "PTR_SW_637",
-"arg": 936,
+"name": "PTR_SW_1004",
+"arg": 1303,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.471,
+0.1473,
+0.2975
+],
+"size": [
+0.0232,
+0.0307
+]
+},
+{
+"name": "PTR_SW_1005",
+"arg": 1304,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4747,
+0.1476,
+0.2975
+],
+"size": [
+0.0091,
+0.0224
+]
+},
+{
+"name": "PTR_SW_1006",
+"arg": 1305,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9564,8 +15099,8 @@
 ]
 },
 {
-"name": "PTR_SW_638",
-"arg": 937,
+"name": "PTR_SW_1007",
+"arg": 1306,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -9579,8 +15114,8 @@
 ]
 },
 {
-"name": "PTR_SW_639",
-"arg": 938,
+"name": "PTR_SW_1008",
+"arg": 1307,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -9594,8 +15129,8 @@
 ]
 },
 {
-"name": "PTR_SW_640",
-"arg": 939,
+"name": "PTR_SW_1009",
+"arg": 1308,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -9609,8 +15144,8 @@
 ]
 },
 {
-"name": "PTR_SW_641",
-"arg": 940,
+"name": "PTR_SW_1010",
+"arg": 1309,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -9624,8 +15159,8 @@
 ]
 },
 {
-"name": "PTR_SW_642",
-"arg": 941,
+"name": "PTR_SW_1011",
+"arg": 1310,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -9639,23 +15174,8 @@
 ]
 },
 {
-"name": "PTR_SW_643",
-"arg": 942,
-"kind": "toggle",
-"zone": "Left console",
-"c": [
-3.4659,
-0.4019,
-0.2409
-],
-"size": [
-0.0179,
-0.0155
-]
-},
-{
-"name": "PTR_SW_644",
-"arg": 943,
+"name": "PTR_SW_1012",
+"arg": 1311,
 "kind": "toggle",
 "zone": "Left console",
 "c": [
@@ -9669,8 +15189,38 @@
 ]
 },
 {
-"name": "PTR_SW_645",
-"arg": 944,
+"name": "PTR_SW_1013",
+"arg": 1312,
+"kind": "toggle",
+"zone": "Left console",
+"c": [
+3.4659,
+0.4019,
+0.2409
+],
+"size": [
+0.0179,
+0.0155
+]
+},
+{
+"name": "PTR_SW_1014",
+"arg": 1313,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4788,
+-0.3744,
+0.337
+],
+"size": [
+0.0095,
+0.0207
+]
+},
+{
+"name": "PTR_SW_1015",
+"arg": 1314,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -9684,8 +15234,8 @@
 ]
 },
 {
-"name": "PTR_SW_646",
-"arg": 945,
+"name": "PTR_SW_1016",
+"arg": 1315,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -9699,8 +15249,38 @@
 ]
 },
 {
-"name": "PTR_SW_647",
-"arg": 946,
+"name": "PTR_SW_1017",
+"arg": 1316,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4798,
+-0.3741,
+0.1869
+],
+"size": [
+0.0015,
+0.0206
+]
+},
+{
+"name": "PTR_SW_1018",
+"arg": 1317,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4798,
+-0.3497,
+0.1869
+],
+"size": [
+0.0078,
+0.0204
+]
+},
+{
+"name": "PTR_SW_1019",
+"arg": 1318,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -9714,8 +15294,8 @@
 ]
 },
 {
-"name": "PTR_SW_648",
-"arg": 947,
+"name": "PTR_SW_1020",
+"arg": 1319,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -9729,8 +15309,38 @@
 ]
 },
 {
-"name": "PTR_SW_649",
-"arg": 948,
+"name": "PTR_SW_1021",
+"arg": 1320,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4788,
+-0.3353,
+0.3288
+],
+"size": [
+0.0039,
+0.0207
+]
+},
+{
+"name": "PTR_SW_1022",
+"arg": 1321,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4788,
+-0.3336,
+0.2307
+],
+"size": [
+0.0085,
+0.0207
+]
+},
+{
+"name": "PTR_SW_1023",
+"arg": 1322,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -9744,8 +15354,23 @@
 ]
 },
 {
-"name": "PTR_SW_650",
-"arg": 949,
+"name": "PTR_SW_1024",
+"arg": 1323,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4788,
+-0.2951,
+0.3266
+],
+"size": [
+0.0041,
+0.0207
+]
+},
+{
+"name": "PTR_SW_1025",
+"arg": 1324,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -9759,8 +15384,23 @@
 ]
 },
 {
-"name": "PTR_SW_651",
-"arg": 950,
+"name": "PTR_SW_1026",
+"arg": 1325,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4788,
+-0.2822,
+0.3674
+],
+"size": [
+0.0005,
+0.0208
+]
+},
+{
+"name": "PTR_SW_1027",
+"arg": 1326,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -9774,8 +15414,8 @@
 ]
 },
 {
-"name": "PTR_SW_652",
-"arg": 951,
+"name": "PTR_SW_1028",
+"arg": 1327,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -9789,8 +15429,38 @@
 ]
 },
 {
-"name": "PTR_SW_653",
-"arg": 952,
+"name": "PTR_SW_1029",
+"arg": 1328,
+"kind": "button",
+"zone": "Right console",
+"c": [
+3.4788,
+-0.2474,
+0.3674
+],
+"size": [
+0.0,
+0.0207
+]
+},
+{
+"name": "PTR_SW_1030",
+"arg": 1329,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4788,
+-0.2087,
+0.2936
+],
+"size": [
+0.0078,
+0.0208
+]
+},
+{
+"name": "PTR_SW_1031",
+"arg": 1330,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9804,8 +15474,8 @@
 ]
 },
 {
-"name": "PTR_SW_654",
-"arg": 953,
+"name": "PTR_SW_1032",
+"arg": 1331,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -9819,8 +15489,23 @@
 ]
 },
 {
-"name": "PTR_SW_655",
-"arg": 954,
+"name": "PTR_SW_1033",
+"arg": 1332,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4788,
+-0.1689,
+0.2933
+],
+"size": [
+0.0029,
+0.0207
+]
+},
+{
+"name": "PTR_SW_1034",
+"arg": 1333,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -9834,8 +15519,38 @@
 ]
 },
 {
-"name": "PTR_SW_656",
-"arg": 955,
+"name": "PTR_SW_1035",
+"arg": 1334,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4788,
+-0.1551,
+0.3555
+],
+"size": [
+0.001,
+0.0208
+]
+},
+{
+"name": "PTR_SW_1036",
+"arg": 1335,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4798,
+-0.1163,
+0.3446
+],
+"size": [
+0.0039,
+0.0518
+]
+},
+{
+"name": "PTR_SW_1037",
+"arg": 1336,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -9849,8 +15564,38 @@
 ]
 },
 {
-"name": "PTR_SW_657",
-"arg": 956,
+"name": "PTR_SW_1038",
+"arg": 1337,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4793,
+-0.1162,
+0.3442
+],
+"size": [
+0.0036,
+0.0604
+]
+},
+{
+"name": "PTR_SW_1039",
+"arg": 1338,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4763,
+0.1103,
+0.2968
+],
+"size": [
+0.0062,
+0.0218
+]
+},
+{
+"name": "PTR_SW_1040",
+"arg": 1339,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9864,8 +15609,8 @@
 ]
 },
 {
-"name": "PTR_SW_658",
-"arg": 957,
+"name": "PTR_SW_1041",
+"arg": 1340,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9879,8 +15624,38 @@
 ]
 },
 {
-"name": "PTR_SW_659",
-"arg": 958,
+"name": "PTR_SW_1042",
+"arg": 1341,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.4763,
+0.1184,
+0.3594
+],
+"size": [
+0.0184,
+0.0302
+]
+},
+{
+"name": "PTR_SW_1043",
+"arg": 1342,
+"kind": "knob",
+"zone": "Instrument panel",
+"c": [
+3.4763,
+0.1475,
+0.2976
+],
+"size": [
+0.0149,
+0.0302
+]
+},
+{
+"name": "PTR_SW_1044",
+"arg": 1343,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -9894,8 +15669,23 @@
 ]
 },
 {
-"name": "PTR_SW_660",
-"arg": 959,
+"name": "PTR_SW_1045",
+"arg": 1344,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4764,
+0.1477,
+0.2975
+],
+"size": [
+0.0071,
+0.0219
+]
+},
+{
+"name": "PTR_SW_1046",
+"arg": 1345,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9909,8 +15699,23 @@
 ]
 },
 {
-"name": "PTR_SW_661",
-"arg": 960,
+"name": "PTR_SW_1047",
+"arg": 1346,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4783,
+0.1987,
+0.3018
+],
+"size": [
+0.0054,
+0.0198
+]
+},
+{
+"name": "PTR_SW_1048",
+"arg": 1347,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -9924,8 +15729,8 @@
 ]
 },
 {
-"name": "PTR_SW_662",
-"arg": 961,
+"name": "PTR_SW_1049",
+"arg": 1348,
 "kind": "button",
 "zone": "Instrument panel",
 "c": [
@@ -9939,8 +15744,23 @@
 ]
 },
 {
-"name": "PTR_SW_663",
-"arg": 962,
+"name": "PTR_SW_1050",
+"arg": 1349,
+"kind": "button",
+"zone": "Instrument panel",
+"c": [
+3.4783,
+0.1989,
+0.3018
+],
+"size": [
+0.0055,
+0.0199
+]
+},
+{
+"name": "PTR_SW_1051",
+"arg": 1350,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -9954,8 +15774,8 @@
 ]
 },
 {
-"name": "PTR_SW_664",
-"arg": 963,
+"name": "PTR_SW_1052",
+"arg": 1351,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -9969,8 +15789,8 @@
 ]
 },
 {
-"name": "PTR_SW_665",
-"arg": 964,
+"name": "PTR_SW_1053",
+"arg": 1352,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -9984,8 +15804,38 @@
 ]
 },
 {
-"name": "PTR_SW_666",
-"arg": 965,
+"name": "PTR_SW_1054",
+"arg": 1353,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.4766,
+0.2608,
+0.3001
+],
+"size": [
+0.0149,
+0.0312
+]
+},
+{
+"name": "PTR_SW_1055",
+"arg": 1354,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.4766,
+0.2608,
+0.3001
+],
+"size": [
+0.0149,
+0.0312
+]
+},
+{
+"name": "PTR_SW_1056",
+"arg": 1355,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -9999,8 +15849,8 @@
 ]
 },
 {
-"name": "PTR_SW_667",
-"arg": 966,
+"name": "PTR_SW_1057",
+"arg": 1356,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -10014,8 +15864,8 @@
 ]
 },
 {
-"name": "PTR_SW_668",
-"arg": 967,
+"name": "PTR_SW_1058",
+"arg": 1357,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -10029,8 +15879,38 @@
 ]
 },
 {
-"name": "PTR_SW_669",
-"arg": 968,
+"name": "PTR_SW_1059",
+"arg": 1358,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.4766,
+0.3253,
+0.3001
+],
+"size": [
+0.0066,
+0.0314
+]
+},
+{
+"name": "PTR_SW_1060",
+"arg": 1359,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.4766,
+0.3253,
+0.3001
+],
+"size": [
+0.0066,
+0.0314
+]
+},
+{
+"name": "PTR_SW_1061",
+"arg": 1360,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -10044,8 +15924,8 @@
 ]
 },
 {
-"name": "PTR_SW_670",
-"arg": 969,
+"name": "PTR_SW_1062",
+"arg": 1361,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -10059,23 +15939,8 @@
 ]
 },
 {
-"name": "PTR_SW_671",
-"arg": 970,
-"kind": "knob",
-"zone": "Left console",
-"c": [
-3.4796,
-0.3377,
-0.2473
-],
-"size": [
-0.0225,
-0.0313
-]
-},
-{
-"name": "PTR_SW_672",
-"arg": 971,
+"name": "PTR_SW_1063",
+"arg": 1362,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -10089,8 +15954,53 @@
 ]
 },
 {
-"name": "PTR_SW_673",
-"arg": 972,
+"name": "PTR_SW_1064",
+"arg": 1363,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.4796,
+0.3377,
+0.2473
+],
+"size": [
+0.0225,
+0.0313
+]
+},
+{
+"name": "PTR_SW_1065",
+"arg": 1364,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.4846,
+0.3377,
+0.2473
+],
+"size": [
+0.0137,
+0.0298
+]
+},
+{
+"name": "PTR_SW_1066",
+"arg": 1365,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.4846,
+0.3378,
+0.2473
+],
+"size": [
+0.0137,
+0.0299
+]
+},
+{
+"name": "PTR_SW_1067",
+"arg": 1366,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -10104,8 +16014,8 @@
 ]
 },
 {
-"name": "PTR_SW_674",
-"arg": 973,
+"name": "PTR_SW_1068",
+"arg": 1367,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -10119,8 +16029,23 @@
 ]
 },
 {
-"name": "PTR_SW_675",
-"arg": 974,
+"name": "PTR_SW_1069",
+"arg": 1368,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.4786,
+0.4018,
+0.2457
+],
+"size": [
+0.001,
+0.0202
+]
+},
+{
+"name": "PTR_SW_1070",
+"arg": 1369,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -10134,8 +16059,8 @@
 ]
 },
 {
-"name": "PTR_SW_676",
-"arg": 975,
+"name": "PTR_SW_1071",
+"arg": 1370,
 "kind": "button",
 "zone": "Left console",
 "c": [
@@ -10149,8 +16074,98 @@
 ]
 },
 {
-"name": "PTR_SW_677",
-"arg": 976,
+"name": "PTR_SW_1072",
+"arg": 1371,
+"kind": "button",
+"zone": "Left console",
+"c": [
+3.4786,
+0.4019,
+0.2458
+],
+"size": [
+0.001,
+0.0202
+]
+},
+{
+"name": "PTR_SW_1073",
+"arg": 1372,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.4865,
+-0.3836,
+0.4951
+],
+"size": [
+0.0107,
+0.0351
+]
+},
+{
+"name": "PTR_SW_1074",
+"arg": 1373,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.4865,
+0.3836,
+0.495
+],
+"size": [
+0.0157,
+0.0297
+]
+},
+{
+"name": "PTR_SW_1075",
+"arg": 1374,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.4926,
+0.4258,
+0.3684
+],
+"size": [
+0.0338,
+0.056
+]
+},
+{
+"name": "PTR_SW_1076",
+"arg": 1375,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.4926,
+0.4333,
+0.3316
+],
+"size": [
+0.0367,
+0.0482
+]
+},
+{
+"name": "PTR_SW_1077",
+"arg": 1376,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.5231,
+-0.3453,
+-0.0475
+],
+"size": [
+0.0175,
+0.0184
+]
+},
+{
+"name": "PTR_SW_1078",
+"arg": 1377,
 "kind": "button",
 "zone": "Right console",
 "c": [
@@ -10164,8 +16179,8 @@
 ]
 },
 {
-"name": "PTR_SW_678",
-"arg": 977,
+"name": "PTR_SW_1079",
+"arg": 1378,
 "kind": "knob",
 "zone": "Right console",
 "c": [
@@ -10179,8 +16194,8 @@
 ]
 },
 {
-"name": "PTR_SW_679",
-"arg": 978,
+"name": "PTR_SW_1080",
+"arg": 1379,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -10194,8 +16209,23 @@
 ]
 },
 {
-"name": "PTR_SW_680",
-"arg": 979,
+"name": "PTR_SW_1081",
+"arg": 1380,
+"kind": "knob",
+"zone": "Right console",
+"c": [
+3.5977,
+-0.3444,
+-0.0541
+],
+"size": [
+0.0178,
+0.0265
+]
+},
+{
+"name": "PTR_SW_1082",
+"arg": 1381,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -10209,8 +16239,23 @@
 ]
 },
 {
-"name": "PTR_SW_681",
-"arg": 980,
+"name": "PTR_SW_1083",
+"arg": 1382,
+"kind": "toggle",
+"zone": "Right console",
+"c": [
+3.6561,
+-0.3379,
+0.5452
+],
+"size": [
+0.0197,
+0.0168
+]
+},
+{
+"name": "PTR_SW_1084",
+"arg": 1383,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -10224,8 +16269,8 @@
 ]
 },
 {
-"name": "PTR_SW_682",
-"arg": 981,
+"name": "PTR_SW_1085",
+"arg": 1384,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -10239,8 +16284,8 @@
 ]
 },
 {
-"name": "PTR_SW_683",
-"arg": 982,
+"name": "PTR_SW_1086",
+"arg": 1385,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -10254,8 +16299,38 @@
 ]
 },
 {
-"name": "PTR_SW_684",
-"arg": 983,
+"name": "PTR_SW_1087",
+"arg": 1386,
+"kind": "toggle",
+"zone": "Right console",
+"c": [
+3.6628,
+-0.3355,
+0.5448
+],
+"size": [
+0.0222,
+0.0182
+]
+},
+{
+"name": "PTR_SW_1088",
+"arg": 1387,
+"kind": "toggle",
+"zone": "Left console",
+"c": [
+3.6628,
+0.3356,
+0.5448
+],
+"size": [
+0.0221,
+0.0167
+]
+},
+{
+"name": "PTR_SW_1089",
+"arg": 1388,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -10269,8 +16344,8 @@
 ]
 },
 {
-"name": "PTR_SW_685",
-"arg": 984,
+"name": "PTR_SW_1090",
+"arg": 1389,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -10284,8 +16359,8 @@
 ]
 },
 {
-"name": "PTR_SW_686",
-"arg": 985,
+"name": "PTR_SW_1091",
+"arg": 1390,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -10299,8 +16374,38 @@
 ]
 },
 {
-"name": "PTR_SW_687",
-"arg": 986,
+"name": "PTR_SW_1092",
+"arg": 1391,
+"kind": "toggle",
+"zone": "Left console",
+"c": [
+3.6561,
+0.3379,
+0.5452
+],
+"size": [
+0.0227,
+0.0105
+]
+},
+{
+"name": "PTR_SW_1093",
+"arg": 1392,
+"kind": "toggle",
+"zone": "Right console",
+"c": [
+3.6697,
+-0.3342,
+0.5451
+],
+"size": [
+0.0218,
+0.0136
+]
+},
+{
+"name": "PTR_SW_1094",
+"arg": 1393,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -10314,8 +16419,8 @@
 ]
 },
 {
-"name": "PTR_SW_688",
-"arg": 987,
+"name": "PTR_SW_1095",
+"arg": 1394,
 "kind": "toggle",
 "zone": "Instrument panel",
 "c": [
@@ -10329,8 +16434,23 @@
 ]
 },
 {
-"name": "PTR_SW_689",
-"arg": 988,
+"name": "PTR_SW_1096",
+"arg": 1395,
+"kind": "toggle",
+"zone": "Left console",
+"c": [
+3.6697,
+0.3343,
+0.5451
+],
+"size": [
+0.0217,
+0.0139
+]
+},
+{
+"name": "PTR_SW_1097",
+"arg": 1396,
 "kind": "knob",
 "zone": "Left console",
 "c": [
@@ -10344,8 +16464,23 @@
 ]
 },
 {
-"name": "PTR_SW_690",
-"arg": 989,
+"name": "PTR_SW_1098",
+"arg": 1397,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.6825,
+0.3454,
+-0.0588
+],
+"size": [
+0.0181,
+0.0186
+]
+},
+{
+"name": "PTR_SW_1099",
+"arg": 1398,
 "kind": "knob",
 "zone": "Instrument panel",
 "c": [
@@ -10356,6 +16491,21 @@
 "size": [
 0.0163,
 0.0352
+]
+},
+{
+"name": "PTR_SW_1100",
+"arg": 1399,
+"kind": "knob",
+"zone": "Left console",
+"c": [
+3.7503,
+0.3444,
+-0.0272
+],
+"size": [
+0.0185,
+0.0265
 ]
 }
 ]

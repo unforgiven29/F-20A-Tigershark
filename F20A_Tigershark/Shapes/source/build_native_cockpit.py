@@ -106,7 +106,7 @@ def components(n, e):
 
 # ============================================================ switches
 SW_MASK = [None]
-SW_MAX = 690                  # cockpit args 300..989
+SW_MAX = 1100                 # cockpit args 300..1399
 SW_ARG0 = 300
 SWITCHES = []                # dicts: name, arg, kind, centre (world), zone
 # parts the sim actually uses (world positions picked from the model; the nearest switch part is taken)
@@ -152,7 +152,7 @@ def build_switches(me, keepf, vlab, fp, mn, mx, ls, lt, lv, co):
     k = len(mn)
     ex = mx - mn; ctr = (mn + mx) / 2; exs = np.sort(ex, 1)[:, ::-1]
     cnt = np.bincount(fp, minlength=k)
-    cand = (exs[:, 0] > 0.0105) & (exs[:, 0] < 0.05) & (cnt >= 26) & (np.bincount(fp[keepf], minlength=k) == cnt)
+    cand = (((exs[:, 0] > 0.0105) & (cnt >= 26)) | ((exs[:, 0] > 0.0055) & (cnt >= 12))) & (exs[:, 0] < 0.05) & (np.bincount(fp[keepf], minlength=k) == cnt)
     cand &= (ctr[:, 0] > 1.65) & (ctr[:, 0] < 3.80) & (np.abs(ctr[:, 1]) < 0.66) & (ctr[:, 2] > -0.25) & (ctr[:, 2] < 1.12)
     cand &= ~((exs[:, 0] > 0.035) & (exs[:, 0] > 3.2 * exs[:, 1]))      # hoses / grips / long rods
     forced = []
@@ -191,7 +191,9 @@ def build_switches(me, keepf, vlab, fp, mn, mx, ls, lt, lv, co):
         lat = (V - c) - np.outer(h, nv); latc = lat.mean(0)
         W = 2 * np.linalg.norm(lat - latc, axis=1).max(); Lh = h.max() - h.min()
         kind = "toggle" if (Lh > 1.0 * W and Lh >= 0.010) else ("button" if Lh < 0.010 else "knob")
-        score = {"toggle": 3, "button": 2 if W >= 0.014 else 0, "knob": 1}[kind]
+        score = {"toggle": 3, "button": 2 if W >= 0.014 else (0.5 if (W >= 0.0055 and Lh >= 0.0025) else 0), "knob": 1}[kind]
+        if kind != "button" and exs[i, 0] <= 0.0105:
+            score = 0
         if i in forced:
             kind, score = "toggle", 99
         info[i] = dict(nv=nv, W=W, Lh=Lh, latc=latc, h0=h.min(), h1=h.max(), kind=kind, score=score)
@@ -244,7 +246,8 @@ def build_switches(me, keepf, vlab, fp, mn, mx, ls, lt, lv, co):
             a = np.cross(X, nv)
         a = a / np.linalg.norm(a)
         arg = SW_ARG0 + n_
-        keys = (0.0, 90.0 if kind == "knob" else 50.0)
+        wk = float(d["W"])
+        keys = (0.0, (270.0 if wk < 0.03 else (150.0 if wk < 0.045 else 90.0)) if kind == "knob" else 50.0)
         if spec is not None:
             if spec.get("arg") is not None:
                 arg = spec["arg"]
@@ -309,8 +312,11 @@ for ob in list(bpy.data.objects):
         G = np.array([3.06, 0.22]); S = np.array([3.105, 0.117]); d = S - G
         t = np.clip(((ctrp[:, [0, 2]] - G) @ d) / (d @ d), 0, 1)
         dist = np.linalg.norm(ctrp[:, [0, 2]] - (G + t[:, None] * d), axis=1)
+        cnt0 = np.bincount(fp, minlength=len(mn))
         thr_p = (dist < 0.11) & (ctrp[:, 1] > 0.33) & (ctrp[:, 1] < 0.52) & (exp.max(1) < 0.3) & ~stick_p
-        thr_p &= (exp.max(1) < 0.15) & (mx[:, 2] > 0.17) & (mx[:, 0] < 3.16)       # lever only: the quadrant plate/rails stay static
+        thr_p &= (exp.max(1) < 0.15) & (mx[:, 2] > 0.19) & (mx[:, 0] < 3.16) & (mn[:, 1] > 0.318) & (mx[:, 1] < 0.43) & (mn[:, 2] > 0.165) & (cnt0 >= 25)       # lever only: the quadrant plate/rails stay static
+        for _i in np.nonzero(thr_p)[0]:
+            print("THRPART", _i, int(cnt0[_i]), np.round(mn[_i], 3).tolist(), np.round(mx[_i], 3).tolist())
         for nm, pm in (("Stick", stick_p), ("Throttle", thr_p)):
             fm = keep & pm[fp]
             sub = me.copy(); sub.name = nm
