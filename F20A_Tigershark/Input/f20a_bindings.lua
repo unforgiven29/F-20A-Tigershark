@@ -1,0 +1,56 @@
+-- Shared F-20A HOTAS / weapons / radar bindings for the keyboard and joystick profiles.
+-- Usage (from Input/<device>/default.lua):  F20A_BIND(res, with_keys)
+local cockpit = folder .. "../../Cockpit/Scripts/"
+dofile(cockpit .. "devices.lua")
+dofile(cockpit .. "weapon_commands.lua")
+
+-- base-profile commands that would bypass the F-20A weapons system (native gun fire / pickle)
+local NATIVE_FIRE = { [84] = true, [85] = true, [350] = true, [351] = true }
+
+local function k(key, mods) return { { key = key, reformers = mods } } end
+
+function F20A_BIND(res, keys)
+    local kept = {}
+    for _, c in ipairs(res.keyCommands) do
+        if not (NATIVE_FIRE[c.down] or NATIVE_FIRE[c.up] or NATIVE_FIRE[c.pressed]) then kept[#kept + 1] = c end
+    end
+    res.keyCommands = kept
+    local W, R = devices.WEAPONS, devices.RADAR_CTL
+    local cat_w, cat_h, cat_r = _('Weapons (F-20A)'), _('HOTAS (F-20A)'), _('Radar (APG-67)')
+    local list = {
+        { k('Space'), down = WPN_CMD.TRIGGER_ON, up = WPN_CMD.TRIGGER_OFF, dev = W, name = _('Trigger (guns / missile launch)'), cat = cat_h },
+        { k('Space', { 'RAlt' }), down = WPN_CMD.RELEASE_ON, up = WPN_CMD.RELEASE_OFF, dev = W, name = _('Weapon Release Button (A/G)'), cat = cat_h },
+        { k('1', { 'LShift' }), down = WPN_CMD.AA_GUN, dev = W, name = _('A/A Weapon Select AFT - Guns'), cat = cat_h },
+        { k('2', { 'LShift' }), down = WPN_CMD.AA_SRM, dev = W, name = _('A/A Weapon Select DOWN - AIM-9'), cat = cat_h },
+        { k('3', { 'LShift' }), down = WPN_CMD.AA_MRM, dev = W, name = _('A/A Weapon Select FORWARD - Missile (AIM-7 / AIM-9)'), cat = cat_h },
+        { k('4', { 'LShift' }), down = WPN_CMD.AG_MODE, dev = W, name = _('A/G Mode Select (step station)'), cat = cat_h },
+        { k('5', { 'LShift' }), down = WPN_CMD.NAV_MODE, dev = W, name = _('NAV Master Mode'), cat = cat_h },
+        { k('C', { 'LShift' }), down = WPN_CMD.CAGE_TOGGLE, dev = W, name = _('Missile Cage / Uncage (AIM-9)'), cat = cat_h },
+        { k('S', { 'LShift' }), down = WPN_CMD.WPN_STEP, dev = W, name = _('Weapons Step (STP)'), cat = cat_w },
+        { k('A', { 'LAlt' }), down = WPN_CMD.MASTER_ARM_TOGGLE, dev = W, name = _('Master Arm SAFE / ARM'), cat = cat_w },
+        { k('J', { 'LShift' }), down = WPN_CMD.EMER_JETTISON, dev = W, name = _('Emergency Jettison'), cat = cat_w },
+        { k('Back', { 'LShift' }), down = RDR_CMD.UNDESIGNATE, dev = R, name = _('Undesignate (break lock / reject AUTO ACQ)'), cat = cat_h },
+        { k('6', { 'LShift' }), down = RDR_CMD.AUTO_ACQ, dev = R, name = _('Sensor Control - AUTO ACQ submode'), cat = cat_h },
+        { k('I', { 'LShift' }), down = RDR_CMD.POWER_CYCLE, dev = R, name = _('RDR Power OFF / STBY / OPR'), cat = cat_r },
+        { k('B', { 'LShift' }), down = RDR_CMD.BARS, dev = R, name = _('Radar Bars 1 / 2 / 4 (PB-6)'), cat = cat_r },
+        { k('Z', { 'LShift' }), down = RDR_CMD.AZ_SCAN, dev = R, name = _('Radar Azimuth Scan Width (PB-19)'), cat = cat_r },
+        { k('P', { 'LShift' }), down = RDR_CMD.PRF, dev = R, name = _('Radar PRF LO / MED / AUTO (PB-1)'), cat = cat_r },
+        { k('H', { 'LShift' }), down = RDR_CMD.HISTORY, dev = R, name = _('Radar Target History 1-4 (PB-10)'), cat = cat_r },
+        { k('V', { 'LShift' }), down = RDR_CMD.VEL_REJECT, dev = R, name = _('Radar Velocity Reject 25/55/80 (PB-2)'), cat = cat_r },
+        { k('N', { 'LShift' }), down = RDR_CMD.CHANNEL, dev = R, name = _('Radar Channel 1-4 (PB-5)'), cat = cat_r },
+        { k('D', { 'LShift' }), down = RDR_CMD.DECLUTTER, dev = R, name = _('Radar Declutter DCL (PB-17)'), cat = cat_r },
+        { k('T', { 'LShift' }), down = RDR_CMD.MODE_TWS, dev = R, name = _('Radar TWS'), cat = cat_r },
+        { k('Y', { 'LShift' }), down = RDR_CMD.MODE_VS, dev = R, name = _('Radar VS'), cat = cat_r },
+        { k('R', { 'LShift' }), down = RDR_CMD.MODE_RWS, dev = R, name = _('Radar RWS'), cat = cat_r },
+        { k('H', { 'LCtrl', 'LShift' }), down = HUD_CMD.DCL, dev = devices.INSTRUMENTS, name = _('HUD Declutter (DEP DCL)'), cat = cat_h },
+        { k('PageUp', { 'LShift' }), pressed = RDR_CMD.ELEV_UP, up = RDR_CMD.ELEV_STOP, dev = R, name = _('Antenna Elevation Up'), cat = cat_h },
+        { k('PageDown', { 'LShift' }), pressed = RDR_CMD.ELEV_DOWN, up = RDR_CMD.ELEV_STOP, dev = R, name = _('Antenna Elevation Down'), cat = cat_h },
+    }
+    for _, b in ipairs(list) do
+        local e = { down = b.down, up = b.up, pressed = b.pressed, cockpit_device_id = b.dev,
+                    value_down = 1, value_up = 0, value_pressed = 1, name = b.name, category = b.cat }
+        if keys then e.combos = b[1] end
+        res.keyCommands[#res.keyCommands + 1] = e
+    end
+    return res
+end

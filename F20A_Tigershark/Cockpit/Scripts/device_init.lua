@@ -12,18 +12,23 @@ creators[devices.INSTRUMENTS] = { "avLuaDevice", LockOn_Options.script_path .. "
 creators[devices.RADAR]       = { "avSimpleRadar", LockOn_Options.script_path .. "RADAR/apg67.lua" }
 creators[devices.CLICK]       = { "avLuaDevice", LockOn_Options.script_path .. "clickable_dev.lua" }
 creators[devices.RADAR_CTL]   = { "avLuaDevice", LockOn_Options.script_path .. "RADAR/apg67_ctl.lua" }
+creators[devices.WEAPONS]     = { "avSimpleWeaponSystem", LockOn_Options.script_path .. "Systems/weapons.lua" }
 
 -- HUD symbology is drawn on the combiner using the PNT_HUD_* connectors in Cockpit_F20A.edm
 materials = {}
 materials["HUD_GREEN"]  = { 40, 255, 110, 255 }
 materials["HUD_CLEAR"]  = { 0, 0, 0, 0 }
 -- MFD colours
+-- DDI colours: the F-20A DDIs are monochrome green CRTs (F/A-18-derived DDI, NTM 1F-20A-1 fig 1-3);
+-- every MFD material is a shade of green. "WHITE"/"YELLOW" = high-intensity green (cursors, boxes),
+-- "SKY"/"GROUND" = low-intensity green fills.
 materials["MFD_BG"]     = { 2, 8, 4, 255 }
 materials["MFD_GREEN"]  = { 60, 255, 120, 255 }
-materials["MFD_WHITE"]  = { 235, 240, 235, 255 }
-materials["MFD_YELLOW"] = { 255, 220, 40, 255 }
-materials["MFD_SKY"]    = { 20, 70, 140, 255 }
-materials["MFD_GROUND"] = { 90, 55, 25, 255 }
+materials["MFD_WHITE"]  = { 150, 255, 170, 255 }
+materials["MFD_YELLOW"] = { 150, 255, 170, 255 }
+materials["MFD_DIM"]    = { 25, 110, 55, 255 }    -- radar target history (reduced intensity)
+materials["MFD_SKY"]    = { 10, 45, 22, 255 }
+materials["MFD_GROUND"] = { 4, 22, 10, 255 }
 textures = {}
 fonts = {}
 

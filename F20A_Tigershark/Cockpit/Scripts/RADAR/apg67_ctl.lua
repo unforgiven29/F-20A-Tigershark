@@ -1,12 +1,25 @@
--- AN/APG-67 radar controller (F-20A).
--- Detection comes from the avSimpleRadar device (RADAR/apg67.lua), which publishes
--- RADAR_CONTACT_NN_{RANGE,AZIMUTH,ELEVATION,FRIENDLY,VX,VZ}. This device adds the
--- APG-67 behaviour documented by GE / Lockheed Martin:
---   * 90 s from power-on to full operation
---   * modes RWS (look-up/look-down), VS (velocity search), TWS (10 targets),
---     STT, ACM (HUD search, vertical acquisition, boresight)
---   * range scales 10 / 20 / 40 / 80 nm, +/-60 deg azimuth
--- and drives the left-MFD B-scope and the HUD target designator.
+-- AN/APG-67(V) radar controller (F-20A), implemented from NTM 1F-20A-1 (15 Jan 1984) pp 1-101..1-120.
+-- Target detection comes from ED's avSimpleRadar (RADAR/apg67.lua), which publishes
+-- RADAR_CONTACT_NN_{RANGE,AZIMUTH,ELEVATION,FRIENDLY,VX,VZ}. This device implements the APG-67 behaviour
+-- and drives the DDI radar page (MFD/page_left.lua) and the HUD.
+--
+--   power selector OFF / STBY / OPR; ~2.5 min warm-up + BIT; RF only in OPR, weight off wheels, timeout
+--     complete; initializes in RWS (p 1-101)
+--   A/A modes RWS, VS, TWS, AUTO ACQ (super search, vertical acquisition, boresight), STT (pp 1-108..1-117)
+--   range 5/10/20/40/80 nm, PB-11 doubles / PB-12 halves, wrapping (p 1-103)
+--   azimuth scan 20/60/120 deg (RWS, VS), 20/40/80 deg (TWS, bars automatic 4/2/1) (p 1-102)
+--   bars 1/2/4 (RWS, VS); antenna elevation +/-60 deg (p 1-102, 1-91)
+--   PRF LO/MED/AUTO in RWS; VS high PRF; TWS medium only; AUTO ACQ medium (p 1-102, 1-116)
+--   target history 1-4 (RWS), velocity reject 25/55/80 kt (RWS, AUTO ACQ), channel 1-4, declutter
+--   TWS: up to 10 targets ranked by time to intercept, 8 shown with aspect pointers to the nearest 45 deg,
+--     priority 1 = launch/steering target, designate -> priority 1, designate P1 -> STT, RSET
+--   AUTO ACQ: medium PRF, auto lock-on within 10 nm (5 nm vertical acquisition); boresight 0 deg az /
+--     -2 deg el, 7 x 4.5 deg; super search 20 deg circle (HUD FOV); vertical acq +/-4 deg az, 0..+60 deg el
+--   STT: lost track -> 4 s memory (predicted position), re-acquisition search, then previous search mode
+-- Weapon select requests (Systems/weapons.lua): guns -> AUTO ACQ, AIM-9 -> RWS 20 nm, FORWARD -> RWS 40 nm.
+dofile(LockOn_Options.script_path .. "devices.lua")
+dofile(LockOn_Options.script_path .. "weapon_commands.lua")
+
 local dev = GetSelf()
 local DT = 0.05
 make_default_activity(DT)
@@ -14,237 +27,470 @@ local sensor = get_base_data()
 
 local NM = 1852.0
 local MS_TO_KT = 1.943844
+local DEG = math.pi / 180
 local MAX_CONTACTS = 15
-local MAX_TWS = 10
-local WARMUP_S = 90
-local RANGES = { 10, 20, 40, 80 }
+local WARMUP_S = 150                      -- "approximately 2-1/2 minutes" (p 1-101)
+local RANGES = { 5, 10, 20, 40, 80 }
+local AZ_STD = { 20, 60, 120 }            -- RWS / VS scan widths
+local AZ_TWS = { 20, 40, 80 }             -- TWS scan widths ...
+local BARS_TWS = { 4, 2, 1 }              -- ... and their automatic bar counts
+local BARS = { 1, 2, 4 }
+local VREJ = { 25, 55, 80 }
+local BAR_DEG = 3.5                       -- elevation spacing per bar (ESTIMATE)
+local VS_SCALE_KT = 1200                  -- VS display closing-velocity scale (ESTIMATE)
 
--- ---------------------------------------------------------------- commands (DCS iCommand ids)
-local CMD = {
+-- ---------------------------------------------------------------- commands
+local CMD = {   -- DCS iCommand ids (keyboard/joystick bindings in Input/)
     POWER = 86, LEFT = 88, RIGHT = 89, UP = 90, DOWN = 91, STOP = 235,
     LOCK = 100, NEXT = 102, RANGE_DN = 103, RANGE_UP = 104,
     NAV = 105, BVR = 106, VS = 107, BORE = 108, HELMET = 109, MODE_CYCLE = 285,
 }
 for _, c in pairs(CMD) do dev:listen_command(c) end
+for _, c in pairs(RDR_CMD) do dev:listen_command(c) end
 
 -- ---------------------------------------------------------------- state
 local st = {
-    power = false, warm = 0.0,           -- warm-up seconds since power-on
-    mode = "RWS",                        -- RWS, VS, TWS, ACM_HUD, ACM_VA, ACM_BORE
-    range_i = 2,
-    tdc_x = 0.0, tdc_y = 0.35,           -- cursor: x = azimuth (-1..1 of 60 deg), y = range fraction
-    slew_x = 0.0, slew_y = 0.0,
-    lock = nil,                          -- { az, el, range, t_seen, prev_range, closure }
-    acm_timer = 0.0,
-    t = 0.0,
+    power = "OFF", warm = 0.0,
+    mode = "RWS", prev = "RWS", acq = "SS",
+    range_i = 4,                          -- 40 nm
+    az_i = 3, bars_i = 3, tws_az_i = 2,   -- RWS 120 deg / 4 bar; TWS 40 deg
+    prf = "AUTO", hist = 1, vr_i = 1, chan = 1, dcl = false,
+    elev = 0.0, elev_rate = 0.0,          -- antenna elevation (rad), +/-60 deg
+    scan_center = 0.0,                    -- azimuth scan centre (rad), movable at 20/60 deg widths
+    tdc_x = 0.0, tdc_y = 0.5, slew_x = 0.0, slew_y = 0.0,
+    lock = nil,                           -- { az, el, r, vc, t_seen, vx, vz, from }
+    coast = 0.0,                          -- STT memory timer
+    reacq = 0.0,                          -- re-acquisition search timer
+    tws_p1 = nil,                         -- designated priority-1 contact key
+    t = 0.0, sweep = 0.0, sweep_dir = 1,
+    req_n = 0,
 }
+local prev_contacts = {}                  -- for closure and target history
+local history = {}                        -- [slot] = { {x,y}, ... } most recent first
 
 -- ---------------------------------------------------------------- parameters
 local function p(n) return get_param_handle(n) end
 local P = {
     power = p("APG67_POWER"),
-    mode = p("RDR_MODE"),           -- 0 off, 1 warm, 2 RWS, 3 VS, 4 TWS, 5 STT, 6 ACM HUD, 7 ACM VA, 8 ACM BORE
-    range = p("RDR_RANGE"),
-    warm = p("RDR_WARM"),
-    tdc_x = p("RDR_TDC_X"), tdc_y = p("RDR_TDC_Y"),
-    scan = p("RDR_SCAN_X"),
-    stt_v = p("RDR_STT_V"), stt_rng = p("RDR_STT_RNG"), stt_vc = p("RDR_STT_VC"),
-    stt_asp = p("RDR_STT_ASP"), stt_alt = p("RDR_STT_ALT"), stt_hdg = p("RDR_STT_HDG"),
-    stt_x = p("RDR_STT_X"), stt_y = p("RDR_STT_Y"),
+    mode = p("RDR_MODE"), range = p("RDR_RANGE"), warm = p("RDR_WARM"),
+    bars = p("RDR_BARS"), azw = p("RDR_AZW"), prf = p("RDR_PRF"), hist = p("RDR_HIST"), vr = p("RDR_VR"),
+    chan = p("RDR_CHAN"), dcl = p("RDR_DCL"), elev = p("RDR_ELEV"), scan = p("RDR_SCAN_X"),
+    scan_l = p("RDR_SCAN_L"), scan_r = p("RDR_SCAN_R"),
+    tdc_x = p("RDR_TDC_X"), tdc_y = p("RDR_TDC_Y"), cur_top = p("RDR_CUR_TOP"), cur_bot = p("RDR_CUR_BOT"),
+    own_tas = p("RDR_OWN_TAS"), own_m = p("RDR_OWN_M"), own_alt = p("RDR_OWN_ALT"), own_hdg = p("RDR_OWN_HDG"),
+    stt_v = p("RDR_STT_V"), stt_rng = p("RDR_STT_RNG"), stt_vc = p("RDR_STT_VC"), stt_asp = p("RDR_STT_ASP"),
+    stt_alt = p("RDR_STT_ALT"), stt_hdg = p("RDR_STT_HDG"), stt_x = p("RDR_STT_X"), stt_y = p("RDR_STT_Y"),
+    stt_az = p("RDR_STT_AZ"), stt_el = p("RDR_STT_EL"), stt_mem = p("RDR_STT_MEM"), stt_m = p("RDR_STT_M"),
+    p1_v = p("RDR_P1_V"), p1_x = p("RDR_P1_X"), p1_y = p("RDR_P1_Y"), p1_m = p("RDR_P1_M"), p1_alt = p("RDR_P1_ALT"),
     hud_td_v = p("HUD_TD_V"), hud_td_x = p("HUD_TD_X"), hud_td_y = p("HUD_TD_Y"),
     hud_rng = p("HUD_TGT_RNG"), hud_vc = p("HUD_TGT_VC"), hud_acm = p("HUD_ACM"),
-    -- avSimpleRadar inputs
+    req = p("RDR_REQ"), req_n = p("RDR_REQ_N"),
+    -- avSimpleRadar inputs / outputs
     tdc_azi = p("RADAR_TDC_AZIMUTH"), tdc_range = p("RADAR_TDC_RANGE"),
     sz_el = p("SCAN_ZONE_ORIGIN_ELEVATION"), sz_az = p("SCAN_ZONE_ORIGIN_AZIMUTH"),
+    sz_vol_az = p("SCAN_ZONE_VOLUME_AZIMUTH"), sz_vol_el = p("SCAN_ZONE_VOLUME_ELEVATION"),
+    nat_stt_rng = p("RADAR_STT_RANGE"), nat_stt_az = p("RADAR_STT_AZIMUTH"), nat_stt_el = p("RADAR_STT_ELEVATION"),
 }
 local C, OUT = {}, {}
 for i = 1, MAX_CONTACTS do
     local k = string.format("_%02d_", i)
     C[i] = { rng = p("RADAR_CONTACT" .. k .. "RANGE"), az = p("RADAR_CONTACT" .. k .. "AZIMUTH"),
              el = p("RADAR_CONTACT" .. k .. "ELEVATION"), fr = p("RADAR_CONTACT" .. k .. "FRIENDLY"),
-             vx = p("RADAR_CONTACT" .. k .. "VX"), vz = p("RADAR_CONTACT" .. k .. "VZ"), prev = 0 }
+             vx = p("RADAR_CONTACT" .. k .. "VX"), vz = p("RADAR_CONTACT" .. k .. "VZ") }
     local o = string.format("RDR_C%02d_", i)
-    OUT[i] = { x = p(o .. "X"), y = p(o .. "Y"), v = p(o .. "V"), trend = p(o .. "TREND"), tv = p(o .. "TV") }
+    OUT[i] = { x = p(o .. "X"), y = p(o .. "Y"), v = p(o .. "V"), trend = p(o .. "TREND"), tv = p(o .. "TV"),
+               pri = p(o .. "PRI"), h = {} }
+    for h = 1, 3 do OUT[i].h[h] = { x = p(o .. "H" .. h .. "X"), y = p(o .. "H" .. h .. "Y"), v = p(o .. "H" .. h .. "V") } end
 end
 
 local function clamp(v, lo, hi) if v < lo then return lo elseif v > hi then return hi end return v end
-local MODE_ID = { RWS = 2, VS = 3, TWS = 4, ACM_HUD = 6, ACM_VA = 7, ACM_BORE = 8 }
+local function wrap_pi(a) return (a + math.pi) % (2 * math.pi) - math.pi end
+local function scale_nm() return RANGES[st.range_i] end
 local function scale_m() return RANGES[st.range_i] * NM end
+local function radiating() return st.power == "OPR" and st.warm >= WARMUP_S and not st.on_ground end
+local function is_search(m) return m == "RWS" or m == "VS" or m == "TWS" end
+local function az_width()
+    if st.mode == "TWS" then return AZ_TWS[st.tws_az_i] end
+    return AZ_STD[st.az_i]
+end
+local function bars()
+    if st.mode == "TWS" then return BARS_TWS[st.tws_az_i] end
+    return BARS[st.bars_i]
+end
+local function eff_prf()
+    if st.mode == "VS" then return "HI" end
+    if st.mode == "TWS" or st.mode == "AACQ" or st.mode == "STT" then return "MED" end
+    if st.prf == "AUTO" then return (st.elev < -1 * DEG) and "MED" or "LO" end   -- MC choice (ESTIMATE)
+    return st.prf
+end
+
+local function set_mode(m)
+    if m ~= st.mode then
+        if is_search(st.mode) or st.mode == "AACQ" then st.prev = st.mode end
+        st.mode = m
+    end
+    if m ~= "STT" then st.lock = nil; st.coast = 0; st.reacq = 0 end
+    if m == "AACQ" then st.range_i = 2 end   -- 10 nm presentation
+end
+
+local function break_lock()
+    st.lock = nil; st.coast = 0; st.reacq = 0
+    st.mode = st.prev or "RWS"
+end
 
 -- ---------------------------------------------------------------- commands
 function SetCommand(command, value)
+    -- power: legacy toggle steps OFF -> OPR (through warm-up) -> OFF; selector cycles OFF/STBY/OPR
     if command == CMD.POWER then
-        st.power = not st.power
-        if st.power then st.warm = 0 else st.lock = nil end
+        if st.power == "OFF" then st.power = "OPR"; st.warm = 0 else st.power = "OFF"; st.lock = nil end
+    elseif command == RDR_CMD.POWER_CYCLE then
+        if st.power == "OFF" then st.power = "STBY"; st.warm = 0
+        elseif st.power == "STBY" then st.power = "OPR"
+        else st.power = "OFF"; st.lock = nil end
     elseif command == CMD.LEFT then st.slew_x = -1
     elseif command == CMD.RIGHT then st.slew_x = 1
     elseif command == CMD.UP then st.slew_y = 1
     elseif command == CMD.DOWN then st.slew_y = -1
     elseif command == CMD.STOP then st.slew_x, st.slew_y = 0, 0
-    elseif command == CMD.RANGE_DN then st.range_i = math.max(1, st.range_i - 1)
-    elseif command == CMD.RANGE_UP then st.range_i = math.min(#RANGES, st.range_i + 1)
-    elseif command == CMD.BVR or command == CMD.NAV then st.mode = "RWS"; st.lock = nil
+    -- PB-11 range increase (doubles, 80 wraps to 5) / PB-12 range decrease (halves, 5 wraps to 80)
+    elseif command == CMD.RANGE_UP then st.range_i = (st.range_i % #RANGES) + 1
+    elseif command == CMD.RANGE_DN then st.range_i = ((st.range_i - 2) % #RANGES) + 1
+    elseif command == CMD.BVR or command == CMD.NAV or command == RDR_CMD.MODE_RWS then set_mode("RWS")
+    elseif command == RDR_CMD.MODE_TWS then set_mode("TWS")
+    elseif command == RDR_CMD.MODE_VS then set_mode("VS")
     elseif command == CMD.MODE_CYCLE then
-        st.mode = (st.mode == "RWS") and "TWS" or ((st.mode == "TWS") and "VS" or "RWS")
-        st.lock = nil
-    elseif command == CMD.VS then st.mode = "ACM_VA"; st.lock = nil; st.range_i = 1
-    elseif command == CMD.BORE then st.mode = "ACM_BORE"; st.lock = nil; st.range_i = 1
-    elseif command == CMD.HELMET then st.mode = "ACM_HUD"; st.lock = nil; st.range_i = 1
+        set_mode((st.mode == "RWS") and "TWS" or ((st.mode == "TWS") and "VS" or "RWS"))
+    -- sensor control switch (A/A): FWD boresight, L/R super search, AFT vertical acquisition.
+    -- Reselecting AUTO ACQ while in STT rejects the target and restarts the search (p 1-116).
+    elseif command == CMD.BORE then st.acq = "BST"; set_mode("AACQ")
+    elseif command == CMD.HELMET then st.acq = "SS"; set_mode("AACQ")
+    elseif command == CMD.VS then st.acq = "VA"; set_mode("AACQ")
+    elseif command == RDR_CMD.AUTO_ACQ then
+        st.acq = ({ SS = "VA", VA = "BST", BST = "SS" })[st.acq] or "SS"; set_mode("AACQ")
     elseif command == CMD.LOCK then
-        if st.lock then st.lock = nil else st.want_lock = true end
-    elseif command == CMD.NEXT then
-        st.next_target = true
+        if st.lock then break_lock() else st.want_lock = true end
+    elseif command == RDR_CMD.UNDESIGNATE then
+        if st.lock or st.mode == "AACQ" then break_lock() end
+    elseif command == CMD.NEXT then st.next_target = true
+    elseif command == RDR_CMD.BARS then
+        if st.mode == "RWS" or st.mode == "VS" then st.bars_i = (st.bars_i % #BARS) + 1 end
+    elseif command == RDR_CMD.AZ_SCAN then
+        if st.mode == "TWS" then st.tws_az_i = (st.tws_az_i % #AZ_TWS) + 1
+        else st.az_i = (st.az_i % #AZ_STD) + 1 end
+    elseif command == RDR_CMD.PRF then
+        if st.mode == "RWS" then st.prf = ({ LO = "MED", MED = "AUTO", AUTO = "LO" })[st.prf] end
+    elseif command == RDR_CMD.HISTORY then
+        if st.mode == "RWS" then st.hist = (st.hist % 4) + 1 end
+    elseif command == RDR_CMD.VEL_REJECT then st.vr_i = (st.vr_i % #VREJ) + 1
+    elseif command == RDR_CMD.CHANNEL then
+        -- channel may not be changed in TWS (or MAP/SEA); in RWS the PRF must be LO (p 1-102)
+        if st.mode == "VS" or (st.mode == "RWS" and st.prf == "LO") then st.chan = (st.chan % 4) + 1 end
+    elseif command == RDR_CMD.DECLUTTER then st.dcl = not st.dcl
+    elseif command == RDR_CMD.ELEV_UP then st.elev_rate = 1
+    elseif command == RDR_CMD.ELEV_DOWN then st.elev_rate = -1
+    elseif command == RDR_CMD.ELEV_STOP then st.elev_rate = 0
     end
 end
 
--- ---------------------------------------------------------------- helpers
-local function contacts_now()
+-- ---------------------------------------------------------------- contacts
+local function read_contacts()
     local list = {}
     for i = 1, MAX_CONTACTS do
         local r = C[i].rng:get()
         if r and r > 1 then
-            list[#list + 1] = { i = i, r = r, az = C[i].az:get(), el = C[i].el:get(), fr = C[i].fr:get(),
-                                vx = C[i].vx:get(), vz = C[i].vz:get() }
+            list[#list + 1] = { i = i, r = r, az = C[i].az:get() or 0, el = C[i].el:get() or 0, fr = C[i].fr:get() or 0,
+                                vx = C[i].vx:get() or 0, vz = C[i].vz:get() or 0 }
         end
     end
+    -- closure from range rate, associated with the previous frame by slot then by nearest position
+    for _, c in ipairs(list) do
+        local pr = prev_contacts[c.i]
+        if not pr or math.abs(pr.r - c.r) > 600 or math.abs(pr.az - c.az) > 4 * DEG then
+            pr = nil
+            for _, q in pairs(prev_contacts) do
+                if math.abs(q.r - c.r) < 600 and math.abs(q.az - c.az) < 4 * DEG then pr = q; break end
+            end
+        end
+        local vc = pr and (pr.r - c.r) / DT or 0
+        c.vc = pr and (pr.vc + (vc - pr.vc) * 0.15) or vc
+        c.gs = math.sqrt(c.vx * c.vx + c.vz * c.vz) * MS_TO_KT
+    end
+    prev_contacts = {}
+    for _, c in ipairs(list) do prev_contacts[c.i] = { r = c.r, az = c.az, vc = c.vc } end
     return list
 end
 
-local function closure_of(i, r)
-    local prev = C[i].prev
-    C[i].prev = r
-    if prev and prev > 0 then return (prev - r) / DT end
-    return 0
+-- is the contact inside the current scan volume, PRF and velocity filters?
+local function detectable(c, own_alt_m, pitch)
+    local half_el = (bars() * BAR_DEG) / 2 * DEG + 1.75 * DEG
+    local prf = eff_prf()
+    if st.mode == "AACQ" then
+        if st.acq == "BST" then
+            return c.r < 10 * NM and math.abs(c.az) < 2.25 * DEG and math.abs(c.el + 2 * DEG) < 3.5 * DEG
+        elseif st.acq == "SS" then
+            return c.r < 10 * NM and (c.az * c.az + c.el * c.el) < (10 * DEG) ^ 2
+        else
+            return c.r < 5 * NM and math.abs(c.az) < 4 * DEG and c.el > -1 * DEG and c.el < 60 * DEG
+        end
+    end
+    local half_az = az_width() / 2 * DEG
+    if math.abs(wrap_pi(c.az - st.scan_center)) > half_az then return false end
+    if math.abs(c.el - st.elev) > half_el then return false end
+    -- look-down: target below own altitude against the ground
+    local tgt_alt = own_alt_m + c.r * math.sin(c.el + pitch)
+    local look_down = (c.el + pitch) < -1 * DEG and tgt_alt < own_alt_m
+    if prf == "LO" and look_down then
+        -- low PRF: main-beam clutter; head-on targets still visible by their doppler (closure > ground speed)
+        if c.vc < 150 then return false end
+    end
+    if prf == "HI" and c.vc <= 0 then return false end              -- VS: closing targets only
+    if prf == "MED" and c.r > 0.85 * 80 * NM then return false end   -- medium PRF range (ESTIMATE)
+    if (st.mode == "RWS") and c.gs < VREJ[st.vr_i] then return false end
+    return true
 end
 
-local function acquire(c)
-    st.lock = { az = c.az, el = c.el, range = c.r, t_seen = st.t, prev_range = c.r, closure = 0, vx = c.vx, vz = c.vz }
+local function to_screen(c)
+    local x = clamp(c.az / (60 * DEG), -1, 1)
+    local y
+    if st.mode == "VS" then y = clamp(c.vc * MS_TO_KT / VS_SCALE_KT, 0, 1)
+    else y = clamp(c.r / scale_m(), 0, 1) end
+    return x, y
 end
 
--- ACM acquisition volumes (azimuth/elevation relative to the boresight, radians) and 10 nm range
-local ACM_VOL = {
-    ACM_HUD = { az = math.rad(10), el_lo = math.rad(-10), el_hi = math.rad(10) },     -- HUD field of view
-    ACM_VA = { az = math.rad(5), el_lo = math.rad(-5), el_hi = math.rad(55) },        -- vertical acquisition
-    ACM_BORE = { az = math.rad(3), el_lo = math.rad(-3), el_hi = math.rad(3) },       -- boresight
-}
+local function acquire(c, from)
+    st.lock = { az = c.az, el = c.el, r = c.r, vc = c.vc or 0, t_seen = st.t, vx = c.vx, vz = c.vz, from = from }
+    st.coast = 0; st.reacq = 0
+    if st.mode ~= "STT" then st.prev = st.mode end
+    st.mode = "STT"
+end
+
+local function tti(c)   -- time to intercept used for TWS priority (closing targets first)
+    if (c.vc or 0) > 5 then return c.r / c.vc end
+    return 1e6 + c.r
+end
 
 -- ---------------------------------------------------------------- update
+local req_seen = 0
 function update()
     st.t = st.t + DT
-    if st.power then st.warm = math.min(WARMUP_S, st.warm + DT) end
-    local ready = st.power and st.warm >= WARMUP_S
+    local wow = sensor.getWOW_LeftMainLandingGear and sensor.getWOW_LeftMainLandingGear() or 0
+    st.on_ground = (wow or 0) > 0
+    if st.power ~= "OFF" then st.warm = math.min(WARMUP_S, st.warm + DT) else st.warm = 0 end
+    local ready = radiating()
     P.power:set(ready and 1 or 0)
-    P.warm:set(st.power and (WARMUP_S - st.warm) or 0)
-    P.range:set(RANGES[st.range_i])
+    P.warm:set(st.power ~= "OFF" and (WARMUP_S - st.warm) or 0)
 
-    -- cursor slew (about 1 screen per 2 s)
-    st.tdc_x = clamp(st.tdc_x + st.slew_x * 0.5 * DT * 2, -1, 1)
-    st.tdc_y = clamp(st.tdc_y + st.slew_y * 0.5 * DT * 2, 0, 1)
+    -- weapon-select radar requests (p 1-92): guns -> AUTO ACQ, AIM-9 -> RWS 20 nm, FORWARD -> RWS 40 nm
+    local rn = P.req_n:get() or 0
+    if rn ~= req_seen then
+        req_seen = rn
+        local r = P.req:get()
+        if st.mode ~= "STT" then
+            if r == 1 then st.acq = "SS"; set_mode("AACQ")
+            elseif r == 2 then set_mode("RWS"); st.range_i = 3
+            elseif r == 3 then set_mode("RWS"); st.range_i = 4 end
+        end
+    end
+
+    -- antenna elevation control: +/-60 deg, ~30 deg/s (rate ESTIMATE)
+    st.elev = clamp(st.elev + st.elev_rate * 30 * DEG * DT, -60 * DEG, 60 * DEG)
+
+    -- cursor slew (about one display width per 2 s)
+    st.tdc_x = clamp(st.tdc_x + st.slew_x * DT, -1, 1)
+    st.tdc_y = clamp(st.tdc_y + st.slew_y * DT, 0, 1)
+    -- 20 and 60 deg scans: the scan centre follows the cursor (p 1-102)
+    local w = az_width()
+    if w <= 60 and st.mode ~= "TWS" or (st.mode == "TWS" and w <= 40) then
+        st.scan_center = clamp(st.tdc_x * 60 * DEG, (-60 + w / 2) * DEG, (60 - w / 2) * DEG)
+    else st.scan_center = 0 end
+
+    -- antenna sweep marker (60 deg/s, ESTIMATE); avSimpleRadar scan volume follows the selection
+    local half = w / 2
+    st.sweep = st.sweep + st.sweep_dir * 60 * DT
+    if st.sweep > half then st.sweep = half; st.sweep_dir = -1 elseif st.sweep < -half then st.sweep = -half; st.sweep_dir = 1 end
+    local scan_c_deg = st.scan_center / DEG
+    P.scan:set(clamp((scan_c_deg + st.sweep) / 60, -1, 1))
+    P.scan_l:set(clamp((scan_c_deg - half) / 60, -1, 1)); P.scan_r:set(clamp((scan_c_deg + half) / 60, -1, 1))
     P.tdc_x:set(st.tdc_x); P.tdc_y:set(st.tdc_y)
-    P.tdc_azi:set(st.tdc_x * math.rad(60)); P.tdc_range:set(st.tdc_y * scale_m())
-    -- antenna scan position marker (+/-60 deg bar, ~2 s per frame)
-    local ph = (st.t % 4.0) / 4.0
-    P.scan:set(ph < 0.5 and (-1 + 4 * ph) or (3 - 4 * ph))
+    P.tdc_azi:set(st.tdc_x * 60 * DEG); P.tdc_range:set(st.tdc_y * scale_m())
+    P.sz_az:set(st.scan_center); P.sz_el:set(st.elev)
+    P.sz_vol_az:set(w * DEG); P.sz_vol_el:set(bars() * BAR_DEG * DEG)
 
-    local list = ready and contacts_now() or {}
+    local list = ready and read_contacts() or {}
     local pitch = sensor.getPitch and sensor.getPitch() or 0
-    local own_alt_ft = (sensor.getBarometricAltitude and sensor.getBarometricAltitude() or 0) * 3.28084
+    local own_alt_m = sensor.getBarometricAltitude and sensor.getBarometricAltitude() or 0
     local own_hdg = sensor.getHeading and sensor.getHeading() or 0
+    local vis = {}
+    for _, c in ipairs(list) do if st.mode == "STT" or detectable(c, own_alt_m, pitch) then vis[#vis + 1] = c end end
 
-    -- ---- designation / lock (STT)
-    if ready and st.want_lock and not st.lock then
-        local best, bd = nil, 0.15
-        for _, c in ipairs(list) do
-            local x = clamp(c.az / math.rad(60), -1, 1)
-            local y = c.r / scale_m()
-            local d = math.sqrt((x - st.tdc_x) ^ 2 + (y - st.tdc_y) ^ 2)
-            if d < bd then best, bd = c, d end
-        end
-        if best then acquire(best) end
-    end
-    st.want_lock = false
-    -- ACM: automatic acquisition of the first target inside the volume within 10 nm
-    if ready and not st.lock and ACM_VOL[st.mode] then
-        local v = ACM_VOL[st.mode]
-        for _, c in ipairs(list) do
-            if c.r < 10 * NM and math.abs(c.az) < v.az and c.el > v.el_lo and c.el < v.el_hi then acquire(c); break end
-        end
-    end
-    -- track the locked target: nearest contact to the last known position
-    if st.lock then
-        local best, bd = nil, 1e9
-        for _, c in ipairs(list) do
-            local d = math.abs(c.r - st.lock.range) / 500 + math.abs(c.az - st.lock.az) / math.rad(3) + math.abs(c.el - st.lock.el) / math.rad(3)
-            if d < bd then best, bd = c, d end
-        end
-        if best and bd < 6 then
-            local vc = (st.lock.range - best.r) / DT
-            st.lock.closure = st.lock.closure + (vc - st.lock.closure) * 0.1
-            st.lock.az, st.lock.el, st.lock.range, st.lock.t_seen = best.az, best.el, best.r, st.t
-            st.lock.vx, st.lock.vz = best.vx, best.vz
-        elseif st.t - st.lock.t_seen > 2.0 then
-            st.lock = nil                                -- track lost
-        end
-        if st.next_target and #list > 1 then            -- step to the next contact
-            table.sort(list, function(a, b) return a.r < b.r end)
-            for _, c in ipairs(list) do if c.r > st.lock.range + 200 then acquire(c); break end end
-        end
-    end
-    st.next_target = false
-    if not ready then st.lock = nil end
-
-    -- ---- mode parameter
-    local mode_id = 0
-    if st.power and not ready then mode_id = 1
-    elseif ready then mode_id = st.lock and 5 or MODE_ID[st.mode] end
-    P.mode:set(mode_id)
-    P.hud_acm:set((ready and not st.lock and ACM_VOL[st.mode]) and (mode_id - 5) or 0)
-
-    -- ---- B-scope contacts
-    local shown = 0
-    for i = 1, MAX_CONTACTS do OUT[i].v:set(0); OUT[i].tv:set(0) end
-    if ready and not ACM_VOL[st.mode] or (ready and st.lock) then
-        for _, c in ipairs(list) do
-            local vc = closure_of(c.i, c.r)
-            local show = c.r <= scale_m()
-            if st.mode == "VS" and not st.lock then show = show and vc > 0 end   -- velocity search: closing targets only
-            if st.mode == "TWS" and shown >= MAX_TWS then show = false end
-            if show then
-                shown = shown + 1
-                local o = OUT[c.i]
-                o.x:set(clamp(c.az / math.rad(60), -1, 1))
-                o.y:set(clamp(c.r / scale_m(), 0, 1))
-                o.v:set(1)
-                if st.mode == "TWS" then
-                    local tgt_hdg = math.atan2(c.vz, c.vx)
-                    o.trend:set(-(tgt_hdg - own_hdg))
-                    o.tv:set(1)
-                end
+    -- ---- TWS priority (time to intercept), designated target forced to priority 1
+    if st.mode == "TWS" then
+        table.sort(vis, function(a, b) return tti(a) < tti(b) end)
+        while #vis > 10 do table.remove(vis) end
+        if st.tws_p1 then
+            for k, c in ipairs(vis) do
+                if c.i == st.tws_p1 then table.remove(vis, k); table.insert(vis, 1, c); break end
             end
         end
     end
 
-    -- ---- STT data
-    if st.lock then
+    -- ---- manual acquisition (RWS, VS, TWS): cursor over a target + TDC
+    if ready and st.want_lock and is_search(st.mode) then
+        local best, bd = nil, 0.12
+        for _, c in ipairs(vis) do
+            local x, y = to_screen(c)
+            local d = math.sqrt((x - st.tdc_x) ^ 2 + (y - st.tdc_y) ^ 2)
+            if d < bd then best, bd = c, d end
+        end
+        if best then
+            if st.mode == "TWS" and vis[1] ~= best then st.tws_p1 = best.i    -- first designation: priority 1
+            else acquire(best, st.mode) end
+        end
+    end
+    st.want_lock = false
+    -- ---- AUTO ACQ: automatic lock-on to the first target in the volume
+    if ready and st.mode == "AACQ" then
+        table.sort(vis, function(a, b) return a.r < b.r end)
+        if vis[1] then acquire(vis[1], "AACQ") end
+    end
+
+    -- ---- STT tracking, 4 s memory, re-acquisition, return to search
+    if st.mode == "STT" and st.lock then
+        local L = st.lock
+        local best, bd = nil, 1e9
+        for _, c in ipairs(list) do
+            local d = math.abs(c.r - L.r) / 500 + math.abs(wrap_pi(c.az - L.az)) / (3 * DEG) + math.abs(c.el - L.el) / (3 * DEG)
+            if d < bd then best, bd = c, d end
+        end
+        if best and bd < 6 then
+            L.vc = L.vc + ((best.vc or 0) - L.vc) * 0.2
+            L.az, L.el, L.r, L.t_seen, L.vx, L.vz = best.az, best.el, best.r, st.t, best.vx, best.vz
+            st.coast = 0; st.reacq = 0
+        else
+            st.coast = st.coast + DT
+            L.r = math.max(0, L.r - L.vc * DT)          -- predicted position
+            if st.coast > 4.0 then
+                st.reacq = st.reacq + DT
+                if st.reacq > 3.0 then break_lock() end   -- re-acquisition time (ESTIMATE)
+            end
+        end
+        -- avSimpleRadar's own track, when it has one, is the authoritative missile-guidance track
+        local nr = P.nat_stt_rng:get() or 0
+        if nr > 1 and st.lock then
+            st.lock.r = nr; st.lock.az = P.nat_stt_az:get() or st.lock.az; st.lock.el = P.nat_stt_el:get() or st.lock.el
+        end
+        if st.next_target and st.lock and #vis > 1 then
+            table.sort(vis, function(a, b) return a.r < b.r end)
+            for _, c in ipairs(vis) do if c.r > st.lock.r + 200 then acquire(c, st.prev); break end end
+        end
+    end
+    st.next_target = false
+    if not ready then st.lock = nil; if st.mode == "STT" then st.mode = st.prev or "RWS" end end
+    if st.mode == "STT" and not st.lock then st.mode = st.prev or "RWS" end
+
+    -- ---- mode id: 0 OFF, 1 warm-up/STBY, 2 RWS, 3 VS, 4 TWS, 5 STT, 6 AACQ SS, 7 AACQ VA, 8 AACQ BST
+    local mode_id = 0
+    if st.power ~= "OFF" and not ready then mode_id = 1
+    elseif ready then
+        if st.mode == "STT" then mode_id = 5
+        elseif st.mode == "AACQ" then mode_id = ({ SS = 6, VA = 7, BST = 8 })[st.acq]
+        else mode_id = ({ RWS = 2, VS = 3, TWS = 4 })[st.mode] end
+    end
+    P.mode:set(mode_id)
+    P.hud_acm:set((ready and st.mode == "AACQ") and ({ SS = 1, VA = 2, BST = 3 })[st.acq] or 0)
+    P.range:set(scale_nm()); P.bars:set(bars()); P.azw:set(w)
+    get_param_handle("RDR_RANGE_HALF"):set(scale_nm() / 2)
+    P.prf:set(({ LO = 0, MED = 1, AUTO = 2, HI = 3 })[st.mode == "RWS" and st.prf or eff_prf()])
+    P.hist:set(st.hist); P.vr:set(VREJ[st.vr_i]); P.chan:set(st.chan); P.dcl:set(st.dcl and 1 or 0)
+    P.elev:set(st.elev / DEG)
+    -- beam coverage altitudes at the cursor range (thousands of feet), shown above/below the cursor
+    local cur_r = st.tdc_y * scale_m()
+    local half_el = (bars() * BAR_DEG) / 2 * DEG
+    P.cur_top:set(math.max(0, (own_alt_m + cur_r * math.sin(st.elev + half_el + pitch)) * 3.28084 / 1000))
+    P.cur_bot:set(math.max(0, (own_alt_m + cur_r * math.sin(st.elev - half_el + pitch)) * 3.28084 / 1000))
+    P.own_tas:set((sensor.getTrueAirSpeed and sensor.getTrueAirSpeed() or 0) * MS_TO_KT)
+    P.own_m:set(sensor.getMachNumber and sensor.getMachNumber() or 0)
+    P.own_alt:set(own_alt_m * 3.28084)
+    P.own_hdg:set((math.deg(-own_hdg)) % 360)
+
+    -- ---- B-scope contacts, TWS pointers/priority, target history
+    for i = 1, MAX_CONTACTS do
+        OUT[i].v:set(0); OUT[i].tv:set(0); OUT[i].pri:set(0)
+        for h = 1, 3 do OUT[i].h[h].v:set(0) end
+    end
+    P.p1_v:set(0)
+    local show_search = ready and is_search(st.mode)
+    if show_search then
+        local n = 0
+        for rank, c in ipairs(vis) do
+            local x, y = to_screen(c)
+            local in_scale = (st.mode == "VS") or c.r <= scale_m()
+            local limit = (st.mode == "TWS") and (st.dcl and 3 or 8) or MAX_CONTACTS
+            if in_scale and n < limit then
+                n = n + 1
+                local o = OUT[c.i]
+                o.x:set(x); o.y:set(y); o.v:set(1)
+                if st.mode == "TWS" then
+                    o.pri:set(rank)
+                    local rel = wrap_pi(math.atan2(c.vz, c.vx) - (-own_hdg))
+                    o.trend:set(-math.floor(rel / (math.pi / 4) + 0.5) * (math.pi / 4))   -- nearest 45 deg
+                    o.tv:set(1)
+                    if rank == 1 then
+                        P.p1_v:set(1); P.p1_x:set(x); P.p1_y:set(y)
+                        P.p1_m:set(c.gs / MS_TO_KT / 300)       -- approx. Mach from ground speed (ESTIMATE)
+                        P.p1_alt:set((own_alt_m + c.r * math.sin(c.el + pitch)) * 3.28084 / 1000)
+                    end
+                end
+                -- target history (RWS): previous positions at reduced intensity, sampled per frame scan
+                local hst = history[c.i] or {}
+                if st.mode == "RWS" and st.hist > 1 then
+                    for h = 1, math.min(st.hist - 1, #hst) do
+                        o.h[h].x:set(hst[h][1]); o.h[h].y:set(hst[h][2]); o.h[h].v:set(1)
+                    end
+                end
+            end
+        end
+    end
+    -- history sampling every 2 s (one scan frame, ESTIMATE)
+    if math.floor(st.t / 2.0) ~= math.floor((st.t - DT) / 2.0) then
+        local new = {}
+        for _, c in ipairs(vis) do
+            local x, y = to_screen(c)
+            local hst = history[c.i] or {}
+            table.insert(hst, 1, { x, y }); while #hst > 3 do table.remove(hst) end
+            new[c.i] = hst
+        end
+        history = new
+    end
+
+    -- ---- STT outputs (also used by Systems/weapons.lua)
+    if st.mode == "STT" and st.lock then
         local L = st.lock
         local tgt_hdg = math.atan2(L.vz or 0, L.vx or 0)
-        local asp = math.deg((tgt_hdg - (own_hdg + L.az) + math.pi) % (2 * math.pi) - math.pi)   -- 0 = hot
+        local asp = math.deg(wrap_pi(tgt_hdg - (-own_hdg + L.az) + math.pi))
         P.stt_v:set(1)
-        P.stt_rng:set(L.range / NM)
-        P.stt_vc:set(L.closure * MS_TO_KT)
-        P.stt_asp:set(math.abs(180 - math.abs(asp)))
-        P.stt_alt:set((own_alt_ft + L.range * math.sin(L.el + pitch) * 3.28084) / 1000)
+        P.stt_mem:set(st.coast > 0 and 1 or 0)
+        P.stt_rng:set(L.r / NM)
+        P.stt_vc:set(L.vc * MS_TO_KT)
+        P.stt_asp:set(math.abs(asp))
+        P.stt_alt:set((own_alt_m + L.r * math.sin(L.el + pitch)) * 3.28084 / 1000)
         P.stt_hdg:set(math.deg(tgt_hdg) % 360)
-        P.stt_x:set(clamp(L.az / math.rad(60), -1, 1))
-        P.stt_y:set(clamp(L.range / scale_m(), 0, 1))
-        -- HUD target designator diamond (milliradians from the boresight, clamped to the HUD field)
+        P.stt_m:set(math.sqrt((L.vx or 0) ^ 2 + (L.vz or 0) ^ 2) / 300)
+        get_param_handle("RDR_STT_KTS"):set(math.sqrt((L.vx or 0) ^ 2 + (L.vz or 0) ^ 2) * MS_TO_KT)
+        P.stt_x:set(clamp(L.az / (60 * DEG), -1, 1))
+        P.stt_y:set(clamp(L.r / scale_m(), 0, 1))
+        P.stt_az:set(L.az); P.stt_el:set(L.el)
+        -- STT auto range: keep the target between 1/4 and 3/4 of the scale (p 1-117 "automatically selects range")
+        if L.r > 0.9 * scale_m() and st.range_i < #RANGES then st.range_i = st.range_i + 1
+        elseif L.r < 0.4 * scale_m() and st.range_i > 1 then st.range_i = st.range_i - 1 end
+        -- HUD target designator (milliradians from the boresight, clamped to the HUD field)
         P.hud_td_v:set(1)
         P.hud_td_x:set(clamp(L.az * 1000, -140, 140))
         P.hud_td_y:set(clamp(L.el * 1000, -120, 140))
-        P.hud_rng:set(L.range / NM)
-        P.hud_vc:set(L.closure * MS_TO_KT)
+        P.hud_rng:set(L.r / NM)
+        P.hud_vc:set(L.vc * MS_TO_KT)
     else
-        P.stt_v:set(0); P.hud_td_v:set(0)
+        P.stt_v:set(0); P.stt_mem:set(0); P.hud_td_v:set(0)
     end
 end
 

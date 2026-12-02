@@ -1,18 +1,62 @@
--- F-20A HUD symbology. Units: milliradians (SetScale).
--- If symbols move the wrong distance or direction in game, adjust MOVE_GAIN / ROLL_GAIN.
+-- F-20A HUD symbology, laid out from NTM 1F-20A-1 figure 1-30 (navigation mode), figure 1-69 (A/A mode:
+-- AIM-9 and gun) and pp 1-116/1-117 (AUTO ACQ coverage symbols).
+-- Units: milliradians (SetScale). Origin = aircraft boresight (pitch ladder 0 = horizon when level).
+-- Positions were scaled from the manual figures (glass outline ~430 x 440 mrad); everything is drawn inside
+-- a glass clip mask so moving symbols (ladder, heading scale, target box) never leave the combiner.
+-- Check with Tools/sim/render_hud.sh (offline renderer) after any change.
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 SetScale(MILLYRADIANS)
 
 local MOVE_GAIN = 1.0
 local ROLL_GAIN = 1.0
 local COLOR = "HUD_GREEN"
-local DEG = 17.4533   -- mrad per degree
+local DEG = 17.4533      -- mrad per degree
+local LINE_W = 1.2       -- stroke width, mrad
+local LEVEL = 9          -- clip level of the glass mask
+local TXT = 0.0085       -- text height (stringdefs, ~8.5 mrad glyphs)
 
-local LINE_W = 1.2   -- stroke width, mrad
+-- glass: x +/-212, y -215..+215 with a rounded top (fig 1-30 outline)
+local GX, GY0, GY1 = 212, -215, 215
+do
+    local v = { { -GX, GY0 }, { GX, GY0 }, { GX, GY1 - 40 } }
+    for k = 0, 8 do                      -- rounded top edge
+        local a = k / 8 * math.pi
+        v[#v + 1] = { GX * math.cos(a), GY1 - 40 + 40 * math.sin(a) }
+    end
+    v[#v + 1] = { -GX, GY1 - 40 }
+    local idx = {}
+    for i = 1, #v - 2 do idx[#idx + 1] = 0; idx[#idx + 1] = i; idx[#idx + 1] = i + 1 end
+    local m = CreateElement "ceMeshPoly"
+    m.name = "hud_glass_mask"
+    m.primitivetype = "triangles"
+    m.vertices = v
+    m.indices = idx
+    m.material = "HUD_CLEAR"
+    m.h_clip_relation = h_clip_relations.REWRITE_LEVEL
+    m.level = LEVEL
+    m.collimated = true
+    m.isvisible = true
+    Add(m)
+end
 
--- verts is a list of segment end points {a1, b1, a2, b2, ...}; each segment is drawn
--- as a thin filled quad (two triangles), which every DCS HUD renderer supports.
-local function lines(name, verts, parent, params, ctrls, pos)
+local function finish(e, parent, params, ctrls, pos)
+    e.init_pos = pos or { 0, 0, 0 }
+    e.collimated = true
+    e.isvisible = true
+    e.use_mipfilter = true
+    e.additive_alpha = true
+    e.h_clip_relation = h_clip_relations.COMPARE
+    e.level = LEVEL
+    if parent then e.parent_element = parent end
+    if params then e.element_params = params end
+    if ctrls then e.controllers = ctrls end
+    Add(e)
+    return e
+end
+
+-- verts: segment end points {a1, b1, a2, b2, ...}, drawn as thin quads
+local function lines(name, verts, parent, params, ctrls, pos, width)
+    local w = (width or LINE_W) / 2
     local e = CreateElement "ceMeshPoly"
     e.name = name
     e.primitivetype = "triangles"
@@ -22,34 +66,23 @@ local function lines(name, verts, parent, params, ctrls, pos)
         local dx, dy = b[1] - a[1], b[2] - a[2]
         local len = math.sqrt(dx * dx + dy * dy)
         if len > 0 then
-            local nx, ny = -dy / len * LINE_W / 2, dx / len * LINE_W / 2
+            local nx, ny = -dy / len * w, dx / len * w
             local base = #v
-            v[#v + 1] = { a[1] + nx, a[2] + ny }
-            v[#v + 1] = { b[1] + nx, b[2] + ny }
-            v[#v + 1] = { b[1] - nx, b[2] - ny }
-            v[#v + 1] = { a[1] - nx, a[2] - ny }
+            v[#v + 1] = { a[1] + nx, a[2] + ny }; v[#v + 1] = { b[1] + nx, b[2] + ny }
+            v[#v + 1] = { b[1] - nx, b[2] - ny }; v[#v + 1] = { a[1] - nx, a[2] - ny }
             for _, k in ipairs({ 0, 1, 2, 0, 2, 3 }) do idx[#idx + 1] = base + k end
         end
     end
     e.vertices = v
     e.indices = idx
     e.material = COLOR
-    e.init_pos = pos or { 0, 0, 0 }
-    e.collimated = true
-    e.isvisible = true
-    e.use_mipfilter = true
-    e.additive_alpha = true
-    if parent then e.parent_element = parent end
-    if params then e.element_params = params end
-    if ctrls then e.controllers = ctrls end
-    Add(e)
-    return e
+    return finish(e, parent, params, ctrls, pos)
 end
 
-local function group(name, parent, params, ctrls)
+local function group(name, parent, params, ctrls, pos)
     local e = CreateElement "ceSimple"
     e.name = name
-    e.init_pos = { 0, 0, 0 }
+    e.init_pos = pos or { 0, 0, 0 }
     e.collimated = true
     if parent then e.parent_element = parent end
     if params then e.element_params = params end
@@ -58,185 +91,247 @@ local function group(name, parent, params, ctrls)
     return e
 end
 
--- boresight / gun cross
-lines("boresight", { { -12, 0 }, { -4, 0 }, { 4, 0 }, { 12, 0 }, { 0, -12 }, { 0, -4 }, { 0, 4 }, { 0, 12 } },
-      nil, nil, nil, { 0, 60 })
-
--- pitch ladder: rotates with roll, slides with pitch
-group("roll_grp", nil, { "HUD_ROLL" }, { { "rotate_using_parameter", 0, ROLL_GAIN } })
-group("pitch_grp", "roll_grp", { "HUD_PITCH" }, { { "move_up_down_using_parameter", 0, MOVE_GAIN } })
-lines("horizon", { { -260, 0 }, { -40, 0 }, { 40, 0 }, { 260, 0 } }, "pitch_grp")
-for d = -60, 60, 5 do
-    if d ~= 0 then
-        local y = d * DEG
-        local tick = (d > 0) and -10 or 10
-        local v
-        if d > 0 then
-            v = { { -110, y }, { -35, y }, { 35, y }, { 110, y },
-                  { -110, y }, { -110, y + tick }, { 110, y }, { 110, y + tick } }
-        else  -- dashed negative bars
-            v = { { -110, y }, { -85, y }, { -65, y }, { -35, y }, { 35, y }, { 65, y }, { 85, y }, { 110, y },
-                  { -110, y }, { -110, y + tick }, { 110, y }, { 110, y + tick } }
+local function circle_segs(r, n, a0, a1, dashed, cx, cy)
+    local segs = {}
+    a0, a1 = a0 or 0, a1 or 2 * math.pi
+    cx, cy = cx or 0, cy or 0
+    for i = 0, n - 1 do
+        if not dashed or i % 2 == 0 then
+            local t1, t2 = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n
+            segs[#segs + 1] = { cx + r * math.cos(t1), cy + r * math.sin(t1) }
+            segs[#segs + 1] = { cx + r * math.cos(t2), cy + r * math.sin(t2) }
         end
-        lines("ladder_" .. d, v, "pitch_grp")
     end
+    return segs
 end
+local function box(cx, cy, hw, hh)
+    return { { cx - hw, cy - hh }, { cx + hw, cy - hh }, { cx + hw, cy - hh }, { cx + hw, cy + hh },
+             { cx + hw, cy + hh }, { cx - hw, cy + hh }, { cx - hw, cy + hh }, { cx - hw, cy - hh } }
+end
+local function vis(lo, hi) return { "parameter_in_range", 0, lo, hi } end
 
--- flight path marker (follows AoA / sideslip)
-group("fpm_y", nil, { "HUD_FPM_Y" }, { { "move_up_down_using_parameter", 0, MOVE_GAIN } })
-group("fpm_x", "fpm_y", { "HUD_FPM_X" }, { { "move_left_right_using_parameter", 0, MOVE_GAIN } })
-local circ = {}
-for i = 0, 15 do
-    local a1, a2 = i / 16 * 2 * math.pi, (i + 1) / 16 * 2 * math.pi
-    circ[#circ + 1] = { 8 * math.cos(a1), 8 * math.sin(a1) }
-    circ[#circ + 1] = { 8 * math.cos(a2), 8 * math.sin(a2) }
-end
-for _, s in ipairs({ { -8, 0, -22, 0 }, { 8, 0, 22, 0 }, { 0, 8, 0, 18 } }) do
-    circ[#circ + 1] = { s[1], s[2] }
-    circ[#circ + 1] = { s[3], s[4] }
-end
-lines("fpm", circ, "fpm_x")
-
--- numeric readouts (only if the font helper is available in this DCS version)
-if MakeFont then
-    local FONT = MakeFont({ used_DXUnicodeFontData = "font_cockpit_usa" }, { 40, 255, 110, 255 }, 50, "f20_hud_font")
-    local function text(name, param, fmt, pos, align)
-        local t = CreateElement "ceStringPoly"
-        t.name = name
-        t.material = FONT
-        t.init_pos = pos
-        t.alignment = align or "CenterCenter"
-        t.stringdefs = { 0.0075, 0.0075 * 0.75, 0, 0 }
+local FONT = MakeFont and MakeFont({ used_DXUnicodeFontData = "font_cockpit_usa" }, { 40, 255, 110, 255 }, 50, "f20_hud_font")
+local function text(name, fmt, param, pos, align, parent, size)
+    if not FONT then return end
+    local t = CreateElement "ceStringPoly"
+    t.name = name
+    t.material = FONT
+    t.alignment = align or "CenterCenter"
+    local s = size or TXT
+    t.stringdefs = { s, s * 0.75, 0, 0 }
+    if param then
         t.formats = { fmt }
         t.element_params = { param }
         t.controllers = { { "text_using_parameter", 0, 0 } }
-        t.collimated = true
-        t.use_mipfilter = true
-        t.additive_alpha = true
-        Add(t)
+    else
+        t.value = fmt
     end
-    text("ias_txt", "HUD_IAS", "%3.0f", { -150, 0 }, "RightCenter")
-    text("alt_txt", "HUD_ALT", "%5.0f", { 150, 0 }, "LeftCenter")
-    text("hdg_txt", "HUD_HDG", "%03.0f", { 0, 160 })
-    text("g_txt", "HUD_G", "G %3.1f", { -150, -70 }, "RightCenter")
-    text("mach_txt", "HUD_MACH", "M %4.2f", { -150, -110 }, "RightCenter")
-    text("aoa_txt", "HUD_AOA", "AOA %4.1f", { 150, -70 }, "LeftCenter")
-    lines("ias_box", { { -195, -12 }, { -140, -12 }, { -140, -12 }, { -140, 12 },
-                       { -140, 12 }, { -195, 12 }, { -195, 12 }, { -195, -12 } })
-    lines("alt_box", { { 140, -12 }, { 215, -12 }, { 215, -12 }, { 215, 12 },
-                       { 215, 12 }, { 140, 12 }, { 140, 12 }, { 140, -12 } })
+    finish(t, parent, nil, nil, pos)
+    if param then t.element_params = { param }; t.controllers = { { "text_using_parameter", 0, 0 } } end
+    return t
 end
 
--- heading tape across the top of the field of view (4 mrad per degree, clipped to a window)
+-- ================================================================ pitch ladder (5 deg bars, dashed below)
+group("roll_grp", nil, { "HUD_ROLL" }, { { "rotate_using_parameter", 0, ROLL_GAIN } })
+group("pitch_grp", "roll_grp", { "HUD_PITCH" }, { { "move_up_down_using_parameter", 0, MOVE_GAIN } })
+lines("horizon", { { -190, 0 }, { -30, 0 }, { 30, 0 }, { 190, 0 } }, "pitch_grp")   -- horizon bar (fig 1-30 item 7)
+for d = -85, 85, 5 do
+    if d ~= 0 then
+        local y = d * DEG
+        local tick = (d > 0) and -8 or 8
+        local v
+        if d > 0 then
+            v = { { -75, y }, { -25, y }, { 25, y }, { 75, y }, { -75, y }, { -75, y + tick }, { 75, y }, { 75, y + tick } }
+        else
+            v = { { -75, y }, { -62, y }, { -50, y }, { -37, y }, { -25, y }, { -25, y }, { 25, y }, { 37, y }, { 50, y }, { 62, y },
+                  { 75, y }, { 75, y }, { -75, y }, { -75, y + tick }, { 75, y }, { 75, y + tick } }
+            -- remove zero-length pairs
+            local w = {}
+            for i = 1, #v - 1, 2 do if v[i][1] ~= v[i + 1][1] or v[i][2] ~= v[i + 1][2] then w[#w + 1] = v[i]; w[#w + 1] = v[i + 1] end end
+            v = w
+        end
+        lines("ladder_" .. d, v, "pitch_grp")
+        text("ladder_l_" .. d, tostring(math.abs(d)), nil, { -82, y + (d > 0 and -4 or 4) }, "RightCenter", "pitch_grp")
+        text("ladder_r_" .. d, tostring(math.abs(d)), nil, { 82, y + (d > 0 and -4 or 4) }, "LeftCenter", "pitch_grp")
+    end
+end
+
+-- ================================================================ flight path vector (fig 1-30 item 11)
+group("fpm_y", nil, { "HUD_FPM_Y" }, { { "move_up_down_using_parameter", 0, MOVE_GAIN } })
+group("fpm_x", "fpm_y", { "HUD_FPM_X" }, { { "move_left_right_using_parameter", 0, MOVE_GAIN } })
 do
-    local TAPE_Y, HALF_W = 175, 70
+    local s = circle_segs(7, 16)
+    for _, q in ipairs({ { -7, 0, -19, 0 }, { 7, 0, 19, 0 }, { 0, 7, 0, 15 } }) do
+        s[#s + 1] = { q[1], q[2] }; s[#s + 1] = { q[3], q[4] }
+    end
+    lines("fpm", s, "fpm_x")
+end
+
+-- ================================================================ heading scale (fig 1-30 item 1, 10 deg per 60 mrad)
+do
+    local TAPE_Y, HALF_W = 188, 85
     local mask = CreateElement "ceMeshPoly"
     mask.name = "hdg_tape_mask"
     mask.primitivetype = "triangles"
-    mask.vertices = { { -HALF_W, TAPE_Y - 8 }, { HALF_W, TAPE_Y - 8 }, { HALF_W, TAPE_Y + 28 }, { -HALF_W, TAPE_Y + 28 } }
+    mask.vertices = { { -HALF_W, TAPE_Y - 1 }, { HALF_W, TAPE_Y - 1 }, { HALF_W, TAPE_Y + 22 }, { -HALF_W, TAPE_Y + 22 } }
     mask.indices = { 0, 1, 2, 0, 2, 3 }
     mask.material = "HUD_CLEAR"
-    mask.h_clip_relation = h_clip_relations.REWRITE_LEVEL
-    mask.level = 9
+    mask.h_clip_relation = h_clip_relations.INCREASE_IF_LEVEL
+    mask.level = LEVEL
     mask.collimated = true
     Add(mask)
-    group("hdg_tape", nil, { "HUD_HDG_TAPE" }, { { "move_left_right_using_parameter", 0, MOVE_GAIN } })
+    -- HUD_HDG_TAPE = -heading * 4 (instruments.lua); gain 1.5 -> 6 mrad per degree
+    group("hdg_tape", nil, { "HUD_HDG_TAPE" }, { { "move_left_right_using_parameter", 0, 1.5 } })
     local segs = {}
-    for deg = -40, 400, 5 do
-        local x = deg * 4
-        local h = (deg % 10 == 0) and 10 or 5
+    for deg = -30, 390, 5 do
+        local x = deg * 6
+        local h = (deg % 10 == 0) and 7 or 3.5
         segs[#segs + 1] = { x, TAPE_Y }; segs[#segs + 1] = { x, TAPE_Y + h }
     end
-    do  -- ticks as thin quads, clipped to the tape window
-        local v, idx = {}, {}
-        for i = 1, #segs - 1, 2 do
-            local a, b = segs[i], segs[i + 1]
-            local base = #v
-            v[#v + 1] = { a[1] - LINE_W / 2, a[2] }; v[#v + 1] = { b[1] - LINE_W / 2, b[2] }
-            v[#v + 1] = { b[1] + LINE_W / 2, b[2] }; v[#v + 1] = { a[1] + LINE_W / 2, a[2] }
-            for _, k in ipairs({ 0, 1, 2, 0, 2, 3 }) do idx[#idx + 1] = base + k end
-        end
-        local e = CreateElement "ceMeshPoly"
-        e.name = "hdg_tape_ticks"
-        e.primitivetype = "triangles"
-        e.vertices = v
-        e.indices = idx
-        e.material = COLOR
-        e.init_pos = { 0, 0, 0 }
-        e.collimated = true
-        e.parent_element = "hdg_tape"
-        e.h_clip_relation = h_clip_relations.COMPARE
-        e.level = 9
-        Add(e)
+    local e = lines("hdg_tape_ticks", segs, "hdg_tape")
+    e.level = LEVEL + 1
+    for deg = -30, 390, 10 do
+        local t = text("hdg_lbl_" .. deg, string.format("%03d", deg % 360), nil, { deg * 6, TAPE_Y + 15 }, "CenterCenter", "hdg_tape", 0.007)
+        if t then t.level = LEVEL + 1 end
     end
-    lines("hdg_tape_caret", { { 0, TAPE_Y - 2 }, { -5, TAPE_Y - 10 }, { 0, TAPE_Y - 2 }, { 5, TAPE_Y - 10 } })
-    if MakeFont then
-        local FONT2 = MakeFont({ used_DXUnicodeFontData = "font_cockpit_usa" }, { 40, 255, 110, 255 }, 50, "f20_hud_font2")
-        for deg = -30, 390, 30 do
-            local t = CreateElement "ceStringPoly"
-            t.name = "hdg_tape_lbl_" .. deg
-            t.material = FONT2
-            t.alignment = "CenterCenter"
-            t.stringdefs = { 0.006, 0.0045, 0, 0 }
-            t.value = string.format("%02d", (deg % 360) / 10)
-            t.init_pos = { deg * 4, TAPE_Y + 20 }
-            t.parent_element = "hdg_tape"
-            t.collimated = true
-            t.h_clip_relation = h_clip_relations.COMPARE
-            t.level = 9
-            Add(t)
-        end
-    end
+    -- heading pointer (fig 1-30 item 15) under the scale
+    lines("hdg_ptr", { { 0, TAPE_Y - 2 }, { -5, TAPE_Y - 11 }, { 0, TAPE_Y - 2 }, { 5, TAPE_Y - 11 } })
 end
 
--- ================================================================ radar (AN/APG-67) symbology
--- target designator diamond on the locked target's line of sight (HUD_TD_X/Y in mrad)
+-- ================================================================ airspeed / altitude boxes (fig 1-30 items 13, 3)
+group("dcl_boxes", nil, { "HUD_DCL" }, { vis(-0.5, 1.5) })
+lines("ias_box", box(-172, 96, 26, 10), "dcl_boxes")
+lines("alt_box", box(170, 96, 32, 10), "dcl_boxes")
+text("ias_txt", "%3.0f", "HUD_IAS", { -172, 96 }, "CenterCenter", nil, 0.0095)
+text("alt_k", "%2.0f", "HUD_ALT_K", { 168, 96 }, "RightCenter", nil, 0.0095)    -- thousands, large
+text("alt_h", "%03.0f", "HUD_ALT_H", { 169, 95 }, "LeftCenter", nil, 0.0068)     -- hundreds, small
+
+-- ================================================================ alpha / Mach / G column (fig 1-30 items 10, 9, 8)
+text("aoa_l", "a", nil, { -186, -11 }, "LeftCenter")
+text("aoa_txt", "%4.1f", "HUD_AOA", { -168, -11 }, "LeftCenter")
+group("dcl_mg", nil, { "HUD_DCL" }, { vis(-0.5, 0.5) })
+text("m_l", "M", nil, { -186, -26 }, "LeftCenter", "dcl_mg")
+text("m_txt", "%4.2f", "HUD_MACH", { -168, -26 }, "LeftCenter", "dcl_mg")
+text("g_l", "G", nil, { -186, -41 }, "LeftCenter", "dcl_mg")
+text("g_txt", "%3.1f", "HUD_G", { -168, -41 }, "LeftCenter", "dcl_mg")
+group("gmax_g", nil, { "WPN_MASTER" }, { vis(0.5, 1.5) })                   -- boxed max G in A/A (fig 1-69)
+lines("gmax_box", box(-182, -57, 6, 6), "gmax_g")
+text("gmax_l", "G", nil, { -182, -57 }, "CenterCenter", "gmax_g")
+text("gmax_txt", "%3.1f", "HUD_GMAX", { -168, -57 }, "LeftCenter", "gmax_g")
+
+-- ================================================================ navigation: waypoint range + bank scale (fig 1-30 items 4, 6, 5)
+group("nav_grp", nil, { "WPN_MASTER" }, { vis(-0.5, 0.5) })
+text("wpt_txt", "WPT %4.1f", "MFD_HOME_DIST", { 120, -40 }, "LeftCenter", "nav_grp")
+do
+    local cy, r = -100, 95                      -- bank scale arc centre / radius (marks 0, 10, 20, 30 deg)
+    local s = {}
+    for _, a in ipairs({ -30, -20, -10, 0, 10, 20, 30 }) do
+        local t = math.rad(-90 + a)
+        local l = (a % 30 == 0) and 11 or 7
+        s[#s + 1] = { r * math.cos(t), cy + r * math.sin(t) }
+        s[#s + 1] = { (r + l) * math.cos(t), cy + (r + l) * math.sin(t) }
+    end
+    lines("bank_scale", s, "nav_grp")
+    group("bank_ptr_g", "nav_grp", { "HUD_ROLL" }, { { "rotate_using_parameter", 0, -ROLL_GAIN } }, { 0, cy, 0 })
+    lines("bank_ptr", { { 0, -r + 2 }, { -5, -r + 10 }, { -5, -r + 10 }, { 5, -r + 10 }, { 5, -r + 10 }, { 0, -r + 2 } }, "bank_ptr_g")
+end
+
+-- ================================================================ A/A: target locator box, ASE circle, steering dot, range bar
+-- (fig 1-69). Target locator box on the radar line of sight (HUD_TD_X/Y, mrad), 28 mrad square.
 group("td_grp", nil, { "HUD_TD_X", "HUD_TD_Y", "HUD_TD_V" },
       { { "move_left_right_using_parameter", 0, MOVE_GAIN }, { "move_up_down_using_parameter", 1, MOVE_GAIN },
         { "parameter_in_range", 2, 0.5, 1.5 } })
-lines("td_diamond", { { 0, 14 }, { 14, 0 }, { 14, 0 }, { 0, -14 }, { 0, -14 }, { -14, 0 }, { -14, 0 }, { 0, 14 } }, "td_grp")
--- ACM search patterns (HUD_ACM: 1 = HUD search 20x20 deg, 2 = vertical acquisition, 3 = boresight)
-group("acm_hud", nil, { "HUD_ACM" }, { { "parameter_in_range", 0, 0.5, 1.5 } })
-do
-    local h = 10 * DEG
-    local segs = {}
-    for _, e in ipairs({ { -h, -h, h, -h }, { h, -h, h, h }, { h, h, -h, h }, { -h, h, -h, -h } }) do
-        local n = 6                                     -- dashed box
-        for k = 0, n - 1, 2 do
-            local t0, t1 = k / n, (k + 1) / n
-            segs[#segs + 1] = { e[1] + (e[3] - e[1]) * t0, e[2] + (e[4] - e[2]) * t0 }
-            segs[#segs + 1] = { e[1] + (e[3] - e[1]) * t1, e[2] + (e[4] - e[2]) * t1 }
-        end
-    end
-    lines("acm_hud_box", segs, "acm_hud")
+lines("td_box", box(0, 0, 14, 14), "td_grp")
+-- missile ASE circle with steering dot (AIM-7 / AIM-9 selected and STT)
+group("ase_g", nil, { "WPN_ASE" }, { vis(0.5, 1.5) }, { 0, 56, 0 })
+lines("ase_circle", circle_segs(49, 40), "ase_g")
+group("steer_g", "ase_g", { "HUD_STEER_X", "HUD_STEER_Y" },
+      { { "move_left_right_using_parameter", 0, 1.0 }, { "move_up_down_using_parameter", 1, 1.0 } })
+lines("steer_dot", circle_segs(2.5, 8), "steer_g", nil, nil, nil, 3.0)
+-- range bar: 30 arc segments clockwise from 12 o'clock, segment k shown when HUD_RBAR > k/30
+for k = 0, 29 do
+    local t0, t1 = math.pi / 2 - k / 30 * 2 * math.pi, math.pi / 2 - (k + 1) / 30 * 2 * math.pi
+    group("rbar_g" .. k, "ase_g", { "HUD_RBAR" }, { vis((k + 0.5) / 30, 2.0) })
+    lines("rbar_" .. k, { { 52 * math.cos(t0), 52 * math.sin(t0) }, { 52 * math.cos(t1), 52 * math.sin(t1) } }, "rbar_g" .. k, nil, nil, nil, 3.0)
 end
-group("acm_va", nil, { "HUD_ACM" }, { { "parameter_in_range", 0, 1.5, 2.5 } })
-lines("acm_va_lines", { { -5 * DEG, -5 * DEG }, { -5 * DEG, 30 * DEG }, { 5 * DEG, -5 * DEG }, { 5 * DEG, 30 * DEG } }, "acm_va")
-group("acm_bore", nil, { "HUD_ACM" }, { { "parameter_in_range", 0, 2.5, 3.5 } })
-do
-    local segs, r = {}, 3 * DEG
-    for k = 0, 23 do
-        local a1, a2 = k / 24 * 2 * math.pi, (k + 1) / 24 * 2 * math.pi
-        segs[#segs + 1] = { r * math.cos(a1), r * math.sin(a1) }; segs[#segs + 1] = { r * math.cos(a2), r * math.sin(a2) }
-    end
-    lines("acm_bore_circle", segs, "acm_bore")
+-- min / max range carets on the outside of the circle (rotated to their range)
+for _, c in ipairs({ { "rmin", "HUD_RMIN_ROT" }, { "rmax", "HUD_RMAX_ROT" } }) do
+    group(c[1] .. "_g", "ase_g", { c[2] }, { { "rotate_using_parameter", 0, 1.0 } })
+    lines(c[1] .. "_tri", { { 0, 54 }, { -4, 61 }, { -4, 61 }, { 4, 61 }, { 4, 61 }, { 0, 54 } }, c[1] .. "_g")
 end
--- target range / closure readouts (shown while locked)
-if MakeFont then
-    local FONT3 = MakeFont({ used_DXUnicodeFontData = "font_cockpit_usa" }, { 40, 255, 110, 255 }, 50, "f20_hud_font3")
-    group("td_data", nil, { "HUD_TD_V" }, { { "parameter_in_range", 0, 0.5, 1.5 } })
-    for _, d in ipairs({ { "td_rng", "HUD_TGT_RNG", "R %4.1f", -40 }, { "td_vc", "HUD_TGT_VC", "VC %4.0f", -60 } }) do
-        local t = CreateElement "ceStringPoly"
-        t.name = d[1]
-        t.material = FONT3
-        t.alignment = "LeftCenter"
-        t.stringdefs = { 0.0075, 0.0075 * 0.75, 0, 0 }
-        t.formats = { d[3] }
-        t.element_params = { d[2] }
-        t.controllers = { { "text_using_parameter", 0, 0 } }
-        t.init_pos = { 150, d[4] }
-        t.parent_element = "td_data"
-        t.collimated = true
-        Add(t)
+group("shoot_g", nil, { "WPN_SHOOT" }, { vis(0.5, 1.5) })
+text("shoot_txt", "SHOOT", nil, { 0, -19 }, "CenterCenter", "shoot_g")
+-- target data (STT): closing velocity and range (fig 1-69 right side)
+group("td_data", nil, { "HUD_TD_V", "WPN_GUNMODE" }, { vis(0.5, 1.5), { "parameter_in_range", 1, -0.5, 0.5 } })
+text("vc_l", "VC", nil, { 120, -11 }, "LeftCenter", "td_data")
+text("vc_txt", "%4.0f", "HUD_TGT_VC", { 145, -11 }, "LeftCenter", "td_data")
+text("rng_l", "RNG", nil, { 120, -26 }, "LeftCenter", "td_data")
+text("rng_txt", "%4.1f", "HUD_TGT_RNG", { 145, -26 }, "LeftCenter", "td_data")
+-- selected missile and quantity (fig 1-69 "SW2"); SP = Sparrow
+group("sw_g", nil, { "WPN_SEL" }, { vis(1.5, 2.5) })
+text("sw_txt", "SW%1.0f", "WPN_N_AIM9", { -6, -99 }, "CenterCenter", "sw_g")
+group("sp_g", nil, { "WPN_SEL" }, { vis(2.5, 3.5) })
+text("sp_txt", "SP%1.0f", "WPN_N_AIM7", { -6, -99 }, "CenterCenter", "sp_g")
+-- AIM-9 seeker (uncaged and tracking: small diamond on the seeker line of sight)
+group("seek_g", nil, { "WPN_AIM9_LOCK", "HUD_SEEK_X", "HUD_SEEK_Y" },
+      { vis(0.5, 1.5), { "move_left_right_using_parameter", 1, 1.0 }, { "move_up_down_using_parameter", 2, 1.0 } })
+lines("seek_diamond", { { 0, 7 }, { 7, 0 }, { 7, 0 }, { 0, -7 }, { 0, -7 }, { -7, 0 }, { -7, 0 }, { 0, 7 } }, "seek_g")
+
+-- ================================================================ A/A guns (fig 1-69 lower): reticle, pipper, range bar, breakaway X
+group("gun_g", nil, { "WPN_GUNMODE" }, { vis(0.5, 1.5) })
+group("gun_ret", "gun_g", { "HUD_GUN_X", "HUD_GUN_Y" },
+      { { "move_left_right_using_parameter", 0, 1.0 }, { "move_up_down_using_parameter", 1, 1.0 } }, { 0, 60, 0 })
+do
+    local s = circle_segs(39, 36)
+    for a = 0, 330, 30 do       -- 12 tick marks around the reticle
+        local t = math.rad(a)
+        s[#s + 1] = { 39 * math.cos(t), 39 * math.sin(t) }; s[#s + 1] = { 45 * math.cos(t), 45 * math.sin(t) }
     end
+    lines("gun_reticle", s, "gun_ret")
+    lines("gun_pipper", circle_segs(1.8, 8), "gun_ret", nil, nil, nil, 3.6)
+end
+for k = 0, 29 do           -- gun range bar inside the reticle, full circle = 6,000 ft (ESTIMATE)
+    local t0, t1 = math.pi / 2 - k / 30 * 2 * math.pi, math.pi / 2 - (k + 1) / 30 * 2 * math.pi
+    group("grbar_g" .. k, "gun_ret", { "HUD_GRBAR" }, { vis((k + 0.5) / 30, 2.0) })
+    lines("grbar_" .. k, { { 35 * math.cos(t0), 35 * math.sin(t0) }, { 35 * math.cos(t1), 35 * math.sin(t1) } }, "grbar_g" .. k, nil, nil, nil, 3.0)
+end
+group("brk_g", nil, { "HUD_BREAKAWAY" }, { vis(0.5, 1.5) })
+lines("breakaway_x", { { -55, 115 }, { 55, 5 }, { -55, 5 }, { 55, 115 } }, "brk_g", nil, nil, nil, 1.8)
+group("gun_rounds", nil, { "WPN_SEL" }, { vis(0.5, 1.5) })
+text("gun_l_txt", "%3.0f", "WPN_GUN_L", { -53, -125 }, "CenterCenter", "gun_rounds")
+text("gun_txt", "GUN", nil, { 0, -125 }, "CenterCenter", "gun_rounds")
+text("gun_r_txt", "%3.0f", "WPN_GUN_R", { 53, -125 }, "CenterCenter", "gun_rounds")
+group("kts_g", nil, { "WPN_GUNMODE", "HUD_TD_V" }, { vis(0.5, 1.5), { "parameter_in_range", 1, 0.5, 1.5 } })
+text("kts_l", "KTS", nil, { 120, -14 }, "LeftCenter", "kts_g")
+text("kts_txt", "%3.0f", "HUD_TGT_KTS", { 150, -14 }, "LeftCenter", "kts_g")
+
+-- ================================================================ master arm / mode legends
+group("arm_g", nil, { "WPN_ARM", "WPN_MASTER" }, { vis(-0.5, 0.5), { "parameter_in_range", 1, 0.5, 2.5 } })
+text("safe_txt", "SAFE", nil, { 0, -145 }, "CenterCenter", "arm_g")
+group("inh_g", nil, { "WPN_INHIBIT" }, { vis(0.5, 1.5) })
+text("inh_txt", "NO TRK", nil, { 0, -160 }, "CenterCenter", "inh_g")
+
+-- ================================================================ AUTO ACQ coverage (pp 1-116, 1-117)
+-- super search: dashed 20 deg circle; vertical acquisition: two dashed lines +/-4 deg, 0..+60 deg;
+-- boresight: dashed ellipse 7 deg (vertical) x 4.5 deg (horizontal) centred at -2 deg elevation.
+group("acm_ss", nil, { "HUD_ACM" }, { vis(0.5, 1.5) })
+lines("acm_ss_circle", circle_segs(10 * DEG, 48, 0, 2 * math.pi, true), "acm_ss")
+group("acm_va", nil, { "HUD_ACM" }, { vis(1.5, 2.5) })
+do
+    local s = {}
+    for k = 0, 23, 2 do
+        local y0, y1 = k / 24 * 60 * DEG, (k + 1) / 24 * 60 * DEG
+        for _, x in ipairs({ -4 * DEG, 4 * DEG }) do s[#s + 1] = { x, y0 }; s[#s + 1] = { x, y1 } end
+    end
+    lines("acm_va_lines", s, "acm_va")
+end
+group("acm_bst", nil, { "HUD_ACM" }, { vis(2.5, 3.5) })
+do
+    local s = {}
+    local rx, ry, cy, n = 2.25 * DEG, 3.5 * DEG, -2 * DEG, 32
+    for k = 0, n - 1, 2 do
+        local t1, t2 = k / n * 2 * math.pi, (k + 1) / n * 2 * math.pi
+        s[#s + 1] = { rx * math.cos(t1), cy + ry * math.sin(t1) }; s[#s + 1] = { rx * math.cos(t2), cy + ry * math.sin(t2) }
+    end
+    lines("acm_bst_ellipse", s, "acm_bst")
 end

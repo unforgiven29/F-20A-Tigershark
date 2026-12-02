@@ -163,3 +163,30 @@ figures plotted as stars), and `ps_envelope.png`. To regenerate:
 Fly each card with the rebuilt DLL and Ctrl+Pause open, and record the DCS build, the commit hash, weather and QNH, weight, fuel, stores and the results:
 acceleration M0.3–0.9 at 10k and M0.9–1.2 at 30k; brake release to 40k; sustained turns at M0.8/15k, M0.9/30k and M1.2/30k;
 a slow AoA sweep to 25°; roll, pitch and yaw step inputs at M0.5, M0.9 and M1.2; and takeoff and landing at 18,005 lb.
+
+## 8. Update: NTM 1F-20A-1 (15 Jan 1984), Section I
+
+Source: *F-20A Utility Flight Manual*, Section I only (pp 1-1 to 1-140), OCR'd from the airwar.ru scan.
+**Sections II–VII and Appendix I (performance charts, operating limits) are not in that copy.**
+
+| Item | Manual value (page) | Where in the mod |
+|---|---|---|
+| Engine | YF404-GE-100, 17,000 lb thrust (1-9) | EFM `T_AB_SLS`; settles the 17k/18k question |
+| Takeoff gross / max takeoff | 17,890 lb / 26,544 lb (1-2) | `Config/aircraft.lua` |
+| Internal fuel | 4,515 lb (4,400 usable): fwd 1,747, aft 2,768 (fig 1-12) | EFM, `aircraft.lua` (was 5,050, wrong) |
+| External tanks | 275 gal CL, 260 gal each inboard; pylons feed first (fig 1-12, 1-19) | `Weapons/F20A_Weapons.lua`, EFM transfer |
+| Stations | 7: five pylon + two wingtip (1-2) | `F20A.lua` Pylons |
+| Flaps | LE/TE 0/0, 0/8, 12/8, 18/16, 24/20 deg; AUTO/FXD schedules (figs 1-22, 1-23) | EFM `flap_schedule`, tested by `flap_check` |
+| Control authority | mech: full rudder, 50 % aileron, 60 % stabilator; rest from CAS (1-45) | EFM control laws |
+| Rudder trim | ±4 deg via yaw CAS (1-48) | EFM |
+| Gear | 6 s extend / 6 s retract; nose strut +13 in / +3 deg (1-37) | EFM (strut hike not modelled) |
+| Speed brake | 45 deg (30 deg with CL store) (1-40) | EFM |
+| Radar | APG-67(V): OFF/STBY/OPR, 2.5 min timeout, RWS/VS/TWS/AUTO ACQ/STT, 5–80 nm, 20/60/120 and 20/40/80 deg, 1/2/4 bar, PRF, VR, history, channel, DCL (1-101..1-117) | `RADAR/apg67_ctl.lua`, `Tools/sim/test_radar.lua` |
+| Weapons | A/A select: gun/AUTO ACQ, AIM-9/RWS 20, missile/RWS 40; A/G mode; cage/uncage (1-91..1-93) | `Systems/weapons.lua`, `Tools/sim/test_weapons.lua` |
+| Displays | HUD figs 1-30, 1-69; DDI radar fig 1-70..1-74; stores fig 1-61; monochrome green DDIs | `HUD/page.lua`, `MFD/*.lua` |
+
+**From sources other than the manual:** AIM-7 carriage (secondary references; the flight-test manual covers only gun and AIM-9) and 280 rounds per gun. **Estimates:** the
+missile launch envelopes, store drag, flap actuator rate, bar spacing, the VS velocity scale and the gun range scale.
+
+**Offline verification:** `Tools/sim/render_all.sh` runs every HUD and DDI page through a stand-in for DCS's element and clipping rules
+and checks that nothing drawn leaves the glass or the display face. It writes PNGs to `Docs/avionics_renders/`.

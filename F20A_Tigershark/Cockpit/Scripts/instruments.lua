@@ -55,12 +55,20 @@ function post_initialize()
 end
 
 dev:listen_command(CMD_CANOPY)
+local CMD_HUD_DCL = 4201        -- DEP HUD declutter stepping pushbutton (NTM 1F-20A-1 p 1-53)
+dev:listen_command(CMD_HUD_DCL)
+local hud_dcl = 0               -- 0 full, 1 Mach/G removed, 2 + boxes/heading scale removed
+local g_max = 1.0
 
 function SetCommand(command, value)
     if command == CMD_CANOPY then
         canopy_target = (canopy_target > 0.5) and 0.0 or 1.0
+    elseif command == CMD_HUD_DCL then
+        hud_dcl = (hud_dcl + 1) % 3
     end
 end
+local P_HUD_ALT_K, P_HUD_ALT_H = get_param_handle("HUD_ALT_K"), get_param_handle("HUD_ALT_H")
+local P_HUD_GMAX, P_HUD_DCL = get_param_handle("HUD_GMAX"), get_param_handle("HUD_DCL")
 
 local function percent(v)            -- some sensor values come as 0..1, others as 0..100
     if v == nil then return 0 end
@@ -145,6 +153,11 @@ function update()
     P.hud_alt:set(alt_ft)
     P.hud_hdg:set(hdg_deg)
     P.hud_g:set(nz)
+    -- altitude box: thousands large, hundreds small (fig 1-30 "22 580"); max G since power-up (fig 1-69)
+    local alt_r = math.floor(alt_ft / 10 + 0.5) * 10
+    P_HUD_ALT_K:set(math.floor(alt_r / 1000)); P_HUD_ALT_H:set(alt_r % 1000)
+    if nz > g_max then g_max = nz end
+    P_HUD_GMAX:set(g_max); P_HUD_DCL:set(hud_dcl)
     P.hud_mach:set(mach)
     P.hud_aoa:set(math.deg(aoa))
 
