@@ -105,7 +105,6 @@ def components(n, e):
 
 
 # ============================================================ switches
-SW_MASK = [None]
 SW_MAX = 1100                 # cockpit args 300..1399
 SW_ARG0 = 300
 SWITCHES = []                # dicts: name, arg, kind, centre (world), zone
@@ -146,13 +145,15 @@ def light_material(base, arg, rgb):
 
 
 
-def build_switches(me, keepf, vlab, fp, mn, mx, ls, lt, lv, co):
+def build_switches(me, keepf, vlab, fp, mn, mx, ls, lt, lv, co, thr_box=None, thr_piv=None):
     import json
     from mathutils import kdtree
     k = len(mn)
     ex = mx - mn; ctr = (mn + mx) / 2; exs = np.sort(ex, 1)[:, ::-1]
     cnt = np.bincount(fp, minlength=k)
-    cand = (((exs[:, 0] > 0.0105) & (cnt >= 26)) | ((exs[:, 0] > 0.0055) & (cnt >= 12))) & (exs[:, 0] < 0.05) & (np.bincount(fp[keepf], minlength=k) == cnt)
+    free = np.bincount(fp[keepf], minlength=k) == cnt
+    cand = (exs[:, 0] > 0.0085) & (cnt >= 20) & (exs[:, 0] < 0.05) & free
+    cand &= ~(exs[:, 2] < 0.12 * exs[:, 0])                              # flat decals: panel lettering (AG, TDC, ...) and plates
     cand &= (ctr[:, 0] > 1.65) & (ctr[:, 0] < 3.80) & (np.abs(ctr[:, 1]) < 0.66) & (ctr[:, 2] > -0.25) & (ctr[:, 2] < 1.12)
     cand &= ~((exs[:, 0] > 0.035) & (exs[:, 0] > 3.2 * exs[:, 1]))      # hoses / grips / long rods
     forced = []
@@ -191,9 +192,7 @@ def build_switches(me, keepf, vlab, fp, mn, mx, ls, lt, lv, co):
         lat = (V - c) - np.outer(h, nv); latc = lat.mean(0)
         W = 2 * np.linalg.norm(lat - latc, axis=1).max(); Lh = h.max() - h.min()
         kind = "toggle" if (Lh > 1.0 * W and Lh >= 0.010) else ("button" if Lh < 0.010 else "knob")
-        score = {"toggle": 3, "button": 2 if W >= 0.014 else (0.5 if (W >= 0.0055 and Lh >= 0.0025) else 0), "knob": 1}[kind]
-        if kind != "button" and exs[i, 0] <= 0.0105:
-            score = 0
+        score = {"toggle": 3, "button": 2 if (W >= 0.009 and Lh >= 0.003) else 0, "knob": 1 if W >= 0.008 else 0}[kind]
         if i in forced:
             kind, score = "toggle", 99
         info[i] = dict(nv=nv, W=W, Lh=Lh, latc=latc, h0=h.min(), h1=h.max(), kind=kind, score=score)
@@ -202,8 +201,36 @@ def build_switches(me, keepf, vlab, fp, mn, mx, ls, lt, lv, co):
         key = np.array([info[i]["score"] * 10 + exs[i, 0] for i in idx])
         idx = idx[np.argsort(-key)[:SW_MAX]]
     print("SWITCH candidates", int(cand.sum()), "used", len(idx))
+    # ---- whole switch assemblies: a switch is several mesh islands (lever, collar, nut, guard, cap). Every small free
+    # island that sits inside a switch's footprint (within its radius around the switch axis, between the panel and
+    # its top) is attached to that switch so the entire switch moves as one piece.
+    grp = {int(i): [int(i)] for i in idx}
+    sel = set(grp)
+    att = np.nonzero(free & (exs[:, 0] < 0.03) & (exs[:, 0] > 0.0008))[0]
+    att = np.array([j for j in att if j not in sel], dtype=np.int64)
+    best = {}
+    if len(att):
+        kd2 = kdtree.KDTree(len(att))
+        for n_, j in enumerate(att):
+            kd2.insert(tuple(ctr[j]), n_)
+        kd2.balance()
+        for i in idx:
+            d = info[i]; nv = d["nv"]; c0 = ctr[i] + d["latc"]
+            r = max(0.75 * d["W"], 0.0095 if d["kind"] == "toggle" else 0.6 * d["W"] + 0.002)
+            for _, q, _ in kd2.find_range(tuple(c0), r + 0.02):
+                j = int(att[q]); V = co[vorder[vb[j]:vb[j + 1]]] - c0
+                h = V @ nv; lat = np.linalg.norm(V - np.outer(h, nv), axis=1)
+                if lat.max() > r + 0.0015 or h.min() < d["h0"] - 0.006 or h.max() > d["h1"] + 0.004:
+                    continue
+                dist = float(np.linalg.norm(ctr[j] - c0))
+                if j not in best or dist < best[j][0]:
+                    best[j] = (dist, int(i))
+    for j, (_, i) in best.items():
+        grp[i].append(j)
+    print("SWITCH assembly islands attached", len(best))
     mask = np.zeros(k, bool); mask[idx] = True
-    SW_MASK[0] = mask
+    for j in best:
+        mask[j] = True
     order = np.argsort(fp, kind="stable"); fb = np.searchsorted(fp[order], np.arange(k + 1))
     uvs = np.empty(len(me.loops) * 2); me.uv_layers.active.data.foreach_get("uv", uvs); uvs = uvs.reshape(-1, 2)
     uvname = me.uv_layers.active.name
@@ -211,7 +238,7 @@ def build_switches(me, keepf, vlab, fp, mn, mx, ls, lt, lv, co):
     sm = np.empty(len(me.polygons), dtype=bool); me.polygons.foreach_get("use_smooth", sm)
     idx = idx[np.lexsort((ctr[idx, 2], ctr[idx, 1], np.round(ctr[idx, 0], 2)))]       # stable numbering
     for n_, i in enumerate(idx):
-        fidx = order[fb[i]:fb[i + 1]]
+        fidx = np.concatenate([order[fb[j]:fb[j + 1]] for j in grp[int(i)]])
         loops = np.concatenate([np.arange(a, a + b) for a, b in zip(ls[fidx], lt[fidx])])
         uniq, inv = np.unique(lv[loops], return_inverse=True)
         name = "PTR_SW_%03d" % (n_ + 1)
@@ -252,6 +279,8 @@ def build_switches(me, keepf, vlab, fp, mn, mx, ls, lt, lv, co):
             if spec.get("arg") is not None:
                 arg = spec["arg"]
             keys = spec["keys"]
+        on_thr = thr_box is not None and ((c >= thr_box[0]) & (c <= thr_box[1])).all()
+        carrier = thr_piv if on_thr else None
         if kind == "button":
             ob2.location = (0, 0, 0); ob2.keyframe_insert("location", frame=100)
             ob2.location = tuple(-nv * 0.004); ob2.keyframe_insert("location", frame=200)
@@ -260,15 +289,17 @@ def build_switches(me, keepf, vlab, fp, mn, mx, ls, lt, lv, co):
             for fc_ in (act.fcurves if hasattr(act, "fcurves") else [f for l in act.layers for st in l.strips for ch in st.channelbags for f in ch.fcurves]):
                 for kp in fc_.keyframe_points:
                     kp.interpolation = "LINEAR"
+            if carrier is not None:
+                L.set_parent(ob2, carrier)
         else:
             if kind == "toggle":
                 p0 = Vector(base - EY) - Vector(a) * 0.05; p1 = Vector(base - EY) + Vector(a) * 0.05
             else:
                 p0 = Vector(c + d["latc"] - EY); p1 = p0 + Vector(nv) * 0.1
-            piv = L.hinge("SWP_%03d" % (n_ + 1), p0, p1, COL)
+            piv = L.hinge("SWP_%03d" % (n_ + 1), p0, p1, COL, parent=carrier)
             L.set_parent(ob2, piv)
             L.animate_rot(piv, arg, "sw%d_%s" % (n_ + 1, kind), "Y", {0: keys[0], 1: keys[1]})
-        zone = "Left console" if (c[1] > 0.22 and c[2] < 0.55) else ("Right console" if (c[1] < -0.22 and c[2] < 0.55) else "Instrument panel")
+        zone = "Throttle" if on_thr else "Left console" if (c[1] > 0.22 and c[2] < 0.55) else ("Right console" if (c[1] < -0.22 and c[2] < 0.55) else "Instrument panel")
         ent = dict(name=name, arg=int(arg), kind=kind, zone=zone, c=[round(float(v), 4) for v in c],
                              size=[round(float(d["Lh"]), 4), round(float(d["W"]), 4)])
         if spec is not None:
@@ -278,6 +309,7 @@ def build_switches(me, keepf, vlab, fp, mn, mx, ls, lt, lv, co):
         print("SPECIAL", sp["label"], sp.get("_done"))
     json.dump(SWITCHES, open(os.path.join(HERE, "switch_list.json"), "w"), indent=0)
     print("SWITCHES rigged", len(SWITCHES), {q_: sum(1 for q in SWITCHES if q["kind"] == q_) for q_ in ("toggle", "knob", "button")})
+    return mask
 
 
 # ============================================================ native cockpit
@@ -317,6 +349,17 @@ for ob in list(bpy.data.objects):
         thr_p &= (exp.max(1) < 0.15) & (mx[:, 2] > 0.19) & (mx[:, 0] < 3.16) & (mn[:, 1] > 0.318) & (mx[:, 1] < 0.43) & (mn[:, 2] > 0.165) & (cnt0 >= 25)       # lever only: the quadrant plate/rails stay static
         for _i in np.nonzero(thr_p)[0]:
             print("THRPART", _i, int(cnt0[_i]), np.round(mn[_i], 3).tolist(), np.round(mx[_i], 3).tolist())
+        # throttle grip box (lever parts + margin). Switches inside it ride on the throttle pivot; every other
+        # loose island inside it (grip shells, button caps, screws) is added to the lever so nothing is left behind.
+        tb0 = mn[thr_p].min(0) - 0.008; tb1 = mx[thr_p].max(0) + 0.008
+        tb0[2] = max(tb0[2], 0.165)                                                   # never the quadrant plate
+        in_grip = (mn >= tb0).all(1) & (mx <= tb1).all(1) & ~stick_p
+        TP = Vector((3.19, 0.415, 0.054)) - EYE               # throttle arc centre
+        thr = L.hinge("Throttle_pivot", TP + Vector((0, -0.1, 0)), TP + Vector((0, 0.1, 0)), COL)
+        sw_mask = build_switches(me, keep & ~(stick_p | thr_p)[fp], vlab, fp, mn, mx, ls, lt, lv, co,
+                                 thr_box=(tb0, tb1), thr_piv=thr)
+        thr_p = (thr_p | in_grip) & ~sw_mask
+        print("THROTTLE grip islands", int(thr_p.sum()))
         for nm, pm in (("Stick", stick_p), ("Throttle", thr_p)):
             fm = keep & pm[fp]
             sub = me.copy(); sub.name = nm
@@ -327,8 +370,7 @@ for ob in list(bpy.data.objects):
             o2 = bpy.data.objects.new(nm, sub); COL.objects.link(o2)
             print("SPLIT", nm, "parts", int(pm.sum()), "faces", len(sub.polygons))
         # ---- clickable switches: every switch-sized loose part becomes its own animated object
-        sw_info = build_switches(me, keep & ~(stick_p | thr_p)[fp], vlab, fp, mn, mx, ls, lt, lv, co)
-        keep &= ~SW_MASK[0][fp]
+        keep &= ~sw_mask[fp]
         keep &= ~(stick_p | thr_p)[fp]
         bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table()
         bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(~keep)[0]], context="FACES")
@@ -355,8 +397,7 @@ pitch = L.hinge("Stick_pitch", SP + Vector((0, -0.1, 0)), SP + Vector((0, 0.1, 0
 L.set_parent(bpy.data.objects["Stick"], pitch)
 L.animate_rot(pitch, 113, "stick_pitch", "Y", {-1: 16.0, 0: 0.0, 1: -16.0})    # top of the grip moves aft for +1
 L.animate_rot(roll, 114, "stick_roll", "X", {-1: -16.0, 0: 0.0, 1: 16.0})       # top moves to the right for +1
-TP = Vector((3.19, 0.415, 0.054)) - EYE               # throttle arc centre
-thr = L.hinge("Throttle_pivot", TP + Vector((0, -0.1, 0)), TP + Vector((0, 0.1, 0)), COL)
+thr = bpy.data.objects["Throttle_pivot"]
 L.set_parent(bpy.data.objects["Throttle"], thr)
 L.animate_rot(thr, 115, "throttle", "Y", {0: 25.0, 1: 0.0})                     # grip modelled at the aft end; quadrant IDLE is the forward end, so idle=+25 deg, full=0
 
