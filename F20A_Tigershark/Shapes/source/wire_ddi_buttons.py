@@ -4,10 +4,43 @@
    top-to-bottom, PB-16..20 bottom row right-to-left; pilot's left = +Y, up = +Z in this model)
  * puts the PNT_MFD_L/R_* display connectors on the real screen faces (centre, half width, just in front)
  * adds PNT_RWR_CENTER / _DOWN / _RIGHT on the RWR scope mesh (copies of an existing connector)
+The caps get their push-in animation (args 1500..1539, see clickabledata.lua) and their origin on the front face.
 usage: blender --background in.blend --python wire_ddi_buttons.py -- out.blend   (or python3 with the bpy module)
 Then export Cockpit_F20A.edm with ED's EDM exporter as usual."""
 import bpy, sys
-from mathutils import Vector
+from mathutils import Vector, Matrix
+
+DDI_PB_ARG0 = dict(L=1499, R=1519)   # push-in args pressed by Cockpit/Scripts/clickabledata.lua: left PB-n = 1499+n, right = 1519+n
+DDI_PB_TRAVEL = 0.0015               # 1.5 mm into the bezel (+X, pilot looks along +X)
+
+
+def origin_to_front(o):
+    """Bake the transform, then put the origin on the centre of the pilot-facing (-X) face so the node sits on the cap."""
+    o.data.transform(o.matrix_world)
+    o.matrix_world.identity()
+    vs = [v.co.copy() for v in o.data.vertices]
+    xf = min(v.x for v in vs)
+    front = [v for v in vs if v.x < xf + 0.0002]
+    p = Vector((xf, (min(v.y for v in front) + max(v.y for v in front)) / 2, (min(v.z for v in front) + max(v.z for v in front)) / 2))
+    o.data.transform(Matrix.Translation(-p))
+    o.location = p
+
+
+def animate_push(o, arg):
+    """Action '<arg>_<name>_push' (EDM convention: frame = 100 + arg*100), linear, X moves 1.5 mm at arg 1."""
+    o.animation_data_clear()
+    o.animation_data_create()
+    x0 = o.location.x
+    for av, x in ((0, x0), (1, x0 + DDI_PB_TRAVEL)):
+        o.location.x = x
+        o.keyframe_insert("location", index=0, frame=100 + av * 100)
+    o.location.x = x0
+    act = o.animation_data.action
+    act.name = "%d_%s_push" % (arg, o.name.lower())
+    fcs = act.fcurves if hasattr(act, "fcurves") else [f for l in act.layers for st in l.strips for ch in st.channelbags for f in ch.fcurves]
+    for f in fcs:
+        for kp in f.keyframe_points:
+            kp.interpolation = "LINEAR"
 
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[-2:]
 src, out = (args[0], args[1]) if len(args) >= 2 else (None, args[0])
@@ -52,6 +85,8 @@ for side, screen in (("L", "LeftMFD"), ("R", "RightMFD")):
         name = "PNT_DDI_%s_PB%02d" % (side, n)
         b[0].name = name
         b[0].data.name = name
+        origin_to_front(b[0])
+        animate_push(b[0], DDI_PB_ARG0[side] + n)
     report.append("%s DDI: 20 buttons named PNT_DDI_%s_PB01..20" % (side, side))
 
 # RWR scope connectors (azimuth indicator face)
@@ -69,6 +104,7 @@ if "PNT_RWR_CENTER" not in objs and "RWR" in objs:
     report.append("PNT_RWR centre (%.4f, %.4f, %.4f) half %.4f (RWR mesh %s..%s)" % (fx, cy, cz, half,
                   [round(v, 3) for v in mn], [round(v, 3) for v in mx]))
 
+bpy.context.scene.frame_set(100)
 bpy.ops.wm.save_as_mainfile(filepath=out)
 print("\n".join(report))
 print("saved", out)
