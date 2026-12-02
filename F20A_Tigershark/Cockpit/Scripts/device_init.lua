@@ -10,6 +10,7 @@ creators = {}
 creators[devices.INSTRUMENTS] = { "avLuaDevice", LockOn_Options.script_path .. "instruments.lua" }
 -- AN/APG-67: ED's C++ radar does the target detection, the Lua controller adds the APG-67 modes
 creators[devices.RADAR]       = { "avSimpleRadar", LockOn_Options.script_path .. "RADAR/apg67.lua" }
+creators[devices.CLICK]       = { "avLuaDevice", LockOn_Options.script_path .. "clickable_dev.lua" }
 creators[devices.RADAR_CTL]   = { "avLuaDevice", LockOn_Options.script_path .. "RADAR/apg67_ctl.lua" }
 
 -- HUD symbology is drawn on the combiner using the PNT_HUD_* connectors in Cockpit_F20A.edm

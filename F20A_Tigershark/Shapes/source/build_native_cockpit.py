@@ -103,6 +103,180 @@ def components(n, e):
             return lab
         lab = new
 
+
+# ============================================================ switches
+SW_MASK = [None]
+SW_MAX = 690                  # cockpit args 300..989
+SW_ARG0 = 300
+SWITCHES = []                # dicts: name, arg, kind, centre (world), zone
+# parts the sim actually uses (world positions picked from the model; the nearest switch part is taken)
+#   arg: cockpit argument that animates it; keys: (pose at arg 0, pose at arg 1) in degrees; cmd_on/cmd_off: DCS key commands
+SPECIALS = [
+    dict(label="Landing gear handle", pt=(3.41, 0.42, 0.375), force=True, arg=112, keys=(40.0, 0.0), cmd_on=431, cmd_off=430),
+    dict(label="Flaps switch",        pt=(3.042, 0.316, 0.232), arg=111, keys=(0.0, 50.0), cmd_on=145, cmd_off=146),
+    dict(label="Speed brake switch",  pt=(3.039, 0.324, 0.254), force=True, keys=(0.0, 50.0), cmd_on=147, cmd_off=148),
+]
+# lamps driven by the instrument computer (params bound in mainpanel_init.lua): world position, arg, emissive colour
+LIGHTS = [
+    dict(label="Master caution", pt=(3.453, 0.264, 0.613), arg=120, rgb=(1.0, 0.55, 0.05)),
+    dict(label="Fire warning",   pt=(3.440, -0.273, 0.623), arg=121, rgb=(1.0, 0.1, 0.08)),
+    dict(label="Hot air leak",   pt=(3.443, -0.189, 0.444), arg=122, rgb=(1.0, 0.55, 0.05)),
+    dict(label="Nosewheel steering", pt=(3.443, -0.206, 0.425), arg=123, rgb=(0.2, 1.0, 0.3)),
+]
+_LIGHT_MATS = {}
+
+
+def light_material(base, arg, rgb):
+    if arg in _LIGHT_MATS:
+        return _LIGHT_MATS[arg]
+    m = base.copy(); m.name = "cockpit_lamp_%d" % arg
+    node = [n for n in m.node_tree.nodes if n.bl_idname == "EdmDefaultShaderNodeType"][0]
+    node.inputs["Emissive"].default_value = (rgb[0], rgb[1], rgb[2], 1.0)
+    sock = node.inputs["Emissive Value"]
+    sock.default_value = 0.0; sock.keyframe_insert("default_value", frame=100)
+    sock.default_value = 1.0; sock.keyframe_insert("default_value", frame=200)
+    sock.default_value = 0.0
+    act = m.node_tree.animation_data.action
+    fcs = act.fcurves if hasattr(act, "fcurves") else [f for l in act.layers for st in l.strips for ch in st.channelbags for f in ch.fcurves]
+    for f in fcs:
+        for kp in f.keyframe_points:
+            kp.interpolation = "LINEAR"
+    _LIGHT_MATS[arg] = m
+    return m
+
+
+
+def build_switches(me, keepf, vlab, fp, mn, mx, ls, lt, lv, co):
+    import json
+    from mathutils import kdtree
+    k = len(mn)
+    ex = mx - mn; ctr = (mn + mx) / 2; exs = np.sort(ex, 1)[:, ::-1]
+    cnt = np.bincount(fp, minlength=k)
+    cand = (exs[:, 0] > 0.0105) & (exs[:, 0] < 0.05) & (cnt >= 26) & (np.bincount(fp[keepf], minlength=k) == cnt)
+    cand &= (ctr[:, 0] > 1.65) & (ctr[:, 0] < 3.80) & (np.abs(ctr[:, 1]) < 0.66) & (ctr[:, 2] > -0.25) & (ctr[:, 2] < 1.12)
+    cand &= ~((exs[:, 0] > 0.035) & (exs[:, 0] > 3.2 * exs[:, 1]))      # hoses / grips / long rods
+    forced = []
+    for sp in SPECIALS:
+        if sp.get("force"):
+            d_ = np.linalg.norm(co - np.array(sp["pt"]), axis=1)
+            part = int(vlab[int(np.argmin(d_))])
+            if np.bincount(fp[keepf], minlength=k)[part] == cnt[part]:
+                forced.append(part)
+            else:
+                print("SPECIAL part not free:", sp["label"])
+    idx = np.union1d(np.nonzero(cand)[0], np.array(forced, dtype=np.int64)).astype(np.int64)
+    # panel normals from the big static parts around each switch
+    nrm = np.empty(len(me.polygons) * 3); me.polygons.foreach_get("normal", nrm); nrm = nrm.reshape(-1, 3)
+    fc = np.stack([np.add.reduceat(co[lv, i], ls) / lt for i in range(3)], 1)
+    big = (exs[:, 0] > 0.10)[fp] & (ex[:, 2] < 1.0)[fp]
+    bi = np.nonzero(big)[0][::2]
+    kd = kdtree.KDTree(len(bi))
+    for n_, f in enumerate(bi):
+        kd.insert(tuple(fc[f]), n_)
+    kd.balance()
+    vorder = np.argsort(vlab, kind="stable"); vb = np.searchsorted(vlab[vorder], np.arange(k + 1))
+    Z = np.array([0, 0, 1.0]); X = np.array([1.0, 0, 0]); EY = np.array(EYE)
+    info = {}
+    for i in idx:
+        c = ctr[i]
+        near = kd.find_range(tuple(c), 0.06)
+        nv = nrm[bi[[q[1] for q in near]]].sum(0) if near else np.array([-1.0, 0, 0])
+        if np.linalg.norm(nv) < 1e-6:
+            nv = np.array([-1.0, 0, 0])
+        nv = nv / np.linalg.norm(nv)
+        if nv @ (EY - c) < 0:
+            nv = -nv
+        V = co[vorder[vb[i]:vb[i + 1]]]
+        h = (V - c) @ nv
+        lat = (V - c) - np.outer(h, nv); latc = lat.mean(0)
+        W = 2 * np.linalg.norm(lat - latc, axis=1).max(); Lh = h.max() - h.min()
+        kind = "toggle" if (Lh > 1.0 * W and Lh >= 0.010) else ("button" if Lh < 0.010 else "knob")
+        score = {"toggle": 3, "button": 2 if W >= 0.014 else 0, "knob": 1}[kind]
+        if i in forced:
+            kind, score = "toggle", 99
+        info[i] = dict(nv=nv, W=W, Lh=Lh, latc=latc, h0=h.min(), h1=h.max(), kind=kind, score=score)
+    idx = np.array([i for i in idx if info[i]["score"] > 0])
+    if len(idx) > SW_MAX:
+        key = np.array([info[i]["score"] * 10 + exs[i, 0] for i in idx])
+        idx = idx[np.argsort(-key)[:SW_MAX]]
+    print("SWITCH candidates", int(cand.sum()), "used", len(idx))
+    mask = np.zeros(k, bool); mask[idx] = True
+    SW_MASK[0] = mask
+    order = np.argsort(fp, kind="stable"); fb = np.searchsorted(fp[order], np.arange(k + 1))
+    uvs = np.empty(len(me.loops) * 2); me.uv_layers.active.data.foreach_get("uv", uvs); uvs = uvs.reshape(-1, 2)
+    uvname = me.uv_layers.active.name
+    mi = np.empty(len(me.polygons), dtype=np.int64); me.polygons.foreach_get("material_index", mi)
+    sm = np.empty(len(me.polygons), dtype=bool); me.polygons.foreach_get("use_smooth", sm)
+    idx = idx[np.lexsort((ctr[idx, 2], ctr[idx, 1], np.round(ctr[idx, 0], 2)))]       # stable numbering
+    for n_, i in enumerate(idx):
+        fidx = order[fb[i]:fb[i + 1]]
+        loops = np.concatenate([np.arange(a, a + b) for a, b in zip(ls[fidx], lt[fidx])])
+        uniq, inv = np.unique(lv[loops], return_inverse=True)
+        name = "PTR_SW_%03d" % (n_ + 1)
+        m = bpy.data.meshes.new(name)
+        m.vertices.add(len(uniq)); m.vertices.foreach_set("co", (co[uniq] - EY).ravel())
+        m.loops.add(len(loops)); m.loops.foreach_set("vertex_index", inv)
+        m.polygons.add(len(fidx))
+        m.polygons.foreach_set("loop_start", np.concatenate([[0], np.cumsum(lt[fidx])[:-1]]))
+        m.polygons.foreach_set("loop_total", lt[fidx])
+        m.update(calc_edges=True)
+        m.uv_layers.new(name=uvname).data.foreach_set("uv", uvs[loops].ravel())
+        m.polygons.foreach_set("material_index", mi[fidx])
+        m.polygons.foreach_set("use_smooth", sm[fidx])
+        for mt in me.materials:
+            m.materials.append(mt)
+        ob2 = bpy.data.objects.new(name, m); COL.objects.link(ob2)
+        d = info[i]; c = ctr[i]; nv = d["nv"]; kind = d["kind"]
+        spec = None
+        for sp in SPECIALS:
+            if np.linalg.norm(c - np.array(sp["pt"])) < (0.02 if not sp.get("force") else 0.06) and sp.get("_done") is None:
+                if sp.get("force") and kind != "toggle":
+                    continue
+                spec = sp; sp["_done"] = name; break
+        for lt_ in LIGHTS:
+            if np.linalg.norm(c - np.array(lt_["pt"])) < 0.012 and lt_.get("_done") is None:
+                lt_["_done"] = name
+                m.materials.clear(); m.materials.append(light_material(me.materials[0], lt_["arg"], lt_["rgb"]))
+                ob2.EDMProps.EMISSIVE_ARG = lt_["arg"]
+        base = c + d["latc"] + nv * (d["h0"] + 0.12 * d["Lh"])
+        a = np.cross(Z, nv)
+        if np.linalg.norm(a) < 0.4:
+            a = np.cross(X, nv)
+        a = a / np.linalg.norm(a)
+        arg = SW_ARG0 + n_
+        keys = (0.0, 90.0 if kind == "knob" else 50.0)
+        if spec is not None:
+            if spec.get("arg") is not None:
+                arg = spec["arg"]
+            keys = spec["keys"]
+        if kind == "button":
+            ob2.location = (0, 0, 0); ob2.keyframe_insert("location", frame=100)
+            ob2.location = tuple(-nv * 0.004); ob2.keyframe_insert("location", frame=200)
+            ob2.location = (0, 0, 0)
+            act = ob2.animation_data.action; act.name = "%d_sw%d_push" % (arg, n_ + 1)
+            for fc_ in (act.fcurves if hasattr(act, "fcurves") else [f for l in act.layers for st in l.strips for ch in st.channelbags for f in ch.fcurves]):
+                for kp in fc_.keyframe_points:
+                    kp.interpolation = "LINEAR"
+        else:
+            if kind == "toggle":
+                p0 = Vector(base - EY) - Vector(a) * 0.05; p1 = Vector(base - EY) + Vector(a) * 0.05
+            else:
+                p0 = Vector(c + d["latc"] - EY); p1 = p0 + Vector(nv) * 0.1
+            piv = L.hinge("SWP_%03d" % (n_ + 1), p0, p1, COL)
+            L.set_parent(ob2, piv)
+            L.animate_rot(piv, arg, "sw%d_%s" % (n_ + 1, kind), "Y", {0: keys[0], 1: keys[1]})
+        zone = "Left console" if (c[1] > 0.22 and c[2] < 0.55) else ("Right console" if (c[1] < -0.22 and c[2] < 0.55) else "Instrument panel")
+        ent = dict(name=name, arg=int(arg), kind=kind, zone=zone, c=[round(float(v), 4) for v in c],
+                             size=[round(float(d["Lh"]), 4), round(float(d["W"]), 4)])
+        if spec is not None:
+            ent["hint"] = spec["label"]; ent["cmd_on"] = spec["cmd_on"]; ent["cmd_off"] = spec["cmd_off"]
+        SWITCHES.append(ent)
+    for sp in SPECIALS + LIGHTS:
+        print("SPECIAL", sp["label"], sp.get("_done"))
+    json.dump(SWITCHES, open(os.path.join(HERE, "switch_list.json"), "w"), indent=0)
+    print("SWITCHES rigged", len(SWITCHES), {q_: sum(1 for q in SWITCHES if q["kind"] == q_) for q_ in ("toggle", "knob", "button")})
+
+
 # ============================================================ native cockpit
 EYE = Vector((2.62, 0.0, 0.86))                      # pilot eye (CockpitLocalPoint) becomes the model origin
 KEEP = ("002", "006", "007", "010", "012", "013", "014", "015", "016", "018", "019", "020", "021", "022", "023", "024",
@@ -136,6 +310,7 @@ for ob in list(bpy.data.objects):
         t = np.clip(((ctrp[:, [0, 2]] - G) @ d) / (d @ d), 0, 1)
         dist = np.linalg.norm(ctrp[:, [0, 2]] - (G + t[:, None] * d), axis=1)
         thr_p = (dist < 0.11) & (ctrp[:, 1] > 0.33) & (ctrp[:, 1] < 0.52) & (exp.max(1) < 0.3) & ~stick_p
+        thr_p &= (exp.max(1) < 0.15) & (mx[:, 2] > 0.17) & (mx[:, 0] < 3.16)       # lever only: the quadrant plate/rails stay static
         for nm, pm in (("Stick", stick_p), ("Throttle", thr_p)):
             fm = keep & pm[fp]
             sub = me.copy(); sub.name = nm
@@ -145,6 +320,9 @@ for ob in list(bpy.data.objects):
             b2.to_mesh(sub); b2.free()
             o2 = bpy.data.objects.new(nm, sub); COL.objects.link(o2)
             print("SPLIT", nm, "parts", int(pm.sum()), "faces", len(sub.polygons))
+        # ---- clickable switches: every switch-sized loose part becomes its own animated object
+        sw_info = build_switches(me, keep & ~(stick_p | thr_p)[fp], vlab, fp, mn, mx, ls, lt, lv, co)
+        keep &= ~SW_MASK[0][fp]
         keep &= ~(stick_p | thr_p)[fp]
         bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table()
         bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(~keep)[0]], context="FACES")
@@ -175,6 +353,19 @@ TP = Vector((3.19, 0.415, 0.054)) - EYE               # throttle arc centre
 thr = L.hinge("Throttle_pivot", TP + Vector((0, -0.1, 0)), TP + Vector((0, 0.1, 0)), COL)
 L.set_parent(bpy.data.objects["Throttle"], thr)
 L.animate_rot(thr, 115, "throttle", "Y", {0: 25.0, 1: 0.0})                     # grip modelled at the aft end; quadrant IDLE is the forward end, so idle=+25 deg, full=0
+
+# landing-gear lamps: the model's three green flare sprites (zflare_green) show only when all gear are down (arg 119)
+gl = [o for o in bpy.data.objects if o.name.endswith(".033")]
+for o in gl:
+    o.animation_data_create()
+    o.VISIBLE = False; o.keyframe_insert("VISIBLE", frame=100)
+    o.VISIBLE = True; o.keyframe_insert("VISIBLE", frame=200)
+    act = o.animation_data.action; act.name = "119_gear_lamps"
+    fcs = act.fcurves if hasattr(act, "fcurves") else [f for l in act.layers for st in l.strips for ch in st.channelbags for f in ch.fcurves]
+    for f in fcs:
+        for kp in f.keyframe_points:
+            kp.interpolation = "CONSTANT"
+    print("GEAR LAMPS", o.name)
 
 # indicator planes for the Lua-drawn HUD / MFD / panel pages (CENTER, DOWN edge, RIGHT edge; pilot's right = -Y)
 def plane(tag, centre, half_w, up=Vector((0, 0, 1)), right=Vector((0, -1, 0))):

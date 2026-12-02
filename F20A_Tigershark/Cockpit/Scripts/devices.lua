@@ -6,3 +6,4 @@ devices["INSTRUMENTS"] = counter()
 devices["HUD"]         = counter()
 devices["RADAR"]       = counter()   -- avSimpleRadar (detection)
 devices["RADAR_CTL"]   = counter()   -- APG-67 modes, lock, displays
+devices["CLICK"]       = counter()   -- clickable switches / knobs / buttons

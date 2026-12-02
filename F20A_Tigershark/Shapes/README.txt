@@ -32,3 +32,11 @@ source/build_native_cockpit.py (static detail: tub, panels, gauges, seat, HUD fr
 PNT_HUD / PNT_MFD_L / PNT_MFD_R / PNT_PNL connectors are placed on the native HUD combiner, the two DDI screens and the
 panel so the Lua-drawn displays still work. Gauge needles/switches in the native meshes are NOT animated yet
 (they are fused into the gauge meshes). Previous generated cockpit: Cockpit/Shape/Cockpit_F20A_generated.edm.bak
+
+Clickable cockpit (build_native_cockpit.py)
+- 690 switch/knob/button parts of the native cockpit are split into their own nodes (PTR_SW_nnn), animated on args 300+
+  and listed in Cockpit/Scripts/switch_table.lua (generated; clickabledata.lua turns it into clickable elements).
+  They are cosmetic except: landing gear handle (arg 112), flaps switch (arg 111), speed brake switch.
+- Lamps: gear lamps (native zflare_green sprites, arg 119); master caution 120, fire 121, hot air 122, NWS 123
+  (emissive, mapped to lamp-like buttons by position - retarget in LIGHTS in build_native_cockpit.py).
+- Throttle (arg 115): only the lever moves, the quadrant plate stays fixed; idle is the forward end of the quadrant.
