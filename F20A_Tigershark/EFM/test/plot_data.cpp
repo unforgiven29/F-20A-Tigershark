@@ -12,8 +12,10 @@ int main(int argc, char** argv) {
     std::fprintf(f, "mach,alpha_deg,CL,CD,Cm_stab0\n");
     for (double m : { 0.3, 0.8, 0.9, 1.2, 1.6 })
         for (double a = -4; a <= 40.01; a += 0.5) {
-            double al = a * DEG, cl = cl_of_alpha(al, m, 0, lef_sched(al, m));
-            std::fprintf(f, "%.2f,%.1f,%.4f,%.4f,%.4f\n", m, a, cl, cd_total(cl, al, m, 0, 0, 0), cm_static(al, m, 0));
+            g_p = isa(4572).p;   // 15,000 ft: flap schedule as flown at the turn benchmark
+            double al = a * DEG, te, le; flaps_auto(al, m, te, le);
+            double cl = cl_of_alpha(al, m, te, le);
+            std::fprintf(f, "%.2f,%.1f,%.4f,%.4f,%.4f\n", m, a, cl, cd_total(cl, al, m, 0, te, 0, le), cm_static(al, m, 0));
         }
     std::fclose(f);
     f = std::fopen((d + "/thrust.csv").c_str(), "w");

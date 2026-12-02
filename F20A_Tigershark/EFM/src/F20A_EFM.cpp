@@ -52,7 +52,10 @@ double T_MIL_SLS = 47200.0;   // N, ~10,600 lbf
 constexpr double T_IDLE_SLS = 3200.0;  // N
 constexpr double TSFC_MIL = 2.30e-5;   // kg/(N s)  (0.81 lb/lbf/h)
 constexpr double TSFC_AB = 5.00e-5;    // kg/(N s)  (1.77 lb/lbf/h)
-constexpr double MAX_INTERNAL_FUEL = 2291.0;   // 5,050 lb (Northrop)
+constexpr double EMPTY_MASS = 5965.0;          // 13,150 lb incl. pilot (Config/aircraft.lua, derived from manual p 1-2)
+constexpr double GUN_AMMO_MASS = 145.0;        // 2 x 280 rds M39 20 mm
+constexpr double AIM9_PAIR_MASS = 172.0;       // 2 x AIM-9 on the tips: inside the fitted clean drag (combat config)
+constexpr double MAX_INTERNAL_FUEL = 2048.0;   // 4,515 lb fully serviced (NTM 1F-20A-1 fig 1-12; 4,400 lb usable)
 
 template <class T> T clamp(T v, T lo, T hi) { return std::max(lo, std::min(hi, v)); }
 inline double lerp(double a, double b, double t) { return a + (b - a) * t; }
@@ -68,6 +71,48 @@ double table(const double* xs, const double* ys, int n, double x) {
 double approach(double v, double target, double rate, double dt) {
     double d = target - v, s = rate * dt;
     return (std::fabs(d) <= s) ? target : v + (d > 0 ? s : -s);
+}
+
+// ======================= Air data =======================
+// Calibrated airspeed (kt) from Mach and static pressure (subsonic isentropic / Rayleigh pitot).
+double kias_of(double mach, double p) {
+    double qc;
+    if (mach <= 1.0) qc = p * (std::pow(1.0 + 0.2 * mach * mach, 3.5) - 1.0);
+    else qc = p * (166.92158 * std::pow(mach, 7.0) / std::pow(7.0 * mach * mach - 1.0, 2.5) - 1.0);
+    return 661.4786 * std::sqrt(5.0 * (std::pow(qc / 101325.0 + 1.0, 2.0 / 7.0) - 1.0));
+}
+double press_alt_ft(double p) { return (1.0 - std::pow(p / 101325.0, 0.190263)) * 145366.45; }
+
+// ======================= Wing flaps (NTM 1F-20A-1 figs 1-22 / 1-23, pp 1-40..1-43) =======================
+// Positions UP, 1/4, 1/2, 3/4, FULL with leading/trailing edge deflections in degrees.
+enum FlapPos { FLAP_UP = 0, FLAP_QTR, FLAP_HALF, FLAP_3QTR, FLAP_FULL };
+const double FLAP_LE_DEG[5] = { 0, 0, 12, 18, 24 };
+const double FLAP_TE_DEG[5] = { 0, 8, 8, 16, 20 };
+constexpr double LE_MAX_DEG = 24.0, TE_MAX_DEG = 20.0;
+// Flap lever (throttle quadrant): EMERG UP / THUMB SW / FULL.  Thumb switch: UP / FXD / AUTO.
+enum FlapLever { LEVER_EMERG_UP = 0, LEVER_THUMB_SW, LEVER_FULL };
+enum FlapThumb { THUMB_UP = 0, THUMB_FXD, THUMB_AUTO };
+struct FlapLogic { bool l1 = false, l2 = false, high_alt = false; };   // hysteresis memory
+
+// AUTO schedule (fig 1-23, read from the chart): true AoA thresholds with hysteresis
+//   flaps out:  >= 4.3 deg increasing, retract below 1.4 deg decreasing
+//   high level: >= 8.5 deg increasing, back below 6.9 deg decreasing
+//   speed bands: < 200 KIAS, 200-325 KIAS, 325-550 KIAS; UP at/above 550 KIAS or 0.95 IMN
+// FXD: HALF below 25,000 ft (increasing) / 23,000 ft (decreasing), else 1/4; UP above 550 KIAS / 0.95 IMN.
+// AUTO goes FULL whenever the landing gear is down.
+int flap_schedule(int lever, int thumb, double kias, double imn, double alpha_deg, double alt_ft, bool gear_down, FlapLogic& m) {
+    if (lever == LEVER_EMERG_UP) return FLAP_UP;
+    if (lever == LEVER_FULL) return FLAP_FULL;
+    if (thumb == THUMB_UP) return FLAP_UP;
+    m.l1 = m.l1 ? alpha_deg > 1.4 : alpha_deg >= 4.3;
+    m.l2 = m.l2 ? alpha_deg > 6.9 : alpha_deg >= 8.5;
+    m.high_alt = m.high_alt ? alt_ft > 23000.0 : alt_ft >= 25000.0;
+    bool fast = kias >= 550.0 || imn >= 0.95;
+    if (thumb == THUMB_FXD) return fast ? FLAP_UP : (m.high_alt ? FLAP_QTR : FLAP_HALF);
+    if (gear_down) return FLAP_FULL;
+    if (fast || !m.l1) return FLAP_UP;
+    if (!m.l2) return kias < 200.0 ? FLAP_3QTR : FLAP_HALF;
+    return kias < 200.0 ? FLAP_FULL : (kias < 325.0 ? FLAP_3QTR : FLAP_HALF);
 }
 
 // ======================= Aerodynamic data (per Mach) =======================
@@ -97,13 +142,13 @@ const double CLMAX_T[NM] = { 1.55, 1.55, 1.46, 1.30, 1.18, 1.10, 1.05, 1.02, 1.0
 //   MAX: T/T_SLS = delta0 * (1 - K_AB  * (theta0 - TR)/theta0)   for theta0 > TR, else delta0
 //   MIL: T/T_SLS = delta0 * (1 - K_MIL * (theta0 - TR)/theta0)   for theta0 > TR, else delta0
 // TR (throttle ratio), K_* and the installation factor are calibrated by EFM/test/perf_check.
-double TR = 0.980, K_AB = 2.050, K_MIL = 3.8, INSTALL = 0.944;   // fitted by perf_check (Northrop data)
-double RE_X = 0.241;   // extra high-altitude (low-Reynolds) loss above the tropopause: (p/p11)^RE_X
-double CD0_SUB_SCALE = 0.802, CD0_SUP_SCALE = 1.266;   // fitted by perf_check (Northrop data)
-double CAS_KP = 0.0, CAS_KI = 0.010, CAS_KQ = 0.60;   // pitch CAS gains (tuned by dyn_check)
+double TR = 0.980, K_AB = 2.049, K_MIL = 3.8, INSTALL = 0.945;   // fitted by perf_check (Northrop data)
+double RE_X = 0.258;   // extra high-altitude (low-Reynolds) loss above the tropopause: (p/p11)^RE_X
+double CD0_SUB_SCALE = 0.800, CD0_SUP_SCALE = 1.283;   // fitted by perf_check (Northrop data)
+double CAS_KP = 0.0, CAS_KI = 0.020, CAS_KQ = 1.30;   // pitch CAS gains (tuned by dyn_check)
 // Induced-drag scales (subsonic <= M0.85, supersonic >= M1.1, blended between), fitted to the
 // three Northrop sustained-turn points (values printed by `perf_check fit`).
-double K_SCALE = 0.970, K_SUP_SCALE = 0.757;
+double K_SCALE = 0.945, K_SUP_SCALE = 0.741;
 
 double thrust_ratio(double mach, double p, double T, bool ab) {
     double tt = 1.0 + 0.2 * mach * mach;
@@ -130,14 +175,21 @@ struct State {
     double kb_pitch = 0, kb_roll = 0, kb_yaw = 0;
     double brake_l = 0, brake_r = 0, brake_kb = 0;
 
-    double stab = 0, ail = 0, rud = 0, lef = 0;
+    double stab = 0, ail = 0, rud = 0, lef = 0;   // lef = leading-edge flap, fraction of 24 deg
     double gear_cmd = 1, gear = 1;
-    double flap_cmd = 0, flap = 0;
+    double flap = 0;                     // trailing-edge flap, fraction of 20 deg
+    int flap_lever = LEVER_THUMB_SW, flap_thumb = THUMB_AUTO, flap_pos = FLAP_UP;
+    FlapLogic flap_logic;
+    double rud_trim = 0;                 // rudder trim through the yaw CAS, rad (+/-4 deg)
     double sbrake_cmd = 0, sbrake = 0;
     bool engine_on = true, starting = false;
     double rpm = 0.70, ab = 0;
     double thrust = 0, fuel_flow = 0;
     double fuel = MAX_INTERNAL_FUEL, ext_fuel = 0, fuel_burned_pending = 0;
+    // external tanks by DCS station index; is_cl marks the centreline tank (fed last, manual p 1-19)
+    static constexpr int MAX_ST = 16;
+    double ext[MAX_ST] = {};
+    bool ext_cl[MAX_ST] = {};
     bool wow = true;
     double wow_timer = 0;
     bool unlimited_fuel = false, immortal = false;
@@ -190,9 +242,11 @@ double alpha_max(double mach) { return table(M_BP, AMAX_T, NM, mach) * DEG; }
 
 // Lift: linear up to half of max AoA, then LERX vortex lift rounds off to CLmax
 // at alpha_max; beyond it lift decays slowly (no abrupt stall).
-double cl_of_alpha(double alpha, double mach, double flap, double lef) {
+// le, te = leading / trailing edge flap deflection as a fraction of 24 / 20 deg.
+// Flap lift/drag increments are ESTIMATES (no F-20 flap aero data public); the deflections are from the manual.
+double cl_of_alpha(double alpha, double mach, double te, double le) {
     double cla = table(M_BP, CLA_T, NM, mach);
-    double clmax = table(M_BP, CLMAX_T, NM, mach) + 0.10 * lef + 0.25 * flap;
+    double clmax = table(M_BP, CLMAX_T, NM, mach) + 0.12 * le + 0.25 * te;
     double am = alpha_max(mach);
     double a = std::fabs(alpha), sgn = alpha >= 0 ? 1.0 : -1.0;
     double al = std::min(0.5 * am, 0.85 * clmax / cla);   // end of the linear range
@@ -206,14 +260,15 @@ double cl_of_alpha(double alpha, double mach, double flap, double lef) {
         double tt = clamp((a - am) / (25.0 * DEG), 0.0, 1.0);
         cl = lerp(clmax, 1.05 * std::sin(2.0 * a), tt);
     }
-    return sgn * cl + 0.18 * flap * (a < am ? 1.0 : 0.5);
+    return sgn * cl + 0.18 * te * (a < am ? 1.0 : 0.5);
 }
 
-double cd_total(double cl, double alpha, double mach, double gear, double flap, double sbrake) {
+double cd_total(double cl, double alpha, double mach, double gear, double te, double sbrake, double le = 0.0) {
     double cd0 = table(M_BP, CD0_T, NM, mach) * lerp(CD0_SUB_SCALE, CD0_SUP_SCALE, clamp((mach - 0.85) / 0.25, 0.0, 1.0));
-    double k = table(M_BP, K_T, NM, mach) * lerp(K_SCALE, K_SUP_SCALE, clamp((mach - 0.85) / 0.25, 0.0, 1.0));
+    double k = table(M_BP, K_T, NM, mach) * lerp(K_SCALE, K_SUP_SCALE, clamp((mach - 0.85) / 0.25, 0.0, 1.0))
+               * (1.0 - 0.12 * le);   // LE flap delays leading-edge separation (estimate)
     double sep = std::max(0.0, std::fabs(alpha) - alpha_max(mach));
-    return cd0 + k * cl * cl + 1.2 * sep * sep + 0.020 * gear + 0.035 * flap + 0.055 * sbrake;
+    return cd0 + k * cl * cl + 1.2 * sep * sep + 0.020 * gear + 0.040 * te * te + 0.005 * le + 0.055 * sbrake;
 }
 
 double cm_static(double alpha, double mach, double stab) {
@@ -271,46 +326,65 @@ void compute_aero(double dt) {
     if (!airborne) { stab_nose_up = -25.0 * DEG; stab_1g = 0.0; }
     double stab_mech = pitch_cmd >= 0 ? lerp(stab_1g, stab_nose_up, pitch_cmd)
                                       : lerp(stab_1g, stab_nose_dn, -pitch_cmd);
+    // NTM 1F-20A-1 p 1-45: "Full rudder deflection, 50% of aileron, and 60% of horizontal tail authority
+    // are available from the hydromechanical system. The remainder ... is provided by the CAS."
+    // Horizontal tail travel +10/-25 deg (35 deg, ESTIMATE) -> mechanical 60 % = 21 deg, CAS 40 % = 14 deg.
+    constexpr double STAB_MECH_UP = -15.0 * DEG, STAB_MECH_DN = 6.0 * DEG, STAB_CAS_AUTH = 14.0 * DEG;
+    stab_mech = clamp(stab_mech, STAB_MECH_UP, STAB_MECH_DN);
 
-    // ---- Pitch CAS: C* law (blend of normal load factor and pitch rate), PI, +/-8 deg authority
+    // ---- Pitch CAS: C* law (blend of normal load factor and pitch rate), PI, 40 % (14 deg) authority.
+    // Manual: acceleration feedback, little or no trim needed gear-up (integrator), lateral-stick crossfeed
+    // limits load-factor excursions in high roll-rate manoeuvres. Gains are tuned (dyn_check), not published.
     if (s.cas_on && airborne) {
         constexpr double VCO = 120.0;                              // C* crossover speed, m/s
         double n_up = std::min(9.0, clamp(s.qbar * S_REF * table(M_BP, CLMAX_T, NM, s.mach) / W, 1.0, 9.0));
+        n_up = 1.0 + (n_up - 1.0) * (1.0 - 0.25 * clamp((std::fabs(p) - 90.0 * DEG) / (90.0 * DEG), 0.0, 1.0));   // roll crossfeed
         double n_cmd = pitch_cmd >= 0 ? 1.0 + pitch_cmd * (n_up - 1.0) : 1.0 + pitch_cmd * 4.0;   // -3 g full forward
         double cstar = s.nz + VCO / G0 * q;
         double cstar_cmd = n_cmd + VCO / G0 * (G0 * (n_cmd - 1.0) / std::max(s.V, 50.0));   // steady-pull pitch rate
         s.n_cmd = n_cmd;
         double err = cstar_cmd - cstar;
-        s.cas_pitch_int = clamp(s.cas_pitch_int + CAS_KI * qsched * err * dt, -6.0 * DEG, 6.0 * DEG);
-        s.cas_pitch = clamp(-(CAS_KP * qsched * err + s.cas_pitch_int) + CAS_KQ * qsched * q, -8.0 * DEG, 8.0 * DEG);   // nose-up = negative stab
+        s.cas_pitch_int = clamp(s.cas_pitch_int + CAS_KI * qsched * err * dt, -STAB_CAS_AUTH, STAB_CAS_AUTH);
+        s.cas_pitch = clamp(-(CAS_KP * qsched * err + s.cas_pitch_int) + CAS_KQ * qsched * q, -STAB_CAS_AUTH, STAB_CAS_AUTH);   // nose-up = negative stab
     } else { s.cas_pitch_int = 0.0; s.cas_pitch = 0.0; }
     double stab_target = stab_mech + s.cas_pitch + 0.06 * q;      // + mechanical pitch damper
     s.stab = approach(s.stab, clamp(stab_target, -25 * DEG, 10 * DEG), 40 * DEG, dt);
 
-    // ---- Roll: mechanical ailerons + CAS roll-rate command (+/-8 deg authority)
+    // ---- Roll: hydromechanical ailerons = 50 % of authority; "high authority" series roll CAS supplies the
+    // other 50 % (feed-forward of stick + roll-rate feedback). CAS off: half authority (manual p 1-47:
+    // sufficient for manoeuvring and landing, not for maximum roll rates). Total travel 25 deg = ESTIMATE.
     double ail_max = 25.0 * DEG * clamp(std::sqrt(15000.0 / std::max(s.qbar, 1.0)), 0.30, 1.0);
-    double ail_mech = roll_cmd * ail_max;
+    double ail_mech = 0.5 * roll_cmd * ail_max;
     if (s.cas_on && airborne) {
-        double p_cmd = roll_cmd * 200.0 * DEG;                     // ~200 deg/s full stick
-        s.cas_roll = clamp(0.05 * qsched * (p_cmd - p), -8.0 * DEG, 8.0 * DEG);
+        double p_cmd = roll_cmd * 200.0 * DEG;                     // ~200 deg/s full stick (ESTIMATE)
+        s.cas_roll = clamp(0.5 * roll_cmd * ail_max + 0.03 * qsched * (p_cmd - p), -0.5 * ail_max, 0.5 * ail_max);
     } else s.cas_roll = 0.0;
     s.ail = approach(s.ail, clamp(ail_mech + s.cas_roll, -25 * DEG, 25 * DEG), 90 * DEG, dt);
 
-    // ---- Yaw: mechanical rudder + CAS (washed-out yaw damper, sideslip feedback, aileron-rudder interconnect)
+    // ---- Yaw: full rudder from the hydromechanical system; series yaw CAS (manual p 1-47) uses pedal position,
+    // yaw rate and lateral acceleration feedback, roll-stick -> rudder interconnect, and limits total rudder
+    // deflection as a function of airspeed (vertical tail loads). It also carries rudder trim (+/-4 deg).
     double rud_max = 30.0 * DEG * clamp(std::sqrt(30000.0 / std::max(s.qbar, 1.0)), 0.25, 1.0);
     s.r_washout += (r - s.r_washout) * clamp(dt / 1.0, 0.0, 1.0);   // 1 s washout: steady turns are not opposed
     double r_hp = r - s.r_washout;
     if (s.cas_on && airborne) {
-        double ari = 0.20 * s.ail * clamp(s.alpha / (10.0 * DEG), 0.0, 2.0);   // turn coordination at AoA
-        s.cas_yaw = clamp(-0.35 * qsched * r_hp + 0.60 * s.beta + ari, -10.0 * DEG, 10.0 * DEG);
+        double ari = 0.20 * roll_cmd * ail_max * clamp(s.alpha / (10.0 * DEG), 0.0, 2.0);   // roll stick -> rudder at AoA
+        s.cas_yaw = clamp(-0.35 * qsched * r_hp + 0.60 * s.beta + ari + s.rud_trim, -10.0 * DEG, 10.0 * DEG);
     } else s.cas_yaw = airborne ? clamp(-0.30 * r, -10.0 * DEG, 10.0 * DEG) : 0.0;   // CAS off: basic damper
-    s.rud = approach(s.rud, clamp(yaw_cmd * rud_max + s.cas_yaw, -30 * DEG, 30 * DEG), 60 * DEG, dt);
+    double rud_cmd = yaw_cmd * 30.0 * DEG + s.cas_yaw;
+    if (s.cas_on && airborne) rud_cmd = clamp(rud_cmd, -rud_max, rud_max);   // yaw CAS airspeed limit
+    s.rud = approach(s.rud, clamp(rud_cmd, -30 * DEG, 30 * DEG), 60 * DEG, dt);
 
-    // ---- automatic manoeuvring LE flaps (F-20: scheduled with AoA & Mach)
-    double lef_target = (s.mach < 0.95) ? clamp((s.alpha - 4 * DEG) / (8 * DEG), 0.0, 1.0) : 0.0;
-    s.lef = approach(s.lef, lef_target, 1.5, dt);
-    s.flap = approach(s.flap, (s.V > 129.0) ? 0.0 : s.flap_cmd, 0.25, dt);
-    s.sbrake = approach(s.sbrake, s.sbrake_cmd, 0.8, dt);
+    // ---- wing flaps: DADU schedule (manual figs 1-22/1-23). Actuator rate ~8 deg/s is an ESTIMATE.
+    {
+        double kias = kias_of(s.mach, s.press);
+        s.flap_pos = flap_schedule(s.flap_lever, s.flap_thumb, kias, s.mach, s.alpha / DEG,
+                                   press_alt_ft(s.press), s.gear_cmd > 0.5, s.flap_logic);
+        s.lef = approach(s.lef, FLAP_LE_DEG[s.flap_pos] / LE_MAX_DEG, 8.0 / LE_MAX_DEG, dt);
+        s.flap = approach(s.flap, FLAP_TE_DEG[s.flap_pos] / TE_MAX_DEG, 8.0 / TE_MAX_DEG, dt);
+    }
+    // speed brake: 45 deg full (30 deg with a centreline store), variable position (manual p 1-40)
+    s.sbrake = approach(s.sbrake, s.sbrake_cmd, 0.5, dt);
 
     s.force = {}; s.moment = {};
     if (s.V < 1.0) return;
@@ -318,12 +392,20 @@ void compute_aero(double dt) {
     double cl = cl_of_alpha(s.alpha, s.mach, s.flap, s.lef) - 0.30 * s.stab;
     double hag = s.alt - s.ground_h;
     double ge = (hag < B_REF) ? 1.0 - 0.45 * std::exp(-4.0 * hag / B_REF) : 1.0;
-    double cd = cd_total(cl, s.alpha, s.mach, s.gear, s.flap, s.sbrake);
+    double cd = cd_total(cl, s.alpha, s.mach, s.gear, s.flap, s.sbrake, s.lef);
+    // External stores: DCS does not apply store drag to an EFM. ESTIMATE: +0.0040 CD0 per 1,000 kg of
+    // stores beyond the 2 x AIM-9 combat configuration (order of a 275 gal tank / Mk-82 Cx_pil), x1.5 supersonic.
+    {
+        double stores = std::max(0.0, s.mass - EMPTY_MASS - s.fuel - GUN_AMMO_MASS - AIM9_PAIR_MASS);
+        cd += 0.0040 * stores / 1000.0 * (s.mach > 1.0 ? 1.5 : 1.0);
+    }
     cd -= (1.0 - ge) * table(M_BP, K_T, NM, s.mach) * cl * cl;
     double cy = -0.95 * s.beta + 0.18 * s.rud;
 
     double hat = C_REF / (2.0 * s.V), hatb = B_REF / (2.0 * s.V);
-    double cm = cm_static(s.alpha, s.mach, s.stab) - 7.0 * q * hat - 0.02 * s.flap + 0.02 * s.sbrake;
+    // flaps and speed brake are interconnected with the horizontal tail to minimise trim change (manual
+    // pp 1-40, 1-41), so only small residual pitching moments remain.
+    double cm = cm_static(s.alpha, s.mach, s.stab) - 7.0 * q * hat - 0.005 * s.flap + 0.005 * s.sbrake;
 
     double ail_eff = (1.0 - clamp((std::fabs(s.alpha) - 20 * DEG) / (15 * DEG), 0.0, 0.7)) * (s.mach > 1.0 ? 0.70 : 1.0);
     double cl_roll = -0.08 * s.beta + 0.085 * s.ail * ail_eff - 0.40 * p * hatb + 0.02 * s.rud;
@@ -375,12 +457,27 @@ void compute_engine(double dt) {
         s.fuel = std::max(0.0, s.fuel - burn);
         s.fuel_burned_pending += burn;
     }
+    // External fuel transfer by bleed-air pressure (manual p 1-19): pylon tanks first, then centreline.
+    // Transfer rate ~15 kg/s (ESTIMATE); internal tanks are topped up to full.
+    if (s.ext_fuel > 0.0 && s.engine_on && s.fuel < MAX_INTERNAL_FUEL - 1.0) {
+        double room = std::min(MAX_INTERNAL_FUEL - s.fuel, 15.0 * dt);
+        bool pylons_left = false;
+        for (int i = 0; i < State::MAX_ST; ++i) if (s.ext[i] > 0.0 && !s.ext_cl[i]) pylons_left = true;
+        int n = 0;   // feeding tanks share the flow (both pylon valves open together)
+        for (int i = 0; i < State::MAX_ST; ++i) if (s.ext[i] > 0.0 && s.ext_cl[i] != pylons_left) ++n;
+        for (int i = 0; i < State::MAX_ST && n > 0; ++i) {
+            if (s.ext[i] <= 0.0 || s.ext_cl[i] == pylons_left) continue;
+            double take = std::min(room / n, s.ext[i]);
+            s.ext[i] -= take; s.fuel += take;
+        }
+        s.ext_fuel = 0; for (double f : s.ext) s.ext_fuel += f;
+    }
     if (!s.engine_on) s.thrust = -0.002 * s.qbar * S_REF;   // windmill drag
 }
 
 void update_systems(double dt) {
     if (s.wow && s.gear_cmd < 0.5) s.gear_cmd = 1.0;
-    double rate = 1.0 / 5.0;
+    double rate = 1.0 / 6.0;   // manual p 1-37: extension 6 s, retraction 6 s (9 s with nose strut hiked)
     if (!s.wow && s.gear_cmd > 0.5 && s.V > 150.0) rate *= 0.5;
     s.gear = approach(s.gear, s.gear_cmd, rate, dt);
     s.wow_timer = std::max(0.0, s.wow_timer - dt);
@@ -482,9 +579,14 @@ void ed_fm_set_command(int command, float value) {
     case GearToggle: s.gear_cmd = s.gear_cmd > 0.5 ? 0.0 : 1.0; break;
     case GearUp:     s.gear_cmd = 0.0; break;
     case GearDown:   s.gear_cmd = 1.0; break;
-    case FlapsToggle: s.flap_cmd = s.flap_cmd > 0.75 ? 0.0 : (s.flap_cmd > 0.25 ? 1.0 : 0.5); break;
-    case FlapsOn:    s.flap_cmd = 1.0; break;
-    case FlapsOff:   s.flap_cmd = 0.0; break;
+    // Flaps: toggle steps the throttle thumb switch AUTO -> FXD -> UP (lever at THUMB SW);
+    // "flaps down" puts the lever to FULL, "flaps up" returns the lever to THUMB SW, thumb UP.
+    case FlapsToggle:
+        s.flap_lever = LEVER_THUMB_SW;
+        s.flap_thumb = s.flap_thumb == THUMB_AUTO ? THUMB_FXD : (s.flap_thumb == THUMB_FXD ? THUMB_UP : THUMB_AUTO);
+        break;
+    case FlapsOn:  s.flap_lever = LEVER_FULL; break;
+    case FlapsOff: s.flap_lever = LEVER_THUMB_SW; s.flap_thumb = THUMB_UP; break;
     case AirBrakeToggle: s.sbrake_cmd = s.sbrake_cmd > 0.5 ? 0.0 : 1.0; break;
     case AirBrakeOn:  s.sbrake_cmd = 1.0; break;
     case AirBrakeOff: s.sbrake_cmd = 0.0; break;
@@ -498,9 +600,9 @@ void ed_fm_set_command(int command, float value) {
     case TrimDown:  s.trim_pitch = clamp(s.trim_pitch - 0.005, -0.3, 0.3); break;
     case TrimLeft:  s.trim_roll = clamp(s.trim_roll - 0.005, -0.2, 0.2); break;
     case TrimRight: s.trim_roll = clamp(s.trim_roll + 0.005, -0.2, 0.2); break;
-    case TrimRudLeft:  s.trim_yaw = clamp(s.trim_yaw - 0.005, -0.2, 0.2); break;
-    case TrimRudRight: s.trim_yaw = clamp(s.trim_yaw + 0.005, -0.2, 0.2); break;
-    case TrimCancel: s.trim_pitch = s.trim_roll = s.trim_yaw = 0; break;
+    case TrimRudLeft:  s.rud_trim = clamp(s.rud_trim - 0.1 * DEG, -4.0 * DEG, 4.0 * DEG); break;   // YAW TRIM knob +/-4 deg
+    case TrimRudRight: s.rud_trim = clamp(s.rud_trim + 0.1 * DEG, -4.0 * DEG, 4.0 * DEG); break;
+    case TrimCancel: s.trim_pitch = s.trim_roll = s.trim_yaw = 0; s.rud_trim = 0; break;
     default: break;
     }
 }
@@ -516,7 +618,12 @@ bool ed_fm_change_mass(double& delta_mass, double& px, double& py, double& pz, d
 }
 void ed_fm_set_internal_fuel(double fuel) { s.fuel = clamp(fuel, 0.0, MAX_INTERNAL_FUEL); }
 double ed_fm_get_internal_fuel() { return s.fuel; }
-void ed_fm_set_external_fuel(int, double fuel, double, double, double) { s.ext_fuel = fuel; }
+void ed_fm_set_external_fuel(int station, double fuel, double, double, double z) {
+    if (station < 0 || station >= State::MAX_ST) return;
+    s.ext[station] = std::max(0.0, fuel);
+    s.ext_cl[station] = std::fabs(z) < 0.5;
+    s.ext_fuel = 0; for (double f : s.ext) s.ext_fuel += f;
+}
 double ed_fm_get_external_fuel() { return s.ext_fuel; }
 void ed_fm_refueling_add_fuel(double fuel) { s.fuel = std::min(MAX_INTERNAL_FUEL, s.fuel + fuel); }
 void ed_fm_unlimited_fuel(bool v) { s.unlimited_fuel = v; }
@@ -578,7 +685,7 @@ double ed_fm_get_param(unsigned p) {
     case ED_FM_ANTI_SKID_ENABLE:   return 1.0;
 
     case ED_FM_FC3_GEAR_HANDLE_POS:        return s.gear_cmd;
-    case ED_FM_FC3_FLAPS_HANDLE_POS:       return s.flap_cmd;
+    case ED_FM_FC3_FLAPS_HANDLE_POS:       return s.flap_lever * 0.5;
     case ED_FM_FC3_SPEED_BRAKE_HANDLE_POS: return s.sbrake_cmd;
     case ED_FM_FC3_STICK_PITCH:            return s.in_pitch;
     case ED_FM_FC3_STICK_ROLL:             return s.in_roll;
@@ -596,19 +703,19 @@ void ed_fm_suspension_feedback(int idx, const ed_fm_suspension_info* info) {
 void ed_fm_cold_start() {
     reset_controls();
     s.engine_on = false; s.starting = false; s.rpm = 0.0; s.ab = 0.0; s.in_throttle = 0.0;
-    s.gear = s.gear_cmd = 1.0; s.flap = s.flap_cmd = 0.0; s.sbrake = s.sbrake_cmd = 0.0;
+    s.gear = s.gear_cmd = 1.0; s.flap = 0.0; s.lef = 0.0; s.flap_lever = LEVER_THUMB_SW; s.flap_thumb = THUMB_AUTO; s.sbrake = s.sbrake_cmd = 0.0;
     s.wow = true; s.wow_timer = 0.5;
 }
 void ed_fm_hot_start() {
     reset_controls();
     s.engine_on = true; s.starting = false; s.rpm = 0.70; s.ab = 0.0; s.in_throttle = 0.0;
-    s.gear = s.gear_cmd = 1.0; s.flap = s.flap_cmd = 0.0; s.sbrake = s.sbrake_cmd = 0.0;
+    s.gear = s.gear_cmd = 1.0; s.flap = 0.0; s.lef = 0.0; s.flap_lever = LEVER_THUMB_SW; s.flap_thumb = THUMB_AUTO; s.sbrake = s.sbrake_cmd = 0.0;
     s.wow = true; s.wow_timer = 0.5;
 }
 void ed_fm_hot_start_in_air() {
     reset_controls();
     s.engine_on = true; s.starting = false; s.rpm = 0.92; s.in_throttle = 0.70;
-    s.gear = s.gear_cmd = 0.0; s.flap = s.flap_cmd = 0.0;
+    s.gear = s.gear_cmd = 0.0; s.flap = 0.0; s.lef = 0.0; s.flap_lever = LEVER_THUMB_SW; s.flap_thumb = THUMB_AUTO;
     s.wow = false; s.wow_timer = 0.0;
 }
 

@@ -11,11 +11,11 @@ F20A_CFG = {
     destruction_model = "Fighter-2-crush",   -- generic DCS wreck shape
     model_life = 16,
 
-    -- Public F-20A figures
-    empty_mass = 5089,
-    nominal_mass = 8167,       -- 18,005 lb clean take-off (Northrop)
-    max_mass = 12474,
-    max_fuel_mass = 2291,      -- 5,050 lb internal (Northrop)
+    -- NTM 1F-20A-1 (15 Jan 1984) p 1-2 and fig 1-12
+    empty_mass = 5965,         -- 13,150 lb: 17,890 lb take-off gross - 4,515 lb fuel - pilot/oil (derived)
+    nominal_mass = 8115,       -- 17,890 lb take-off gross, full internal fuel (manual p 1-2)
+    max_mass = 12040,          -- 26,544 lb maximum take-off gross (manual p 1-2)
+    max_fuel_mass = 2048,      -- 4,515 lb fully serviced internal (manual fig 1-12; 4,400 lb usable)
     max_altitude = 16673,      -- 54,700 ft combat ceiling
     wing_area = 18.6,
     wing_span = 8.13,

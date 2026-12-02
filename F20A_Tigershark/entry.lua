@@ -82,6 +82,7 @@ else
     make_flyable(aircraft_ID, COCKPIT_SCRIPTS, nil, current_mod_path .. "/comm.lua")
 end
 
+dofile(current_mod_path .. "/Weapons/F20A_Weapons.lua")
 dofile(current_mod_path .. "/F20A.lua")
 dofile(current_mod_path .. "/UnitPayloads/F20A.lua")
 dofile(current_mod_path .. "/Views.lua")

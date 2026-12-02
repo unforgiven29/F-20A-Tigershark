@@ -25,10 +25,22 @@ Atm isa(double h) {
 }
 
 const double W_COMBAT = 7264.0 * G0;   // 16,015 lb: 50 % fuel, 2 x AIM-9 (Northrop)
-const double W_TO = 8167.0 * G0;       // 18,005 lb clean take-off
+const double W_TO = 8167.0 * G0;       // 18,005 lb clean take-off (Northrop brochure figure for the 2.3 min climb)
 
-double lef_sched(double a, double mach) { return mach < 0.95 ? clamp((a - 4 * DEG) / (8 * DEG), 0.0, 1.0) : 0.0; }
-double trim_cl(double a, double mach) { return cl_of_alpha(a, mach, 0.0, lef_sched(a, mach)) - 0.30 * stab_for_alpha(a, mach); }
+// Static pressure of the condition being evaluated (set by the callers), used for the KIAS-based flap schedule.
+double g_p = 101325.0;
+// Steady-state AUTO flap position (manual fig 1-23, increasing-AoA thresholds), gear up.
+void flaps_auto(double a, double mach, double& te, double& le) {
+    FlapLogic m;
+    int pos = flap_schedule(LEVER_THUMB_SW, THUMB_AUTO, kias_of(mach, g_p), mach, a / DEG, press_alt_ft(g_p), false, m);
+    te = FLAP_TE_DEG[pos] / TE_MAX_DEG; le = FLAP_LE_DEG[pos] / LE_MAX_DEG;
+}
+double lef_sched(double a, double mach) { double te, le; flaps_auto(a, mach, te, le); return le; }
+double trim_cl(double a, double mach) {
+    double te, le; flaps_auto(a, mach, te, le);
+    return cl_of_alpha(a, mach, te, le) - 0.30 * stab_for_alpha(a, mach);
+}
+double cd_flaps(double cl, double a, double mach) { double te, le; flaps_auto(a, mach, te, le); return cd_total(cl, a, mach, 0, te, 0, le); }
 
 // trimmed alpha for load factor n; false if beyond max lift
 bool trim(double n, double W, double q, double mach, double& alpha, double& cl) {
@@ -47,10 +59,10 @@ double thrust_at(double h, double mach, bool ab) {
 }
 
 double excess_power(double h, double mach, double W, double n, bool ab) {
-    Atm at = isa(h);
+    Atm at = isa(h); g_p = at.p;
     double V = mach * at.a, q = 0.5 * at.rho * V * V, alpha, cl;
     if (!trim(n, W, q, mach, alpha, cl)) return -1e9;
-    double D = cd_total(cl, alpha, mach, 0, 0, 0) * q * S_REF;
+    double D = cd_flaps(cl, alpha, mach) * q * S_REF;
     return (thrust_at(h, mach, ab) * std::cos(alpha) - D) * V / W;
 }
 
@@ -77,16 +89,16 @@ double m_sustained_turn(double h, double mach, double W) {
     return std::sqrt(std::max(0.0, lo * lo - 1)) * G0 / V / DEG;
 }
 double m_inst_turn(double h, double mach, double W) {
-    Atm at = isa(h); double V = mach * at.a, q = 0.5 * at.rho * V * V;
+    Atm at = isa(h); g_p = at.p; double V = mach * at.a, q = 0.5 * at.rho * V * V;
     double n = std::min(9.0, trim_cl(alpha_max(mach), mach) * q * S_REF / W);
     return std::sqrt(std::max(0.0, n * n - 1)) * G0 / V / DEG;
 }
 double m_accel(double h, double m0, double m1, double W) {
-    Atm at = isa(h); double V = m0 * at.a, t = 0, dt = 0.05;
+    Atm at = isa(h); g_p = at.p; double V = m0 * at.a, t = 0, dt = 0.05;
     while (V < m1 * at.a && t < 300) {
         double mach = V / at.a, q = 0.5 * at.rho * V * V, a, cl;
         if (!trim(1, W, q, mach, a, cl)) { a = alpha_max(mach); cl = trim_cl(a, mach); }
-        double D = cd_total(cl, a, mach, 0, 0, 0) * q * S_REF;
+        double D = cd_flaps(cl, a, mach) * q * S_REF;
         V += dt * (thrust_at(h, mach, true) * std::cos(a) - D) / (W / G0);
         t += dt;
     }
@@ -187,7 +199,7 @@ int main(int argc, char** argv) {
         double W = 6120.0 * G0, vs = 0;   // ~13,500 lb landing weight
         for (double V = 30; V < 120; V += 0.25) {
             double mach = V / 340.3, q = 0.5 * RHO0 * V * V;
-            double c = cl_of_alpha(alpha_max(mach), mach, flap, 1.0) - 0.30 * stab_for_alpha(alpha_max(mach), mach);
+            double c = cl_of_alpha(alpha_max(mach), mach, flap, flap) - 0.30 * stab_for_alpha(alpha_max(mach), mach);
             if (c * q * S_REF >= W) { vs = V; break; }
         }
         std::printf("  1-g stall speed, 13,500 lb, flaps %-4s, kt         %10.0f\n", flap > 0 ? "DOWN" : "UP", vs * 1.94384);

@@ -99,13 +99,153 @@ F20A = {
     Tasks = {
         aircraft_task(CAP),
         aircraft_task(Escort),
+        aircraft_task(FighterSweep),
+        aircraft_task(Intercept),
+        aircraft_task(CAS),
+        aircraft_task(GroundAttack),
     },
     DefaultTask = aircraft_task(CAP),
 
-    -- Unarmed for now (no weapons system implemented yet).
-    Pylons = {},
-    Guns = {},
-    stores_number = 0,
+    -- ---------------------------------------------------------------- stores
+    -- NTM 1F-20A-1 p 1-2: "Seven external stores stations are provided, five pylon and two wingtip."
+    -- Station numbering (left to right): 1 L wingtip, 2 L outboard, 3 L inboard, 4 centreline,
+    -- 5 R inboard, 6 R outboard, 7 R wingtip.  Store/station assignments:
+    --   manual   : AIM-9 on the wingtips; Mk-82 (82GP) outboard; 260 gal tanks inboard; 275 gal tank or
+    --              Mk-84 (84GP) on the centreline; two guns (fig 1-61, fig 1-12, p 1-25).
+    --   secondary: AIM-7 Sparrow on the underwing pylons (Northrop marketing / reference works; the
+    --              1984 flight-test manual's A/A weapon select covers only gun and AIM-9).
+    --   F-5E wing: other F-5-qualified bombs/rockets on the same wing stations.
+    -- Store positions (X fwd, Y up, Z right, m) follow the F-5E wing stations, which the F-20 shares,
+    -- shifted to this model's wing; check in game and adjust if a store floats or clips.
+    Pylons = {
+        pylon(1, 0, -1.55, -0.25, -4.06, { use_full_connector_position = false, DisplayName = "1" }, {
+            { CLSID = "{AIM-9L}" },
+            { CLSID = "{9BFD8C90-F7AE-4e90-833B-BFD0CED0E536}" },   -- AIM-9P
+            { CLSID = "{AIM-9P5}" },
+            { CLSID = "{AIM-9P3}" },
+            { CLSID = "{AIM-9J}" },
+            { CLSID = "{AIM-9B}" },
+            { CLSID = "CATM-9M" },
+            { CLSID = "{AIS_ASQ_T50}" },
+        }),
+        pylon(2, 0, -1.40, -0.80, -3.13, { use_full_connector_position = false, DisplayName = "2" }, {
+            { CLSID = "{8D399DDA-FF81-4F14-904D-099B34FE7918}" },   -- AIM-7M (secondary source)
+            { CLSID = "{AIM-7F}" },                                 -- AIM-7F (secondary source)
+            { CLSID = "{BCE4E030-38E9-423E-98ED-24BE3DA87C32}" },   -- Mk-82
+            { CLSID = "{Mk82SNAKEYE}" },
+            { CLSID = "{CBU-52B}" },
+            { CLSID = "{FC85D2ED-501A-48ce-9863-49D468DDD5FC}" },
+            { CLSID = "{174C6E6D-0C3D-42ff-BCB3-0853CB371F5C}" },
+            { CLSID = "{65396399-9F5C-4ec3-A7D2-5A8F4C1D90C4}" },
+            { CLSID = "{A021F29D-18AB-4d3e-985C-FC9C60E35E9E}" },
+            { CLSID = "{4F977A2A-CD25-44df-90EF-164BFA2AE72F}" },
+            { CLSID = "{1F7136CB-8120-4e77-B97B-945FF01FB67C}" },
+            { CLSID = "{647C5F26-BDD1-41e6-A371-8DE1E4CC0E94}" },
+            { CLSID = "{0877B74B-5A00-4e61-BA8A-A56450BA9E27}" },
+            { CLSID = "{LAU68_FFAR_MK1HE}" },
+            { CLSID = "{LAU68_FFAR_MK5HEAT}" },
+            { CLSID = "{LAU68_FFAR_WP156}" },
+            { CLSID = "{LAU3_FFAR_MK1HE}" },
+            { CLSID = "{LAU3_FFAR_MK5HEAT}" },
+            { CLSID = "{LAU3_FFAR_WP156}" },
+            { CLSID = "{BDU-33}" },
+        }),
+        pylon(3, 0, -1.40, -0.86, -2.33, { use_full_connector_position = false, DisplayName = "3" }, {
+            { CLSID = "{F20A_PTB_260}" },                           -- 260 gal (manual fig 1-12)
+            { CLSID = "{8D399DDA-FF81-4F14-904D-099B34FE7918}" },   -- AIM-7M (secondary source)
+            { CLSID = "{AIM-7F}" },
+            { CLSID = "{BCE4E030-38E9-423E-98ED-24BE3DA87C32}" },   -- Mk-82
+            { CLSID = "{Mk82SNAKEYE}" },
+            { CLSID = "{7A44FF09-527C-4B7E-B42B-3F111CFE50FB}" },   -- Mk-83
+            { CLSID = "{0D33DDAE-524F-4A4E-B5B8-621754FE3ADE}" },
+            { CLSID = "{CBU-52B}" },
+            { CLSID = "{FC85D2ED-501A-48ce-9863-49D468DDD5FC}" },
+            { CLSID = "{174C6E6D-0C3D-42ff-BCB3-0853CB371F5C}" },
+            { CLSID = "{65396399-9F5C-4ec3-A7D2-5A8F4C1D90C4}" },
+            { CLSID = "{A021F29D-18AB-4d3e-985C-FC9C60E35E9E}" },
+            { CLSID = "{4F977A2A-CD25-44df-90EF-164BFA2AE72F}" },
+            { CLSID = "{1F7136CB-8120-4e77-B97B-945FF01FB67C}" },
+            { CLSID = "{647C5F26-BDD1-41e6-A371-8DE1E4CC0E94}" },
+            { CLSID = "{0877B74B-5A00-4e61-BA8A-A56450BA9E27}" },
+            { CLSID = "{LAU68_FFAR_MK1HE}" },
+            { CLSID = "{LAU3_FFAR_MK1HE}" },
+            { CLSID = "{BDU-33}" },
+        }),
+        pylon(4, 0, -0.30, -0.95, 0.0, { use_full_connector_position = false, DisplayName = "4" }, {
+            { CLSID = "{0395076D-2F77-4420-9D33-087A4398130B}" },   -- 275 gal (manual fig 1-12)
+            { CLSID = "{AB8B8299-F1CC-4359-89B5-2172E0CF4A5A}" },   -- Mk-84 (manual "84GP")
+            { CLSID = "{BCE4E030-38E9-423E-98ED-24BE3DA87C32}" },   -- Mk-82
+            { CLSID = "{Mk82SNAKEYE}" },
+            { CLSID = "{7A44FF09-527C-4B7E-B42B-3F111CFE50FB}" },   -- Mk-83
+            { CLSID = "{00F5DAC4-0466-4122-998F-B1A298E34113}" },
+            { CLSID = "{DB769D48-67D7-42ED-A2BE-108D566C8B1E}" },
+            { CLSID = "{0D33DDAE-524F-4A4E-B5B8-621754FE3ADE}" },
+            { CLSID = "{51F9AAE5-964F-4D21-83FB-502E3BFE5F8A}" },
+            { CLSID = "{MER-5E_MK82x5}" },
+            { CLSID = "{MER-5E_Mk82SNAKEYEx5}" },
+            { CLSID = "{CBU-52B}" },
+            { CLSID = "{BDU-33}" },
+        }),
+        pylon(5, 0, -1.40, -0.86, 2.33, { use_full_connector_position = false, DisplayName = "5" }, {
+            { CLSID = "{F20A_PTB_260}" },                           -- 260 gal (manual fig 1-12)
+            { CLSID = "{8D399DDA-FF81-4F14-904D-099B34FE7918}" },   -- AIM-7M (secondary source)
+            { CLSID = "{AIM-7F}" },
+            { CLSID = "{BCE4E030-38E9-423E-98ED-24BE3DA87C32}" },   -- Mk-82
+            { CLSID = "{Mk82SNAKEYE}" },
+            { CLSID = "{7A44FF09-527C-4B7E-B42B-3F111CFE50FB}" },   -- Mk-83
+            { CLSID = "{0D33DDAE-524F-4A4E-B5B8-621754FE3ADE}" },
+            { CLSID = "{CBU-52B}" },
+            { CLSID = "{FC85D2ED-501A-48ce-9863-49D468DDD5FC}" },
+            { CLSID = "{174C6E6D-0C3D-42ff-BCB3-0853CB371F5C}" },
+            { CLSID = "{65396399-9F5C-4ec3-A7D2-5A8F4C1D90C4}" },
+            { CLSID = "{A021F29D-18AB-4d3e-985C-FC9C60E35E9E}" },
+            { CLSID = "{4F977A2A-CD25-44df-90EF-164BFA2AE72F}" },
+            { CLSID = "{1F7136CB-8120-4e77-B97B-945FF01FB67C}" },
+            { CLSID = "{647C5F26-BDD1-41e6-A371-8DE1E4CC0E94}" },
+            { CLSID = "{0877B74B-5A00-4e61-BA8A-A56450BA9E27}" },
+            { CLSID = "{LAU68_FFAR_MK1HE}" },
+            { CLSID = "{LAU3_FFAR_MK1HE}" },
+            { CLSID = "{BDU-33}" },
+        }),
+        pylon(6, 0, -1.40, -0.80, 3.13, { use_full_connector_position = false, DisplayName = "6" }, {
+            { CLSID = "{8D399DDA-FF81-4F14-904D-099B34FE7918}" },   -- AIM-7M (secondary source)
+            { CLSID = "{AIM-7F}" },                                 -- AIM-7F (secondary source)
+            { CLSID = "{BCE4E030-38E9-423E-98ED-24BE3DA87C32}" },   -- Mk-82
+            { CLSID = "{Mk82SNAKEYE}" },
+            { CLSID = "{CBU-52B}" },
+            { CLSID = "{FC85D2ED-501A-48ce-9863-49D468DDD5FC}" },
+            { CLSID = "{174C6E6D-0C3D-42ff-BCB3-0853CB371F5C}" },
+            { CLSID = "{65396399-9F5C-4ec3-A7D2-5A8F4C1D90C4}" },
+            { CLSID = "{A021F29D-18AB-4d3e-985C-FC9C60E35E9E}" },
+            { CLSID = "{4F977A2A-CD25-44df-90EF-164BFA2AE72F}" },
+            { CLSID = "{1F7136CB-8120-4e77-B97B-945FF01FB67C}" },
+            { CLSID = "{647C5F26-BDD1-41e6-A371-8DE1E4CC0E94}" },
+            { CLSID = "{0877B74B-5A00-4e61-BA8A-A56450BA9E27}" },
+            { CLSID = "{LAU68_FFAR_MK1HE}" },
+            { CLSID = "{LAU68_FFAR_MK5HEAT}" },
+            { CLSID = "{LAU68_FFAR_WP156}" },
+            { CLSID = "{LAU3_FFAR_MK1HE}" },
+            { CLSID = "{LAU3_FFAR_MK5HEAT}" },
+            { CLSID = "{LAU3_FFAR_WP156}" },
+            { CLSID = "{BDU-33}" },
+        }),
+        pylon(7, 0, -1.55, -0.25, 4.06, { use_full_connector_position = false, DisplayName = "7" }, {
+            { CLSID = "{AIM-9L}" },
+            { CLSID = "{9BFD8C90-F7AE-4e90-833B-BFD0CED0E536}" },   -- AIM-9P
+            { CLSID = "{AIM-9P5}" },
+            { CLSID = "{AIM-9P3}" },
+            { CLSID = "{AIM-9J}" },
+            { CLSID = "{AIM-9B}" },
+            { CLSID = "CATM-9M" },
+            { CLSID = "{AIS_ASQ_T50}" },
+        }),
+    },
+    -- Two 20 mm M39 cannon in the nose, 280 rounds per gun (reference works; the manual's stores display
+    -- shows a per-gun rounds-remaining counter, example value 230). Muzzle positions are estimates.
+    Guns = {
+        gun_mount("M_39", { count = 280 }, { muzzle_pos = { 4.60, 0.05, -0.30 }, ejector_pos = { 2.5, -0.6, -0.3 } }),
+        gun_mount("M_39", { count = 280 }, { muzzle_pos = { 4.60, 0.05, 0.30 }, ejector_pos = { 2.5, -0.6, 0.3 } }),
+    },
 
     -- Masses/dimensions from Config/aircraft.lua (public F-20A figures).
     M_empty = cfg.empty_mass,
@@ -129,7 +269,6 @@ F20A = {
     detection_range_max = 60,
     average_fuel_consumption = 0.06,
     bigParkingRamp = false,
-    stores_number = 0,
     fires_pos = {
         { -1.801, -0.633, 0 },
         [8] = { -5.922, -0.084, 0.226 },
