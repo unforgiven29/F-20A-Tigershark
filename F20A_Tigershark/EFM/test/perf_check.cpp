@@ -1,12 +1,13 @@
 // Offline performance check / calibration for the F-20A EFM.
 // Compiles the real EFM source, evaluates trimmed performance in the ISA
-// atmosphere and compares with Northrop's published F-20A figures:
-//   sea-level climb            52,800 ft/min        (combat weight 15,820 lb)
-//   max speed                  Mach 2.1 @ 36,000 ft
-//   combat ceiling (500 fpm)   54,700 ft
-//   sustained turn             11.1 deg/s, M0.8 @ 15,000 ft
-//   acceleration               M0.3 -> M0.9 @ 10,000 ft in 28 s
+// atmosphere and compares with Northrop-published F-20A figures (manufacturer
+// claims; exact test conditions unpublished -> standard day, clean, combat weight):
+//   sea-level climb            53,800 ft/min        (combat weight 16,015 lb)
+//   sustained turn             13.1 deg/s M0.8/15k, 7.6 deg/s M0.9/30k, 5.3 deg/s M1.2/30k
+//   acceleration               M0.3 -> M0.9 @ 10,000 ft in 28 s; M0.9 -> M1.2 @ 30,000 ft in 28 s
 //   time to 40,000 ft          2.3 min from brake release (clean T/O weight 18,005 lb)
+// Secondary (lower weight in the fit): max Mach 2.1 @ 36,000 ft, combat ceiling 54,700 ft.
+// Rejected: FAS 52,800 ft/min and 11.1 deg/s (secondary source conflicting with Northrop).
 // Usage: perf_check        -> report
 //        perf_check fit    -> re-fit TR, K_AB, RE_X, INSTALL, CD0 scales, K_SCALE
 #include "../src/F20A_EFM.cpp"
@@ -23,7 +24,7 @@ Atm isa(double h) {
     return { p / (287.05 * T), std::sqrt(1.4 * 287.05 * T), p, T };
 }
 
-const double W_COMBAT = 7176.0 * G0;   // 15,820 lb: 50 % fuel, 2 x AIM-9
+const double W_COMBAT = 7264.0 * G0;   // 16,015 lb: 50 % fuel, 2 x AIM-9 (Northrop)
 const double W_TO = 8167.0 * G0;       // 18,005 lb clean take-off
 
 double lef_sched(double a, double mach) { return mach < 0.95 ? clamp((a - 4 * DEG) / (8 * DEG), 0.0, 1.0) : 0.0; }
@@ -111,59 +112,77 @@ double m_time_to_40k() {
     return (t + 16.0) / 60.0;   // + ground roll, rotation and gear-up (~1,600 ft) ~16 s
 }
 
-struct Metrics { double climb, v36, vsl, ceil, sturn, accel, t40; };
+struct Metrics { double climb, v36, vsl, ceil, sturn, sturn30, sturn30s, accel, accel30, t40; };
 Metrics all() { return { m_climb(), m_vmax(10973, true, W_COMBAT), m_vmax(0, true, W_COMBAT), m_ceiling(500),
-                         m_sustained_turn(4572, 0.8, W_COMBAT), m_accel(3048, 0.3, 0.9, W_COMBAT), m_time_to_40k() }; }
+                         m_sustained_turn(4572, 0.8, W_COMBAT), m_sustained_turn(9144, 0.9, W_COMBAT),
+                         m_sustained_turn(9144, 1.2, W_COMBAT), m_accel(3048, 0.3, 0.9, W_COMBAT),
+                         m_accel(9144, 0.9, 1.2, W_COMBAT), m_time_to_40k() }; }
 double error(const Metrics& m) {
     auto sq = [](double x) { return x * x; };
-    return sq((m.climb - 52800) / 1500) + sq((m.v36 - 2.10) / 0.03) + sq((m.ceil - 54700) / 1000) +
-           sq((m.sturn - 11.1) / 0.25) + sq((m.accel - 28) / 1.5) + sq((m.t40 - 2.3) / 0.1) +
-           0.5 * sq((m.vsl - 1.20) / 0.06) + 0.5 * sq((INSTALL - 0.92) / 0.04);
+    // primary Northrop anchors (tolerance ~2-5 %), then secondary anchors with lower weight,
+    // then a weak prior keeping installation loss physical.
+    return sq((m.climb - 53800) / 1500) + sq((m.sturn - 13.1) / 0.25) + sq((m.sturn30 - 7.6) / 0.2) +
+           sq((m.sturn30s - 5.3) / 0.15) + sq((m.accel - 28) / 1.5) + sq((m.accel30 - 28) / 1.5) +
+           sq((m.t40 - 2.3) / 0.1) +
+           0.3 * sq((m.v36 - 2.10) / 0.05) + 0.3 * sq((m.ceil - 54700) / 1500) +
+           0.5 * sq((INSTALL - 0.92) / 0.04);
 }
 
 int fit() {
-    double* P[] = { &TR, &K_AB, &RE_X, &INSTALL, &CD0_SUB_SCALE, &CD0_SUP_SCALE, &K_SCALE };
-    const double lo[] = { 0.98, 1.8, 0.0, 0.80, 0.8, 0.8, 0.7 };
-    const double hi[] = { 1.30, 4.0, 1.2, 1.00, 1.8, 2.0, 2.2 };
-    const char* name[] = { "TR", "K_AB", "RE_X", "INSTALL", "CD0_SUB_SCALE", "CD0_SUP_SCALE", "K_SCALE" };
+    double* P[] = { &TR, &K_AB, &RE_X, &INSTALL, &CD0_SUB_SCALE, &CD0_SUP_SCALE, &K_SCALE, &K_SUP_SCALE };
+    const double lo[] = { 0.98, 1.8, 0.0, 0.80, 0.8, 0.8, 0.5, 0.5 };
+    const double hi[] = { 1.30, 4.0, 1.2, 1.00, 1.8, 2.0, 2.2, 2.2 };
+    const char* name[] = { "TR", "K_AB", "RE_X", "INSTALL", "CD0_SUB_SCALE", "CD0_SUP_SCALE", "K_SCALE", "K_SUP_SCALE" };
+    constexpr int NP = 8;
     std::mt19937 rng(1);
     double cur = error(all());
     std::printf("start err %.2f\n", cur);
     double step = 0.10;
-    for (int it = 0; it < 1500; ++it) {
-        double old[7]; for (int i = 0; i < 7; ++i) old[i] = *P[i];
+    for (int it = 0; it < 3000; ++it) {
+        double old[NP]; for (int i = 0; i < NP; ++i) old[i] = *P[i];
         std::normal_distribution<double> nd(0.0, step);
-        int k = rng() % 7;
-        for (int i = 0; i < 7; ++i) if (i == k || rng() % 3 == 0) *P[i] = clamp(*P[i] + nd(rng) * (hi[i] - lo[i]), lo[i], hi[i]);
+        int k = rng() % NP;
+        for (int i = 0; i < NP; ++i) if (i == k || rng() % 3 == 0) *P[i] = clamp(*P[i] + nd(rng) * (hi[i] - lo[i]), lo[i], hi[i]);
         double e = error(all());
-        if (e < cur) { cur = e; } else { for (int i = 0; i < 7; ++i) *P[i] = old[i]; }
-        if (it % 300 == 299) { step *= 0.6; std::printf("iter %d err %.3f\n", it + 1, cur); }
+        if (e < cur) { cur = e; } else { for (int i = 0; i < NP; ++i) *P[i] = old[i]; }
+        if (it % 500 == 499) { step *= 0.6; std::printf("iter %d err %.3f\n", it + 1, cur); }
     }
     Metrics m = all();
-    std::printf("FIT err %.3f | climb %.0f  M36k %.2f  MSL %.2f  ceil %.0f  turn %.2f  accel %.1f  t40 %.2f\n",
-                cur, m.climb, m.v36, m.vsl, m.ceil, m.sturn, m.accel, m.t40);
-    for (int i = 0; i < 7; ++i) std::printf("  %s = %.3f\n", name[i], *P[i]);
+    std::printf("FIT err %.3f\n", cur);
+    for (int i = 0; i < NP; ++i) std::printf("  %s = %.3f\n", name[i], *P[i]);
     return 0;
 }
 
 int main(int argc, char** argv) {
     g_log_enabled = false;
+    // optional rating study: perf_check [fit] --ab <lbf> --mil <lbf>
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (!std::strcmp(argv[i], "--ab")) T_AB_SLS = std::atof(argv[i + 1]) * 4.44822;
+        if (!std::strcmp(argv[i], "--mil")) T_MIL_SLS = std::atof(argv[i + 1]) * 4.44822;
+    }
     if (argc > 1 && std::strcmp(argv[1], "fit") == 0) return fit();
 
     Metrics m = all();
-    std::printf("F-20A EFM vs Northrop published performance\n");
-    std::printf("  %-46s %10s %12s\n", "", "model", "published");
-    std::printf("  %-46s %10.0f %12s\n", "Sea-level climb, ft/min (15,820 lb, MAX)", m.climb, "52,800");
-    std::printf("  %-46s %10.2f %12s\n", "Max Mach @ 36,000 ft", m.v36, "2.1");
-    std::printf("  %-46s %10.0f %12s\n", "Combat ceiling (500 fpm), ft", m.ceil, "54,700");
-    std::printf("  %-46s %10.1f %12s\n", "Sustained turn M0.8 / 15,000 ft, deg/s", m.sturn, "11.1");
-    std::printf("  %-46s %10.1f %12s\n", "Accel M0.3 -> M0.9 @ 10,000 ft, s", m.accel, "28");
-    std::printf("  %-46s %10.2f %12s\n", "Time to 40,000 ft from brake release, min", m.t40, "2.3");
+    std::printf("F-20A EFM vs Northrop published performance (combat weight 16,015 lb unless noted)\n");
+    std::printf("  %-46s %10s %10s %8s  %s\n", "", "model", "target", "error", "source");
+    auto row = [](const char* n, double v, double t, const char* src) {
+        std::printf("  %-46s %10.2f %10.2f %+7.1f%%  %s\n", n, v, t, 100.0 * (v - t) / t, src);
+    };
+    row("Sea-level climb, ft/min (MAX)", m.climb, 53800, "Northrop");
+    row("Sustained turn M0.8 / 15,000 ft, deg/s", m.sturn, 13.1, "Northrop");
+    row("Sustained turn M0.9 / 30,000 ft, deg/s", m.sturn30, 7.6, "Northrop");
+    row("Sustained turn M1.2 / 30,000 ft, deg/s", m.sturn30s, 5.3, "Northrop");
+    row("Accel M0.3 -> M0.9 @ 10,000 ft, s", m.accel, 28, "Northrop");
+    row("Accel M0.9 -> M1.2 @ 30,000 ft, s", m.accel30, 28, "Northrop");
+    row("Time to 40,000 ft from brake release, min", m.t40, 2.3, "Northrop (18,005 lb)");
+    row("Max Mach @ 36,000 ft", m.v36, 2.1, "secondary");
+    row("Combat ceiling (500 fpm), ft", m.ceil, 54700, "secondary");
+    std::printf("  -- not fitted (model outputs only) --\n");
     std::printf("  %-46s %10.1f %12s\n", "Instantaneous turn M0.75 / 15,000 ft, deg/s", m_inst_turn(4572, 0.75, W_COMBAT), "~20");
     std::printf("  %-46s %10.2f %12s\n", "Max Mach @ sea level (MAX)", m.vsl, "(~1.2)");
     std::printf("  %-46s %10.2f %12s\n", "Max Mach @ sea level (MIL)", m_vmax(0, false, W_COMBAT), "");
     std::printf("  %-46s %10.0f %12s\n", "Service ceiling (100 fpm), ft", m_ceiling(100), "");
-    std::printf("  %-46s %10.2f %12s\n", "Combat T/W (installed MAX SLS / weight)", thrust_at(0, 0, true) / W_COMBAT, "1.1");
+    std::printf("  %-46s %10.2f %12s\n", "Combat T/W (installed MAX SLS / weight)", thrust_at(0, 0, true) / W_COMBAT, "");
     for (double flap : { 0.0, 1.0 }) {
         double W = 6120.0 * G0, vs = 0;   // ~13,500 lb landing weight
         for (double V = 30; V < 120; V += 0.25) {

@@ -2,15 +2,23 @@
 // ---------------------------------------------------------------------------
 // 6-DOF aerodynamics + single General Electric F404-GE-100.
 //
-// Calibrated (see EFM/test/perf_check.cpp) against published F-20A figures:
-//   * max speed            Mach 2.1 at 36,000 ft (clean)
-//   * initial climb        ~52,800 ft/min at sea level (combat weight, max AB)
-//   * service ceiling      ~55,000 ft (100 ft/min residual climb)
-//   * load limit           +9 g
-//   * engine               17,000 lbf (75.6 kN) max AB, ~10,600 lbf (47.2 kN) MIL, SL static
-// Geometry: S = 18.6 m^2, b = 8.13 m, MAC = 2.36 m. Masses from Config/aircraft.lua.
-// Aero coefficients are engineering estimates for an F-5-family planform; the
-// performance figures above are what has been matched.
+// EVIDENCE STATUS (see Docs/FM_AUDIT.md for the full parameter inventory):
+//   * No original Northrop / AEDC 16T force-and-moment tables are publicly available.
+//     The CL/CD/Cm tables below are ENGINEERING ESTIMATES for the F-20 planform
+//     (S = 200 ft^2, F-5-family wing with enlarged LEX), not measured data.
+//   * Only a small set of scale factors (thrust lapse, installation loss, CD0 and
+//     induced-drag scales) is fitted, by EFM/test/perf_check, to Northrop-published
+//     performance points (Reagan Library / NB 83-486 facts summary):
+//       sea-level climb 53,800 ft/min        time to 40,000 ft 2.3 min
+//       sustained turn 13.1 deg/s M0.8/15k, 7.6 deg/s M0.9/30k, 5.3 deg/s M1.2/30k
+//       acceleration M0.3-0.9 @10k in 28 s, M0.9-1.2 @30k in 28 s
+//       combat weight 16,015 lb (50 % fuel, 2 x AIM-9)
+//     Test conditions (stores, atmosphere, thrust rating) for those points are not
+//     published; standard day, clean + 2 AIM-9 (drag neglected) is assumed.
+//   * AoA above +16 deg is outside the publicly reported AEDC 16T test range and
+//     is EXTRAPOLATED (marked "EXTRAPOLATION" below).
+//   * Engine: 17,000 lbf class max AB / ~10,600 lbf MIL, SL static, uninstalled.
+// Geometry: S = 18.6 m^2 (200 ft^2), b = 8.13 m, MAC = 2.36 m.
 //
 // Body axes (DCS): X forward, Y up, Z right.
 //   +Mx = roll right, +Mz = pitch nose-up, +My = yaw nose-LEFT.
@@ -39,8 +47,8 @@ constexpr double B_REF = 8.13;
 constexpr double C_REF = 2.36;
 
 // ---------------- Engine: F404-GE-100 ----------------
-constexpr double T_AB_SLS = 75600.0;   // N, 17,000 lbf
-constexpr double T_MIL_SLS = 47200.0;  // N, ~10,600 lbf
+double T_AB_SLS = 75600.0;    // N, 17,000 lbf
+double T_MIL_SLS = 47200.0;   // N, ~10,600 lbf
 constexpr double T_IDLE_SLS = 3200.0;  // N
 constexpr double TSFC_MIL = 2.30e-5;   // kg/(N s)  (0.81 lb/lbf/h)
 constexpr double TSFC_AB = 5.00e-5;    // kg/(N s)  (1.77 lb/lbf/h)
@@ -89,11 +97,13 @@ const double CLMAX_T[NM] = { 1.55, 1.55, 1.46, 1.30, 1.18, 1.10, 1.05, 1.02, 1.0
 //   MAX: T/T_SLS = delta0 * (1 - K_AB  * (theta0 - TR)/theta0)   for theta0 > TR, else delta0
 //   MIL: T/T_SLS = delta0 * (1 - K_MIL * (theta0 - TR)/theta0)   for theta0 > TR, else delta0
 // TR (throttle ratio), K_* and the installation factor are calibrated by EFM/test/perf_check.
-double TR = 1.031, K_AB = 2.159, K_MIL = 3.8, INSTALL = 0.882;   // fitted by perf_check (Northrop data)
-double RE_X = 0.0;   // extra high-altitude (low-Reynolds) loss above the tropopause: (p/p11)^RE_X
-double CD0_SUB_SCALE = 1.021, CD0_SUP_SCALE = 1.348;   // fitted by perf_check (Northrop data)
+double TR = 0.980, K_AB = 2.050, K_MIL = 3.8, INSTALL = 0.944;   // fitted by perf_check (Northrop data)
+double RE_X = 0.241;   // extra high-altitude (low-Reynolds) loss above the tropopause: (p/p11)^RE_X
+double CD0_SUB_SCALE = 0.802, CD0_SUP_SCALE = 1.266;   // fitted by perf_check (Northrop data)
 double CAS_KP = 0.0, CAS_KI = 0.010, CAS_KQ = 0.60;   // pitch CAS gains (tuned by dyn_check)
-double K_SCALE = 1.315;   // induced-drag scale, fitted to the 11.1 deg/s sustained turn   // fitted by perf_check
+// Induced-drag scales (subsonic <= M0.85, supersonic >= M1.1, blended between), fitted to the
+// three Northrop sustained-turn points (values printed by `perf_check fit`).
+double K_SCALE = 0.970, K_SUP_SCALE = 0.757;
 
 double thrust_ratio(double mach, double p, double T, bool ab) {
     double tt = 1.0 + 0.2 * mach * mach;
@@ -170,8 +180,10 @@ void log_cmd(int command, float value) {
 }
 
 // ======================= Aerodynamics =======================
-// Max usable AoA per Mach (deg). Subsonic ~33 deg: the F-20's enlarged LERX and
-// shark nose keep it departure-resistant with no AoA limiter (Northrop data).
+// Max usable AoA per Mach (deg). EXTRAPOLATION: the only public wind-tunnel range is
+// AEDC 16T, alpha -4..+16 deg, beta +/-2 deg (10 % F-5G model). Values above 16 deg are
+// estimates based on the qualitative Northrop claim of departure resistance (enlarged LEX,
+// shark nose). "Unrestricted AoA" marketing is NOT taken to mean unlimited AoA.
 const double AMAX_T[NM] = { 33, 33, 31, 26, 22, 20, 18, 17, 16, 16, 15, 15, 15, 15, 15, 15 };
 
 double alpha_max(double mach) { return table(M_BP, AMAX_T, NM, mach) * DEG; }
@@ -199,7 +211,7 @@ double cl_of_alpha(double alpha, double mach, double flap, double lef) {
 
 double cd_total(double cl, double alpha, double mach, double gear, double flap, double sbrake) {
     double cd0 = table(M_BP, CD0_T, NM, mach) * lerp(CD0_SUB_SCALE, CD0_SUP_SCALE, clamp((mach - 0.85) / 0.25, 0.0, 1.0));
-    double k = table(M_BP, K_T, NM, mach) * K_SCALE;
+    double k = table(M_BP, K_T, NM, mach) * lerp(K_SCALE, K_SUP_SCALE, clamp((mach - 0.85) / 0.25, 0.0, 1.0));
     double sep = std::max(0.0, std::fabs(alpha) - alpha_max(mach));
     return cd0 + k * cl * cl + 1.2 * sep * sep + 0.020 * gear + 0.035 * flap + 0.055 * sbrake;
 }

@@ -23,7 +23,7 @@ static V3 cross(V3 a, V3 b) { return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * 
 
 // inertia from entry.lua: { Ixx roll, Iyy yaw, Izz pitch }
 constexpr double IXX = 5500.0, IYY = 62000.0, IZZ = 58000.0;
-constexpr double MASS = 7300.0;
+constexpr double MASS = 7264.0;   // combat weight 16,015 lb
 
 struct Result { double beta_ratio, beta_period, q_ratio; bool diverged; };
 
@@ -95,7 +95,7 @@ Result run(double alt, double mach, bool verbose) {
             if (std::getenv("ROLLDBG") && int(t / dt) % int(0.25 / dt) == 0) std::printf("    t %.2f phi %.1f p %.1f ail %.1f\n", t, phi, w.x / DEG, s.ail / DEG);
             if (t > 9.0) break;
         }
-        ed_fm_set_command(2001, float(-pitch_in));
+        ed_fm_set_command(2001, float(pitch_in));   // EFM: +axis = stick back (verified in game)
         ed_fm_set_command(2002, float(roll_in));
         ed_fm_set_command(2004, float(1.0 - 2.0 * thr));
 
@@ -156,9 +156,9 @@ int main(int argc, char** argv) {
     if (argc > 1 && std::strcmp(argv[1], "tune") == 0) {
         g_log_enabled = false;
         double best = 1e9, bp = 0, bi = 0, bq = 0;
-        for (double kq : { 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.3, 1.6, 2.0 })
-        for (double kp : { 0.0, 0.005, 0.01, 0.02, 0.04 })
-        for (double ki : { 0.005, 0.01, 0.02, 0.04, 0.08 }) {
+        for (double kq : { 0.3, 0.45, 0.6, 0.8, 1.0, 1.3, 1.6 })
+        for (double kp : { 0.0, 0.01, 0.02, 0.04, 0.08 })
+        for (double ki : { 0.01, 0.02, 0.04, 0.08, 0.15, 0.25 }) {
             CAS_KQ = kq; CAS_KP = kp; CAS_KI = ki;
             double c = pitch_cost(false);
             if (c < best) { best = c; bp = kp; bi = ki; bq = kq; std::printf("cost %.2f  KP %.3f KI %.3f KQ %.2f\n", c, kp, ki, kq); }

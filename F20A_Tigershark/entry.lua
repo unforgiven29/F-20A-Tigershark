@@ -72,7 +72,8 @@ if F20A_CFG.use_efm then
         [1] = self_ID,
         [2] = "F20A_EFM",
         center_of_mass = { 0.0, 0.0, 0.0 },
-        -- { Ixx roll, Iyy yaw, Izz pitch, Ixy } kg*m^2, estimated from F-5E scaled to F-20A
+        -- { Ixx roll, Iyy yaw, Izz pitch, Ixy } kg*m^2. ESTIMATE, low confidence: no published
+        -- F-20 inertia data. Keep in sync with EFM/test/dyn_check.cpp. See Docs/FM_AUDIT.md.
         moment_of_inertia = { 5500.0, 62000.0, 58000.0, 0.0 },
         suspension = suspension,
     }

@@ -22,7 +22,7 @@ F20A_CFG = {
     length = 14.17,
     height = 4.22,
     engines_count = 1,          -- single General Electric F404-GE-100
-    thrust_sum_max = 4820,      -- kgf dry (~47.3 kN)
-    thrust_sum_ab = 7800,       -- kgf wet (~76.5 kN)
+    thrust_sum_max = 4810,      -- kgf dry (~47.2 kN, ~10,600 lbf; matches EFM T_MIL_SLS)
+    thrust_sum_ab = 7710,       -- kgf wet (~75.6 kN, 17,000 lbf; matches EFM T_AB_SLS)
     max_mach = 2.0,
 }
