@@ -41,3 +41,7 @@ Clickable cockpit (build_native_cockpit.py)
   (emissive, mapped to lamp-like buttons by position - retarget in LIGHTS in build_native_cockpit.py).
 - Knobs turn on a limited 0..1 axis (small pots 270 deg, selectors 90-150 deg); small push buttons included.
 - Throttle (arg 115): only the grip moves, the quadrant plate stays fixed; idle is the forward end of the quadrant.
+  Every loose piece inside the grip moves with it; switches on the grip ride on the throttle pivot (zone "Throttle").
+- Whole-switch assemblies: each switch takes every small island inside its footprint (lever + collar + nut + guard + cap),
+  so the entire switch moves as one piece. Flat decals (panel lettering such as AG, TDC) are never picked as switches.
+  After rebuilding, run source/gen_switch_table.py to refresh Cockpit/Scripts/switch_table.lua.
