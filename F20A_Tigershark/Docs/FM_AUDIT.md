@@ -22,8 +22,10 @@ No F-5E files or flight models are inherited (`entry.lua:1-3`). **To prove the E
 the DLL writes `Saved Games/DCS/Logs/F20A_EFM.log` when it is configured, and Ctrl+Pause shows the line
 `F-20A EFM | M ... AoA ...` (`ed_fm_debug_watch`). If neither appears, DCS is running the SFM fallback.
 
-**Caveat:** `bin/F20A_EFM.dll` must be rebuilt (`EFM/build.ps1`, on Windows with the DCS SDK) before any change in
-this document takes effect in game. `EFM/test/perf_check.exe` in the repository is a stale build.
+**Build:** `bin/F20A_EFM.dll` in this revision was cross-built on Linux with MinGW-w64 (`EFM/build_mingw.sh`) against
+the public ED EFM SDK header (the version that includes `ed_fm_set_draw_args_v2`). It exports the same 40 `ed_fm_*` functions as the
+earlier MSVC build and depends only on KERNEL32 and msvcrt. `EFM/build.ps1` (MSVC) still works.
+`EFM/test/perf_check.exe` is a stale build.
 
 ## 2. Parameter inventory
 
