@@ -201,3 +201,26 @@ and checks that nothing drawn leaves the glass or the display face. It writes PN
   gun solutions are a short straight-line ESTIMATE.
 - **Mavericks:** launched with the weapon release button. The seeker then picks its own target, because DCS's simple weapon system exposes no Maverick slaving. **Unverified in DCS.**
 - **Not yet:** AUTO (CCRP) delivery, ripple QTY/MLT/INT programs, and the A/G radar modes (MAP, GMTI, SEA).
+
+### 8.2 Symbology pass and own APG-67 detection model
+**DDI** (figs 1-63, 1-68, 1-70..1-74):
+- Pushbuttons PB-1..PB-20 are placed per fig 1-63 and bindable as "Left/Right DDI PB-n".
+- TWS azimuth steps are 90/40/20 (was 80). The VS closure scale is 2,400 kt (24/12/0).
+- Target symbols: filed targets are squares with aspect pointers; priority 1 is a solid diamond under a bracket, with Mach and altitude; priority 2 is a hollow diamond.
+- Added the antenna elevation scale, the differential altitude at the caret, and the target range caret with closing velocity.
+- STT shows the antenna line with min/max range ticks, the ASE circle, steering dot, SHOOT and target KCAS. Own altitude uses thousands/hundreds digits.
+
+**HUD** (fig 1-67):
+- 17 mil gun reticle with 12 tics of 1,000 ft each and a 5,500 ft maximum-range cue.
+- AIM-9 seeker field-of-view circle, ghost target locator in memory, and weapon-not-ready X.
+
+**Radar:**
+- **Source:** `avSimpleRadar` now only supplies the raw airborne objects over the full gimbal volume. Detection is our own model in `apg67_ctl.lua`.
+- **Antenna:** bar-by-bar raster with a 3.7 x 5.4 deg beam. Each beam pass is one detection opportunity.
+- **Detection probability:** follows the R^4 law, calibrated so the published fighter ranges (47 nm look-up, 38 nm look-down) are 50 % per frame. Measured by `Tools/sim/test_radar_model.lua`: 0.97 at 30 nm, 0.57 at 47 nm, 0.00 at 65 nm.
+- **Clutter:** look-down doppler notch set by velocity reject, low-PRF main-beam clutter, and high PRF (VS) sees closing targets only.
+- **Display persistence:** the B-scope keeps the last paint for one frame; TWS track files coast for three frames.
+- **Limits:**
+  - Target RCS is not available from DCS, so every contact is treated as a fighter.
+  - The beam and scan rate, bar spacing and the VS gain are ESTIMATES.
+  - The source figures are secondary aggregators: cmano-db and armedconflicts.

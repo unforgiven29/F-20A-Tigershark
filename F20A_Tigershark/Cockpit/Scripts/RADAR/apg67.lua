@@ -1,4 +1,6 @@
 -- AN/APG-67 antenna / detection: ED's C++ avSimpleRadar class.
+-- Since the APG-67 model in apg67_ctl.lua, this device is only the raw source of airborne objects:
+-- it scans the whole gimbal volume and the Lua model decides what the APG-67 actually detects.
 -- Power is commanded by RADAR/apg67_ctl.lua through the APG67_POWER parameter.
 -- Coverage per the APG-67 data: +/-60 deg azimuth, 4-bar elevation scan,
 -- 80 nm instrumented range (fighter-size detection > 40 nm comes from the
@@ -21,8 +23,8 @@ perfomance = {
     tracking_azimuth          = { -math.rad(60), math.rad(60) },
     tracking_elevation        = { -math.rad(60), math.rad(60) },
     scan_volume_azimuth       = math.rad(120),       -- +/-60 deg
-    scan_volume_elevation     = math.rad(10),        -- 4 bars
-    scan_beam                 = math.rad(3.5),
+    scan_volume_elevation     = math.rad(120),       -- full gimbal: APG-67 bars are modelled in apg67_ctl.lua
+    scan_beam                 = math.rad(120),       -- raw contact source; beam / scan modelled in apg67_ctl.lua
     scan_speed                = math.rad(60),
     max_available_distance    = 148160.0,            -- 80 nm instrumented
     ground_clutter = {

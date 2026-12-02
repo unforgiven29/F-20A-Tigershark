@@ -27,6 +27,7 @@ local GUN_ROUNDS = 280
 local GUN_RATE = 1500 / 60          -- rounds per second per gun (M39)
 
 for _, c in pairs(WPN_CMD) do dev:listen_command(c) end
+for n = 1, 20 do dev:listen_command(DDI_R_PB0 + n) end
 dev:listen_command(RDR_CMD.UNDESIGNATE)
 
 local function p(n) return get_param_handle(n) end
@@ -197,6 +198,17 @@ local function launch_selected()
 end
 
 function SetCommand(command, value)
+    -- right DDI stores-display pushbuttons (fig 1-61): PB-6/7/8 priority 1/2/3 weapon select, PB-10 gun
+    -- select, PB-12 weapons step (STP)
+    if command > DDI_R_PB0 and command <= DDI_R_PB0 + 20 then
+        local pb = command - DDI_R_PB0
+        if pb >= 6 and pb <= 8 and st.master == 2 then
+            local k = AG_KINDS[pb - 5]
+            if count_of(k) > 0 then st.sel = KIND_SEL[k]; st.station = first_station(k); dev:select_station(st.station - 1) end
+        elseif pb == 10 then st.sel = 1; st.station = 0
+        elseif pb == 12 then command = WPN_CMD.WPN_STEP
+        else return end
+    end
     if command == WPN_CMD.MASTER_ARM_TOGGLE then st.arm = not st.arm
     elseif command == WPN_CMD.AA_GUN then select_aa(1)
     elseif command == WPN_CMD.AA_SRM then select_aa(2)
@@ -309,6 +321,7 @@ function update()
     local rmax = st.sel == 3 and math.min(19.5, math.max(3, 10 + vc_kt / 100)) or math.min(9.5, math.max(1.5, 3 + vc_kt / 250))
     P.rbar:set(r / full)
     P.rmin_rot:set(-rmin / full * 2 * math.pi); P.rmax_rot:set(-rmax / full * 2 * math.pi)
+    get_param_handle("WPN_RMIN_NM"):set(rmin); get_param_handle("WPN_RMAX_NM"):set(rmax)
     if st.sel == 2 or st.sel == 3 then
         local in_rng = stt and r >= rmin and r <= rmax
         if st.sel == 3 then shoot = (st.arm and in_rng) and 1 or 0 end
@@ -331,8 +344,11 @@ function update()
     local gy = -q * tof * 1000 - drop * math.cos(roll)
     P.gun_x:set(math.max(-150, math.min(150, gx))); P.gun_y:set(math.max(-200, math.min(120, gy)))
     local rng_ft = rng_m * 3.28084
-    P.grbar:set(stt and rng_ft / 6000 or 0)
-    P.brk:set((gunmode and stt and rng_ft < 500 and vc_kt > 0) and 1 or 0)   -- breakaway X (threshold ESTIMATE)
+    P.grbar:set(stt and rng_ft / 12000 or 0)                       -- 12 tics x 1,000 ft (fig 1-67)
+    -- breakaway X "inside minimum firing range" (fig 1-67); gun minimum range 500 ft is an ESTIMATE,
+    -- missiles use their minimum launch range
+    local inside_min = (gunmode and rng_ft < 500) or ((st.sel == 2 or st.sel == 3) and r < rmin)
+    P.brk:set((st.master == 1 and stt and inside_min and vc_kt > 0) and 1 or 0)
     P.tgt_kts:set(P.stt_kts:get())
 
     P.arm:set(st.arm and 1 or 0)

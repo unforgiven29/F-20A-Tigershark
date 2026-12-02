@@ -56,6 +56,10 @@ function F20A_BIND(res, keys)
         { k('PageUp', { 'LShift' }), pressed = RDR_CMD.ELEV_UP, up = RDR_CMD.ELEV_STOP, dev = R, name = _('Antenna Elevation Up'), cat = cat_h },
         { k('PageDown', { 'LShift' }), pressed = RDR_CMD.ELEV_DOWN, up = RDR_CMD.ELEV_STOP, dev = R, name = _('Antenna Elevation Down'), cat = cat_h },
     }
+    for n = 1, 20 do
+        list[#list + 1] = { nil, down = DDI_L_PB0 + n, dev = R, name = _('Left DDI PB-') .. n, cat = _('DDI (F-20A)') }
+        list[#list + 1] = { nil, down = DDI_R_PB0 + n, dev = W, name = _('Right DDI PB-') .. n, cat = _('DDI (F-20A)') }
+    end
     for _, b in ipairs(list) do
         local e = { down = b.down, up = b.up, pressed = b.pressed, cockpit_device_id = b.dev,
                     value_down = 1, value_up = 0, value_pressed = 1, name = b.name, category = b.cat }

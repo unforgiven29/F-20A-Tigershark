@@ -32,12 +32,24 @@ local MAX_CONTACTS = 15
 local WARMUP_S = 150                      -- "approximately 2-1/2 minutes" (p 1-101)
 local RANGES = { 5, 10, 20, 40, 80 }
 local AZ_STD = { 20, 60, 120 }            -- RWS / VS scan widths
-local AZ_TWS = { 20, 40, 80 }             -- TWS scan widths ...
+local AZ_TWS = { 20, 40, 90 }             -- TWS scan widths (fig 1-63 PB-19, fig 1-72) ...
 local BARS_TWS = { 4, 2, 1 }              -- ... and their automatic bar counts
 local BARS = { 1, 2, 4 }
 local VREJ = { 25, 55, 80 }
-local BAR_DEG = 3.5                       -- elevation spacing per bar (ESTIMATE)
-local VS_SCALE_KT = 1200                  -- VS display closing-velocity scale (ESTIMATE)
+local VS_SCALE_KT = 2400                  -- VS closure scale "maximum of 2400 knots" (fig 1-68)
+-- ---- own APG-67 detection model (replaces avSimpleRadar's detection logic; avSimpleRadar only supplies
+-- the raw list of airborne objects, set to its widest volume in RADAR/apg67.lua).
+-- Published (secondary) figures: fighter-size target detection 47 nm look-up / 38 nm look-down,
+-- beam 3.7 deg az x 5.4 deg el (cmano-db / armedconflicts). Taken as the single-dwell 50 % detection range
+-- (radar-range-equation R^4 law). Target RCS is not available from DCS's contact list: all targets = fighter.
+local BEAM_AZ, BEAM_EL = 3.7, 5.4
+local BAR_DEG = 4.3                       -- bar spacing ~0.8 beamwidth (ESTIMATE)
+local SCAN_RATE = 60                      -- antenna azimuth rate, deg/s (ESTIMATE)
+-- Published ranges taken as 50 % cumulative detection per frame; a target is normally covered by two
+-- overlapping bars, so the single-dwell 50 % range is R / (ln 0.293 / ln 0.5)^(1/4) = R / 1.154.
+local R50_UP, R50_DOWN = 47 * NM / 1.154, 38 * NM / 1.154
+local VS_GAIN = 1.2                       -- high PRF head-on range advantage (ESTIMATE)
+local function pd_of(r, r50) return 0.5 ^ ((r / r50) ^ 4) end
 
 -- ---------------------------------------------------------------- commands
 local CMD = {   -- DCS iCommand ids (keyboard/joystick bindings in Input/)
@@ -47,11 +59,14 @@ local CMD = {   -- DCS iCommand ids (keyboard/joystick bindings in Input/)
 }
 for _, c in pairs(CMD) do dev:listen_command(c) end
 for _, c in pairs(RDR_CMD) do dev:listen_command(c) end
+for n = 1, 20 do dev:listen_command(DDI_L_PB0 + n) end
 for _, c in ipairs({ WPN_CMD.SCS_FWD, WPN_CMD.SCS_AFT, WPN_CMD.SCS_LEFT, WPN_CMD.SCS_RIGHT }) do dev:listen_command(c) end
 local P_WPN_MASTER = get_param_handle("WPN_MASTER")
 local function ag_mode() return (P_WPN_MASTER:get() or 0) > 1.5 end
 
 -- ---------------------------------------------------------------- state
+local det = {}                            -- [slot] = { c = contact snapshot at the last paint, t = time }
+local dwelt = {}                          -- [slot] = beam pass id of the last detection opportunity
 local st = {
     power = "OFF", warm = 0.0,
     mode = "RWS", prev = "RWS", acq = "SS",
@@ -128,6 +143,7 @@ local function eff_prf()
 end
 
 local function set_mode(m)
+    if m ~= st.mode or m == "AACQ" then for k in pairs(det) do det[k] = nil end end
     if m ~= st.mode then
         if is_search(st.mode) or st.mode == "AACQ" then st.prev = st.mode end
         st.mode = m
@@ -137,12 +153,24 @@ local function set_mode(m)
 end
 
 local function break_lock()
+    for k in pairs(det) do det[k] = nil end
     st.lock = nil; st.coast = 0; st.reacq = 0
     st.mode = st.prev or "RWS"
 end
 
 -- ---------------------------------------------------------------- commands
+-- left DDI radar pushbuttons (fig 1-63)
+local PB_MAP = { [1] = RDR_CMD.PRF, [2] = RDR_CMD.VEL_REJECT, [5] = RDR_CMD.CHANNEL, [6] = RDR_CMD.BARS,
+                 [10] = RDR_CMD.HISTORY, [11] = 104, [12] = 103, [17] = RDR_CMD.DECLUTTER, [19] = RDR_CMD.AZ_SCAN }
 function SetCommand(command, value)
+    if command > DDI_L_PB0 and command <= DDI_L_PB0 + 20 then
+        local pb = command - DDI_L_PB0
+        if pb == 4 then                                   -- search mode select: RWS -> VS -> TWS (boxed)
+            set_mode(({ RWS = "VS", VS = "TWS", TWS = "RWS" })[st.mode] or "RWS"); return
+        elseif pb == 13 then st.tws_p1 = nil; return      -- target priority reset (TWS only)
+        elseif PB_MAP[pb] then command = PB_MAP[pb]
+        else return end                                   -- PB-3 MAP (NAV only), PB-7..9, 14..16, 18, 20: no A/A function
+    end
     -- power: legacy toggle steps OFF -> OPR (through warm-up) -> OFF; selector cycles OFF/STBY/OPR
     if command == CMD.POWER then
         if st.power == "OFF" then st.power = "OPR"; st.warm = 0 else st.power = "OFF"; st.lock = nil end
@@ -229,6 +257,29 @@ local function read_contacts()
 end
 
 -- is the contact inside the current scan volume, PRF and velocity filters?
+local own_tas = 200
+-- target radial velocity relative to the ground (m/s, + closing): main-beam clutter notch test
+local function tgt_radial(c) return (c.vc or 0) - own_tas * math.cos(c.az) * math.cos(c.el) end
+-- probability of detecting the contact in one beam dwell (ignores scan geometry)
+local function dwell_pd(c, own_alt_m, pitch)
+    local prf = eff_prf()
+    local tgt_alt = own_alt_m + c.r * math.sin(c.el + pitch)
+    local look_down = (c.el + pitch) < -1 * DEG and tgt_alt < own_alt_m
+    local r50 = look_down and R50_DOWN or R50_UP
+    if prf == "HI" then
+        if (c.vc or 0) <= 0 then return 0 end                -- VS: closing targets only
+        r50 = r50 * VS_GAIN
+    end
+    if look_down then
+        if prf == "LO" then
+            if math.abs(tgt_radial(c)) < 150 then return 0 end   -- low PRF: main-beam clutter
+        else
+            local vr = (st.mode == "RWS" or st.mode == "AACQ") and VREJ[st.vr_i] or 55
+            if math.abs(tgt_radial(c)) * MS_TO_KT < vr then return 0 end   -- doppler notch
+        end
+    end
+    return pd_of(c.r, r50)
+end
 local function detectable(c, own_alt_m, pitch)
     local half_el = (bars() * BAR_DEG) / 2 * DEG + 1.75 * DEG
     local prf = eff_prf()
@@ -314,22 +365,70 @@ function update()
 
     -- antenna sweep marker (60 deg/s, ESTIMATE); avSimpleRadar scan volume follows the selection
     local half = w / 2
-    st.sweep = st.sweep + st.sweep_dir * 60 * DT
-    if st.sweep > half then st.sweep = half; st.sweep_dir = -1 elseif st.sweep < -half then st.sweep = -half; st.sweep_dir = 1 end
+    st.prev_sweep_abs = st.sweep_abs
+    st.sweep = st.sweep + st.sweep_dir * SCAN_RATE * DT
+    local nb = bars()
+    if st.sweep > half or st.sweep < -half then
+        st.sweep = clamp(st.sweep, -half, half); st.sweep_dir = -st.sweep_dir
+        st.bar = ((st.bar or 1) % nb) + 1                     -- next bar on each reversal
+        st.pass = (st.pass or 0) + 1
+        st.prev_sweep_abs = nil
+    end
+    if (st.bar or 1) > nb then st.bar = 1 end
+    st.bar_el = st.elev + ((nb + 1) / 2 - (st.bar or 1)) * BAR_DEG * DEG   -- top bar first
+    st.sweep_abs = st.scan_center / DEG + st.sweep
+    if not st.prev_sweep_abs then st.prev_sweep_abs = st.sweep_abs end
     local scan_c_deg = st.scan_center / DEG
     P.scan:set(clamp((scan_c_deg + st.sweep) / 60, -1, 1))
     P.scan_l:set(clamp((scan_c_deg - half) / 60, -1, 1)); P.scan_r:set(clamp((scan_c_deg + half) / 60, -1, 1))
     P.tdc_x:set(st.tdc_x); P.tdc_y:set(st.tdc_y)
     P.tdc_azi:set(st.tdc_x * 60 * DEG); P.tdc_range:set(st.tdc_y * scale_m())
     P.sz_az:set(st.scan_center); P.sz_el:set(st.elev)
-    P.sz_vol_az:set(w * DEG); P.sz_vol_el:set(bars() * BAR_DEG * DEG)
+    P.sz_vol_az:set(120 * DEG); P.sz_vol_el:set(120 * DEG)   -- raw source at full gimbal volume
 
     local list = ready and read_contacts() or {}
     local pitch = sensor.getPitch and sensor.getPitch() or 0
     local own_alt_m = sensor.getBarometricAltitude and sensor.getBarometricAltitude() or 0
     local own_hdg = sensor.getHeading and sensor.getHeading() or 0
+    own_tas = sensor.getTrueAirSpeed and sensor.getTrueAirSpeed() or own_tas
+    -- ---- scan-based detection: a contact is tested only when the beam passes over it; the B-scope keeps
+    -- the return of the last paint, TWS keeps a track file that coasts on its last range rate.
+    local frame = bars() * az_width() / SCAN_RATE
+    local a0, a1 = math.min(st.prev_sweep_abs or 0, st.sweep_abs), math.max(st.prev_sweep_abs or 0, st.sweep_abs)
+    local hbw = BEAM_AZ / 2
+    for _, c in ipairs(list) do
+        local azd = c.az / DEG
+        local in_vol = detectable(c, own_alt_m, pitch)
+        if st.mode == "AACQ" then
+            if in_vol and math.random() < 1 - (1 - dwell_pd(c, own_alt_m, pitch)) ^ (DT / 0.1) then
+                det[c.i] = { c = c, t = st.t }
+            end
+        elseif in_vol and azd >= a0 - hbw and azd <= a1 + hbw and math.abs(c.el - st.bar_el) <= BEAM_EL / 2 * DEG then
+            local pass = st.pass or 0
+            if (dwelt[c.i] or -1) ~= pass then                -- one detection opportunity per beam pass
+                dwelt[c.i] = pass
+                if math.random() < dwell_pd(c, own_alt_m, pitch) then det[c.i] = { c = c, t = st.t } end
+            elseif det[c.i] and det[c.i].t > st.t - 0.5 then det[c.i] = { c = c, t = st.t } end
+            -- (a contact painted on this pass keeps updating while the beam is on it)
+        end
+    end
     local vis = {}
-    for _, c in ipairs(list) do if st.mode == "STT" or detectable(c, own_alt_m, pitch) then vis[#vis + 1] = c end end
+    if st.mode == "STT" then vis = list
+    else
+        local keep = (st.mode == "TWS") and 3.0 * frame or 1.1 * frame
+        if st.mode == "AACQ" then keep = 0.3 end
+        for i, d in pairs(det) do
+            local age = st.t - d.t
+            if age > keep + DT then det[i] = nil
+            else
+                local c = d.c
+                if st.mode == "TWS" then   -- track file extrapolated in range
+                    c = { i = c.i, r = math.max(0, d.c.r - (d.c.vc or 0) * age), az = c.az, el = c.el, vc = c.vc, gs = c.gs, vx = c.vx, vz = c.vz, fr = c.fr }
+                end
+                vis[#vis + 1] = c
+            end
+        end
+    end
 
     -- ---- TWS priority (time to intercept), designated target forced to priority 1
     if st.mode == "TWS" then
@@ -419,6 +518,8 @@ function update()
     P.own_tas:set((sensor.getTrueAirSpeed and sensor.getTrueAirSpeed() or 0) * MS_TO_KT)
     P.own_m:set(sensor.getMachNumber and sensor.getMachNumber() or 0)
     P.own_alt:set(own_alt_m * 3.28084)
+    local alt_r = math.floor(own_alt_m * 3.28084 / 10 + 0.5) * 10
+    get_param_handle("RDR_OWN_ALT_K"):set(math.floor(alt_r / 1000)); get_param_handle("RDR_OWN_ALT_H"):set(alt_r % 1000)
     P.own_hdg:set((math.deg(-own_hdg)) % 360)
 
     -- ---- B-scope contacts, TWS pointers/priority, target history
@@ -426,7 +527,7 @@ function update()
         OUT[i].v:set(0); OUT[i].tv:set(0); OUT[i].pri:set(0)
         for h = 1, 3 do OUT[i].h[h].v:set(0) end
     end
-    P.p1_v:set(0)
+    P.p1_v:set(0); get_param_handle("RDR_P2_V"):set(0); get_param_handle("RDR_RC_V"):set(0); get_param_handle("RDR_DALT_V"):set(0)
     local show_search = ready and is_search(st.mode)
     if show_search then
         local n = 0
@@ -443,7 +544,17 @@ function update()
                     local rel = wrap_pi(math.atan2(c.vz, c.vx) - (-own_hdg))
                     o.trend:set(-math.floor(rel / (math.pi / 4) + 0.5) * (math.pi / 4))   -- nearest 45 deg
                     o.tv:set(1)
+                    if rank == 2 then
+                        get_param_handle("RDR_P2_V"):set(1); get_param_handle("RDR_P2_X"):set(x); get_param_handle("RDR_P2_Y"):set(y)
+                        get_param_handle("RDR_P2_TREND"):set(o.trend:get()); o.v:set(0)   -- drawn as the P2 symbol
+                    end
                     if rank == 1 then
+                        o.v:set(0)                                                       -- drawn as the P1 symbol
+                        get_param_handle("RDR_P1_TREND"):set(o.trend:get())
+                        get_param_handle("RDR_RC_V"):set(1); get_param_handle("RDR_RC_Y"):set(clamp(c.r / scale_m(), 0, 1))
+                        get_param_handle("RDR_RC_VC"):set((c.vc or 0) * MS_TO_KT)
+                        get_param_handle("RDR_DALT_V"):set(1)
+                        get_param_handle("RDR_DALT"):set(c.r * math.sin(c.el + pitch) * 3.28084)
                         P.p1_v:set(1); P.p1_x:set(x); P.p1_y:set(y)
                         P.p1_m:set(c.gs / MS_TO_KT / 300)       -- approx. Mach from ground speed (ESTIMATE)
                         P.p1_alt:set((own_alt_m + c.r * math.sin(c.el + pitch)) * 3.28084 / 1000)
@@ -488,6 +599,20 @@ function update()
         P.stt_x:set(clamp(L.az / (60 * DEG), -1, 1))
         P.stt_y:set(clamp(L.r / scale_m(), 0, 1))
         P.stt_az:set(L.az); P.stt_el:set(L.el)
+        local tkts = math.sqrt((L.vx or 0) ^ 2 + (L.vz or 0) ^ 2) * MS_TO_KT
+        local talt_ft = own_alt_m * 3.28084 + L.r * math.sin(L.el + pitch) * 3.28084
+        -- target KCAS from TAS and target altitude (ISA density ratio)
+        local sigma = (1 - 6.8756e-6 * talt_ft) ^ 4.2559
+        get_param_handle("RDR_STT_KCAS"):set(tkts * math.sqrt(math.max(0.05, sigma)))
+        get_param_handle("RDR_STT_TALT"):set(talt_ft / 1000)
+        -- missile min / max launch range ticks on the antenna line (fig 1-74)
+        get_param_handle("RDR_RMIN_Y"):set(clamp(get_param_handle("WPN_RMIN_NM"):get() / scale_nm(), 0, 1))
+        get_param_handle("RDR_RMAX_Y"):set(clamp(get_param_handle("WPN_RMAX_NM"):get() / scale_nm(), 0, 1))
+        get_param_handle("RDR_RC_V"):set(1); get_param_handle("RDR_RC_Y"):set(clamp(L.r / scale_m(), 0, 1))
+        get_param_handle("RDR_RC_VC"):set(L.vc * MS_TO_KT)
+        get_param_handle("RDR_DALT_V"):set(1); get_param_handle("RDR_DALT"):set(L.r * math.sin(L.el + pitch) * 3.28084)
+        local rel = wrap_pi(math.atan2(L.vz or 0, L.vx or 0) - (-own_hdg))
+        get_param_handle("RDR_STT_TREND"):set(-math.floor(rel / (math.pi / 4) + 0.5) * (math.pi / 4))
         -- STT auto range: keep the target between 1/4 and 3/4 of the scale (p 1-117 "automatically selects range")
         if L.r > 0.9 * scale_m() and st.range_i < #RANGES then st.range_i = st.range_i + 1
         elseif L.r < 0.4 * scale_m() and st.range_i > 1 then st.range_i = st.range_i - 1 end

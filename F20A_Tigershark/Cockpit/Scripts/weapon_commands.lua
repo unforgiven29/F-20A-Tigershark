@@ -40,3 +40,7 @@ RDR_CMD = {
 HUD_CMD = {
     DCL = 4201,                  -- DEP HUD declutter (routed to devices.INSTRUMENTS)
 }
+-- DDI pushbuttons PB-1..PB-20 (numbering per NTM 1F-20A-1 fig 1-63: PB-1..5 left column bottom-to-top,
+-- PB-6..10 top row left-to-right, PB-11..15 right column top-to-bottom, PB-16..20 bottom row right-to-left)
+DDI_L_PB0 = 4300      -- left DDI  PB-n = DDI_L_PB0 + n  (radar display, routed to devices.RADAR_CTL)
+DDI_R_PB0 = 4400      -- right DDI PB-n = DDI_R_PB0 + n  (stores display, routed to devices.WEAPONS)

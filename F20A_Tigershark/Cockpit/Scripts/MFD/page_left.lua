@@ -1,184 +1,229 @@
--- Left DDI: AN/APG-67 A/A radar display, laid out from NTM 1F-20A-1 figure 1-70 (RWS), 1-71 (VS),
--- 1-72 (TWS) and 1-74 (STT). Driven by RADAR/apg67_ctl.lua. B-scope: azimuth +/-60 deg across,
--- range (VS: closing velocity) up the screen. Positions are scaled from the figures (display face -1..1).
--- Check with the offline renderer (Tools/sim) after any change: everything must stay on the face.
+-- Left DDI: AN/APG-67 A/A radar display (monochrome green), after NTM 1F-20A-1:
+--   fig 1-63 radar DDI pushbuttons (PB-1..PB-20 legends and positions)
+--   fig 1-68 DDI symbols, A/A mode (sheets 1 and 2)
+--   fig 1-70 RWS, fig 1-71 VS, fig 1-72 TWS, fig 1-74 STT display layouts
+-- Driven by RADAR/apg67_ctl.lua and Systems/weapons.lua. B-scope: azimuth +/-60 deg across, range (VS:
+-- closing velocity, 2400 kt full scale) up the screen. Display face -1..1; positions scaled from the figures.
+-- Check with Tools/sim/render_all.sh after any change: everything must stay on the face.
 dofile(LockOn_Options.script_path .. "MFD/common.lua")
 
 mfd_background("rdr_bg")
 
 local X0, X1, Y0, Y1 = -0.70, 0.70, -0.72, 0.70       -- B-scope (fig 1-70)
 local SX, SY = X1, (Y1 - Y0)
-local TS = 0.052                                       -- legend text height
+local YM = (Y0 + Y1) / 2
+local TS = 0.050                                       -- legend text height
+local TSS = 0.042                                      -- small text
 local function vis(i, lo, hi) return { "parameter_in_range", i or 0, lo, hi } end
 local function mode_is(lo, hi) return { { "parameter_in_range", 0, lo, hi } } end
 local ON = { "RDR_MODE" }
-
--- radar operating (RWS..ACQ) group: hidden when OFF / warming
+-- RDR_MODE: 0 OFF, 1 STBY/timeout, 2 RWS, 3 VS, 4 TWS, 5 STT, 6..8 AUTO ACQ (SS, VA, BST)
 mfd_group("rdr_on", nil, ON, mode_is(1.5, 8.5))
 mfd_group("rdr_search", nil, ON, mode_is(1.5, 4.5))
+mfd_group("rdr_rng_modes", nil, ON, { { "parameter_in_range", 0, 1.5, 8.5 } })
 
--- ---------------------------------------------------------------- B-scope frame and edge ticks
+-- placed-in-scope group helper: moves with X/Y params (0..1 range fraction) from the scope bottom
+local function scope_obj(name, parent, px, py, pv)
+    mfd_group(name, parent, { px, py, pv }, { { "move_left_right_using_parameter", 0, SX }, { "move_up_down_using_parameter", 1, SY }, vis(2, 0.5, 1.5) })
+    mfd_group(name .. "_o", name, nil, nil, { 0, Y0, 0 })
+    return name .. "_o"
+end
+local function diamond(r) return { { 0, r }, { r, 0 }, { r, 0 }, { 0, -r }, { 0, -r }, { -r, 0 }, { -r, 0 }, { 0, r } } end
+local function sq(r) return { { -r, -r }, { r, -r }, { r, r }, { -r, r } } end
+
+-- ================================================================ B-scope frame, edge ticks
 mfd_lines("rdr_frame", { { X0, Y0 }, { X1, Y0 }, { X1, Y0 }, { X1, Y1 }, { X1, Y1 }, { X0, Y1 }, { X0, Y1 }, { X0, Y0 } }, "MFD_GREEN", "rdr_on")
 local ticks = {}
-for i = 1, 3 do
-    local y = Y0 + (Y1 - Y0) * i / 4
-    ticks[#ticks + 1] = { X0, y }; ticks[#ticks + 1] = { X0 + 0.05, y }
-    ticks[#ticks + 1] = { X1, y }; ticks[#ticks + 1] = { X1 - 0.05, y }
-end
-for _, a in ipairs({ -30, 0, 30 }) do
+for _, a in ipairs({ -30, 0, 30 }) do                    -- azimuth ticks at +/-30 deg and 0, top and bottom
     local x = a / 60 * X1
-    ticks[#ticks + 1] = { x, Y1 }; ticks[#ticks + 1] = { x, Y1 - 0.05 }
-    ticks[#ticks + 1] = { x, Y0 }; ticks[#ticks + 1] = { x, Y0 + 0.05 }
+    ticks[#ticks + 1] = { x, Y1 }; ticks[#ticks + 1] = { x, Y1 - 0.045 }
+    ticks[#ticks + 1] = { x, Y0 }; ticks[#ticks + 1] = { x, Y0 + 0.045 }
 end
-mfd_lines("rdr_ticks", ticks, "MFD_GREEN", "rdr_on")
+mfd_lines("rdr_az_ticks", ticks, "MFD_GREEN", "rdr_on")
 
--- ---------------------------------------------------------------- antenna azimuth position line (sweep)
-mfd_group("rdr_scan", "rdr_search", { "RDR_SCAN_X" }, { { "move_left_right_using_parameter", 0, SX } })
-mfd_lines("rdr_scan_line", { { 0, Y0 }, { 0, Y1 } }, "MFD_GREEN", "rdr_scan", nil, nil, nil, 0.006)
--- scan limits (small carets on the bottom edge)
-for _, s in ipairs({ { "l", "RDR_SCAN_L" }, { "r", "RDR_SCAN_R" } }) do
-    mfd_group("rdr_lim_" .. s[1], "rdr_search", { s[2] }, { { "move_left_right_using_parameter", 0, SX } })
-    mfd_lines("rdr_lim_" .. s[1] .. "_c", { { 0, Y0 }, { 0, Y0 + 0.035 } }, "MFD_GREEN", "rdr_lim_" .. s[1], nil, nil, nil, 0.010)
+-- ================================================================ antenna elevation scale + caret (left edge, fig 1-68)
+-- scale spans the scope height: +60 deg top, 0 (aircraft horizon, centre tick) middle, -60 deg bottom
+local el = {}
+for k = -4, 4 do
+    local y = YM + k / 4 * (Y1 - Y0) / 2
+    local l = (k == 0) and 0.06 or ((k % 2 == 0) and 0.045 or 0.03)
+    el[#el + 1] = { X0, y }; el[#el + 1] = { X0 + l, y }
 end
+mfd_lines("rdr_el_scale", el, "MFD_GREEN", "rdr_on")
+mfd_group("rdr_el", "rdr_on", { "RDR_ELEV" }, { { "move_up_down_using_parameter", 0, (Y1 - Y0) / 2 / 60 } }, { 0, YM, 0 })
+mfd_lines("rdr_el_caret", { { X0 + 0.075, 0 }, { X0 + 0.115, 0.03 }, { X0 + 0.075, 0 }, { X0 + 0.115, -0.03 } }, "MFD_GREEN", "rdr_el", nil, nil, nil, 0.012)
+-- target differential altitude next to the caret (TWS P1 / STT), negative = target below
+mfd_group("rdr_dalt_g", "rdr_el", { "RDR_DALT_V" }, { vis(0, 0.5, 1.5) })
+mfd_text("rdr_dalt", "%5.0f", "RDR_DALT", { X0 + 0.125, 0 }, "LeftCenter", TSS, "rdr_dalt_g")
 
--- ---------------------------------------------------------------- horizon line and velocity vector (DCL removes)
-mfd_group("rdr_dcl", "rdr_on", { "RDR_DCL" }, { vis(0, -0.5, 0.5) })
-mfd_group("rdr_hz_roll", "rdr_dcl", { "MFD_ROLL" }, { { "rotate_using_parameter", 0, 1.0 } }, { 0, -0.01, 0 })
-mfd_group("rdr_hz_pitch", "rdr_hz_roll", { "MFD_PITCH" }, { { "move_up_down_using_parameter", 0, 0.5 } })
-mfd_lines("rdr_horizon", { { -0.42, 0 }, { -0.06, 0 }, { 0.06, 0 }, { 0.42, 0 }, { -0.42, 0 }, { -0.42, -0.03 }, { 0.42, 0 }, { 0.42, -0.03 } },
-          "MFD_GREEN", "rdr_hz_pitch")
-mfd_circle("rdr_vv", 0.03, 16, "MFD_GREEN", "rdr_dcl", nil, nil, { 0, -0.01, 0 })
-mfd_lines("rdr_vv_fin", { { 0, 0.02 }, { 0, 0.07 } }, "MFD_GREEN", "rdr_dcl")
-
--- ---------------------------------------------------------------- antenna elevation caret (left edge, +/-60 deg)
-mfd_group("rdr_el", "rdr_on", { "RDR_ELEV" }, { { "move_up_down_using_parameter", 0, (Y1 - Y0) / 2 / 60 } }, { 0, (Y0 + Y1) / 2, 0 })
-mfd_lines("rdr_el_caret", { { X0 + 0.005, 0 }, { X0 - 0.045, 0.035 }, { X0 + 0.005, 0 }, { X0 - 0.045, -0.035 } }, "MFD_GREEN", "rdr_el", nil, nil, nil, 0.014)
-
--- ---------------------------------------------------------------- contacts: search targets, history, TWS
-for i = 1, 15 do
-    local k = string.format("RDR_C%02d_", i)
-    local g = "rdr_c" .. i
-    mfd_group(g, "rdr_search", { k .. "X", k .. "Y", k .. "V" },
-              { { "move_left_right_using_parameter", 0, SX }, { "move_up_down_using_parameter", 1, SY }, vis(2, 0.5, 1.5) })
-    mfd_group(g .. "_org", g, nil, nil, { 0, Y0, 0 })
-    -- RWS / VS: filled square; TWS: diamond with aspect pointer (fig 1-72)
-    mfd_group(g .. "_sqg", g .. "_org", { "RDR_MODE" }, mode_is(1.5, 3.5))
-    mfd_fill(g .. "_sq", { { -0.022, -0.022 }, { 0.022, -0.022 }, { 0.022, 0.022 }, { -0.022, 0.022 } }, "MFD_GREEN", g .. "_sqg")
-    mfd_group(g .. "_twg", g .. "_org", { "RDR_MODE" }, mode_is(3.5, 4.5))
-    mfd_lines(g .. "_dia", { { 0, 0.03 }, { 0.03, 0 }, { 0.03, 0 }, { 0, -0.03 }, { 0, -0.03 }, { -0.03, 0 }, { -0.03, 0 }, { 0, 0.03 } },
-              "MFD_GREEN", g .. "_twg")
-    mfd_group(g .. "_trend", g .. "_twg", { k .. "TREND", k .. "TV" }, { { "rotate_using_parameter", 0, 1.0 }, vis(1, 0.5, 1.5) })
-    mfd_lines(g .. "_trend_l", { { 0, 0.03 }, { 0, 0.09 } }, "MFD_GREEN", g .. "_trend")
-    -- target history images (reduced intensity)
-    for h = 1, 3 do
-        local hk = k .. "H" .. h
-        mfd_group(g .. "_h" .. h, "rdr_search", { hk .. "X", hk .. "Y", hk .. "V" },
-                  { { "move_left_right_using_parameter", 0, SX }, { "move_up_down_using_parameter", 1, SY }, vis(2, 0.5, 1.5) })
-        mfd_fill(g .. "_h" .. h .. "_sq", { { -0.016, -0.016 }, { 0.016, -0.016 }, { 0.016, 0.016 }, { -0.016, 0.016 } }, "MFD_DIM",
-                 g .. "_h" .. h, nil, nil, { 0, Y0, 0 })
-    end
+-- ================================================================ range scale (right edge) / closure scale (VS)
+local rt = {}
+for k = 1, 7 do
+    local y = Y0 + (Y1 - Y0) * k / 8
+    local l = (k % 2 == 0) and 0.045 or 0.025
+    rt[#rt + 1] = { X1, y }; rt[#rt + 1] = { X1 - l, y }
 end
--- TWS priority-1 target: solid diamond with bracket, Mach and altitude (fig 1-72)
-mfd_group("rdr_p1", "rdr_search", { "RDR_P1_X", "RDR_P1_Y", "RDR_P1_V" },
-          { { "move_left_right_using_parameter", 0, SX }, { "move_up_down_using_parameter", 1, SY }, vis(2, 0.5, 1.5) })
-mfd_group("rdr_p1_org", "rdr_p1", nil, nil, { 0, Y0, 0 })
-mfd_fill("rdr_p1_dia", { { 0, 0.03 }, { 0.03, 0 }, { 0, -0.03 }, { -0.03, 0 } }, "MFD_GREEN", "rdr_p1_org")
-mfd_lines("rdr_p1_brk", { { -0.05, 0.05 }, { -0.05, -0.05 }, { -0.05, 0.05 }, { -0.035, 0.05 }, { -0.05, -0.05 }, { -0.035, -0.05 },
-                          { 0.05, 0.05 }, { 0.05, -0.05 }, { 0.05, 0.05 }, { 0.035, 0.05 }, { 0.05, -0.05 }, { 0.035, -0.05 } },
-          "MFD_GREEN", "rdr_p1_org")
-mfd_text("rdr_p1_m", "M%.2f", "RDR_P1_M", { 0.07, 0.035 }, "LeftCenter", 0.042, "rdr_p1_org")
-mfd_text("rdr_p1_alt", "%2.0f", "RDR_P1_ALT", { 0.07, -0.035 }, "LeftCenter", 0.042, "rdr_p1_org")
-
--- ---------------------------------------------------------------- single target track (fig 1-74)
-mfd_group("rdr_stt", nil, { "RDR_STT_X", "RDR_STT_Y", "RDR_STT_V" },
-          { { "move_left_right_using_parameter", 0, SX }, { "move_up_down_using_parameter", 1, SY }, vis(2, 0.5, 1.5) })
-mfd_group("rdr_stt_org", "rdr_stt", nil, nil, { 0, Y0, 0 })
-mfd_fill("rdr_stt_tgt", { { -0.025, -0.025 }, { 0.025, -0.025 }, { 0.025, 0.025 }, { -0.025, 0.025 } }, "MFD_GREEN", "rdr_stt_org")
-mfd_lines("rdr_stt_box", { { -0.05, -0.05 }, { 0.05, -0.05 }, { 0.05, -0.05 }, { 0.05, 0.05 }, { 0.05, 0.05 }, { -0.05, 0.05 },
-                           { -0.05, 0.05 }, { -0.05, -0.05 } }, "MFD_YELLOW", "rdr_stt_org", nil, nil, nil, 0.010)
-mfd_group("rdr_stt_data", nil, { "RDR_STT_V" }, { vis(0, 0.5, 1.5) })
-mfd_text("rdr_stt_rng", "R %4.1f", "RDR_STT_RNG", { -0.66, 0.64 }, "LeftCenter", 0.045, "rdr_stt_data")
-mfd_text("rdr_stt_vc", "VC %4.0f", "RDR_STT_VC", { -0.66, 0.57 }, "LeftCenter", 0.045, "rdr_stt_data")
-mfd_text("rdr_stt_asp", "ASP %3.0f", "RDR_STT_ASP", { 0.66, 0.64 }, "RightCenter", 0.045, "rdr_stt_data")
-mfd_text("rdr_stt_alt", "ALT %4.1f", "RDR_STT_ALT", { 0.66, 0.57 }, "RightCenter", 0.045, "rdr_stt_data")
-mfd_text("rdr_stt_hdg", "TH %03.0f", "RDR_STT_HDG", { 0.66, 0.50 }, "RightCenter", 0.045, "rdr_stt_data")
-mfd_group("rdr_mem", nil, { "RDR_STT_MEM" }, { vis(0, 0.5, 1.5) })
-mfd_text("rdr_mem_txt", "MEM", nil, { 0.0, 0.50 }, "CenterCenter", 0.05, "rdr_mem")
-
--- ---------------------------------------------------------------- acquisition cursor with beam coverage altitudes
-mfd_group("rdr_tdc", nil, { "RDR_TDC_X", "RDR_TDC_Y", "RDR_MODE" },
-          { { "move_left_right_using_parameter", 0, SX }, { "move_up_down_using_parameter", 1, SY }, vis(2, 1.5, 4.5) })
-mfd_group("rdr_tdc_org", "rdr_tdc", nil, nil, { 0, Y0, 0 })
-mfd_lines("rdr_tdc_bars", { { -0.025, -0.045 }, { -0.025, 0.045 }, { 0.025, -0.045 }, { 0.025, 0.045 } }, "MFD_WHITE", "rdr_tdc_org", nil, nil, nil, 0.014)
-mfd_text("rdr_tdc_top", "%2.0f", "RDR_CUR_TOP", { 0, 0.085 }, "CenterCenter", 0.042, "rdr_tdc_org")
-mfd_text("rdr_tdc_bot", "%2.0f", "RDR_CUR_BOT", { 0, -0.085 }, "CenterCenter", 0.042, "rdr_tdc_org")
-
--- ---------------------------------------------------------------- right side: range scale (range modes) / velocity scale (VS)
-mfd_group("rdr_rng_lbls", "rdr_on", ON, mode_is(1.5, 2.5))
+mfd_lines("rdr_rng_scale", rt, "MFD_GREEN", "rdr_on")
+mfd_group("rdr_rng_lbls", "rdr_on", ON, { { "parameter_in_range", 0, 1.5, 2.5 } })
 mfd_group("rdr_rng_lbls2", "rdr_on", ON, mode_is(3.5, 8.5))
 for _, g in ipairs({ "rdr_rng_lbls", "rdr_rng_lbls2" }) do
-    mfd_text(g .. "_top", "%2.0f", "RDR_RANGE", { X1 + 0.03, Y1 - 0.02 }, "LeftCenter", 0.045, g)
-    mfd_text(g .. "_mid", "%2.0f", "RDR_RANGE_HALF", { X1 + 0.03, (Y0 + Y1) / 2 }, "LeftCenter", 0.045, g)
-    mfd_text(g .. "_bot", "0", nil, { X1 + 0.03, Y0 + 0.02 }, "LeftCenter", 0.045, g)
+    mfd_text(g .. "_top", "%2.0f", "RDR_RANGE", { X1 + 0.025, Y1 - 0.01 }, "LeftCenter", TSS, g)
+    mfd_text(g .. "_mid", "%2.0f", "RDR_RANGE_HALF", { X1 + 0.025, YM }, "LeftCenter", TSS, g)
+    mfd_text(g .. "_bot", "0", nil, { X1 + 0.025, Y0 + 0.01 }, "LeftCenter", TSS, g)
 end
-mfd_group("rdr_vs_lbls", "rdr_on", ON, mode_is(2.5, 3.5))
-mfd_text("rdr_vs_top", "1200", nil, { X1 + 0.03, Y1 - 0.02 }, "LeftCenter", 0.040, "rdr_vs_lbls")
-mfd_text("rdr_vs_mid", "600", nil, { X1 + 0.03, (Y0 + Y1) / 2 }, "LeftCenter", 0.040, "rdr_vs_lbls")
-mfd_text("rdr_vs_bot", "0", nil, { X1 + 0.03, Y0 + 0.02 }, "LeftCenter", 0.040, "rdr_vs_lbls")
--- PB-11 / PB-12 range increase / decrease with the selected range between them
-mfd_lines("rdr_rng_arrows", { { 0.925, 0.53 }, { 0.925, 0.68 }, { 0.925, 0.68 }, { 0.905, 0.64 }, { 0.925, 0.68 }, { 0.945, 0.64 },
-                              { 0.925, 0.37 }, { 0.925, 0.22 }, { 0.925, 0.22 }, { 0.905, 0.26 }, { 0.925, 0.22 }, { 0.945, 0.26 } },
-          "MFD_GREEN", "rdr_on", nil, nil, nil, 0.008)
-mfd_text("rdr_range_v", "%2.0f", "RDR_RANGE", { 0.925, 0.45 }, "CenterCenter", TS, "rdr_on")
+mfd_group("rdr_vs_lbls", "rdr_on", ON, mode_is(2.5, 3.5))              -- VS: target closure scale 0..2400 kt
+mfd_text("rdr_vs_top", "24", nil, { X1 + 0.025, Y1 - 0.01 }, "LeftCenter", TSS, "rdr_vs_lbls")
+mfd_text("rdr_vs_mid", "12", nil, { X1 + 0.025, YM }, "LeftCenter", TSS, "rdr_vs_lbls")
+mfd_text("rdr_vs_bot", "0", nil, { X1 + 0.025, Y0 + 0.01 }, "LeftCenter", TSS, "rdr_vs_lbls")
+-- target range caret '>' left of the range scale with closing velocity left of it (TWS P1 / STT)
+mfd_group("rdr_rc", "rdr_on", { "RDR_RC_Y", "RDR_RC_V" }, { { "move_up_down_using_parameter", 0, SY }, vis(1, 0.5, 1.5) }, { 0, Y0, 0 })
+mfd_lines("rdr_rc_caret", { { X1 - 0.075, 0.03 }, { X1 - 0.035, 0 }, { X1 - 0.075, -0.03 }, { X1 - 0.035, 0 } }, "MFD_GREEN", "rdr_rc", nil, nil, nil, 0.012)
+mfd_text("rdr_rc_vc", "%4.0f", "RDR_RC_VC", { X1 - 0.085, 0 }, "RightCenter", TSS, "rdr_rc")
 
--- ---------------------------------------------------------------- left side legends (PB-1..PB-5 area)
-mfd_text("rdr_chan", "%1.0f", "RDR_CHAN", { -0.915, 0.60 }, "CenterCenter", TS, "rdr_on")
+-- ================================================================ antenna azimuth (sweep) line
+mfd_group("rdr_scan", "rdr_search", { "RDR_SCAN_X" }, { { "move_left_right_using_parameter", 0, SX } })
+mfd_lines("rdr_scan_line", { { 0, Y0 }, { 0, Y1 } }, "MFD_GREEN", "rdr_scan", nil, nil, nil, 0.006)
+
+-- ================================================================ horizon line symbol + velocity vector (fixed), DCL removes
+mfd_group("rdr_dcl", "rdr_on", { "RDR_DCL" }, { vis(0, -0.5, 0.5) })
+mfd_group("rdr_hz_roll", "rdr_dcl", { "MFD_ROLL" }, { { "rotate_using_parameter", 0, 1.0 } }, { 0, YM, 0 })
+mfd_group("rdr_hz_pitch", "rdr_hz_roll", { "MFD_PITCH" }, { { "move_up_down_using_parameter", 0, 0.5 } })
+mfd_lines("rdr_horizon", { { -0.40, 0 }, { -0.12, 0 }, { 0.12, 0 }, { 0.40, 0 }, { -0.40, 0 }, { -0.40, -0.03 }, { 0.40, 0 }, { 0.40, -0.03 } },
+          "MFD_GREEN", "rdr_hz_pitch")
+mfd_circle("rdr_vv", 0.028, 16, "MFD_GREEN", "rdr_dcl", nil, nil, { 0, YM, 0 })
+mfd_lines("rdr_vv_wings", { { -0.075, YM }, { -0.028, YM }, { 0.028, YM }, { 0.075, YM }, { 0, YM + 0.028 }, { 0, YM + 0.065 } }, "MFD_GREEN", "rdr_dcl")
+
+-- ================================================================ targets
+for i = 1, 15 do
+    local k = string.format("RDR_C%02d_", i)
+    local o = scope_obj("rdr_c" .. i, "rdr_search", k .. "X", k .. "Y", k .. "V")
+    -- radar-detected target: filled square (RWS, VS); filed target (TWS): filled square with aspect pointer
+    mfd_fill("rdr_c" .. i .. "_sq", sq(0.02), "MFD_GREEN", o)
+    mfd_group("rdr_c" .. i .. "_tr", o, { k .. "TREND", k .. "TV" }, { { "rotate_using_parameter", 0, 1.0 }, vis(1, 0.5, 1.5) })
+    mfd_lines("rdr_c" .. i .. "_tr_l", { { 0, 0.02 }, { 0, 0.075 } }, "MFD_GREEN", "rdr_c" .. i .. "_tr", nil, nil, nil, 0.010)
+    for h = 1, 3 do                                   -- target history (reduced intensity)
+        local hk = k .. "H" .. h
+        local ho = scope_obj("rdr_c" .. i .. "_h" .. h, "rdr_search", hk .. "X", hk .. "Y", hk .. "V")
+        mfd_fill("rdr_c" .. i .. "_h" .. h .. "_sq", sq(0.015), "MFD_DIM", ho)
+    end
+end
+-- No. 1 priority target (TWS): solid diamond under a bracket, target Mach left, altitude (kft) right
+local p1 = scope_obj("rdr_p1", "rdr_search", "RDR_P1_X", "RDR_P1_Y", "RDR_P1_V")
+mfd_fill("rdr_p1_dia", { { 0, 0.03 }, { 0.03, 0 }, { 0, -0.03 }, { -0.03, 0 } }, "MFD_GREEN", p1)
+mfd_lines("rdr_p1_brk", { { -0.04, 0.035 }, { -0.04, 0.05 }, { -0.04, 0.05 }, { 0.04, 0.05 }, { 0.04, 0.05 }, { 0.04, 0.035 } }, "MFD_GREEN", p1, nil, nil, nil, 0.010)
+mfd_group("rdr_p1_tr", p1, { "RDR_P1_TREND" }, { { "rotate_using_parameter", 0, 1.0 } })
+mfd_lines("rdr_p1_tr_l", { { 0, 0.03 }, { 0, 0.085 } }, "MFD_GREEN", "rdr_p1_tr", nil, nil, nil, 0.010)
+mfd_text("rdr_p1_m", "%.1f", "RDR_P1_M", { -0.05, 0 }, "RightCenter", TSS, p1)
+mfd_text("rdr_p1_alt", "%2.0f", "RDR_P1_ALT", { 0.05, 0 }, "LeftCenter", TSS, p1)
+-- No. 2 priority target (TWS): hollow diamond with aspect pointer
+local p2 = scope_obj("rdr_p2", "rdr_search", "RDR_P2_X", "RDR_P2_Y", "RDR_P2_V")
+mfd_lines("rdr_p2_dia", diamond(0.025), "MFD_GREEN", p2, nil, nil, nil, 0.010)
+mfd_group("rdr_p2_tr", p2, { "RDR_P2_TREND" }, { { "rotate_using_parameter", 0, 1.0 } })
+mfd_lines("rdr_p2_tr_l", { { 0, 0.025 }, { 0, 0.075 } }, "MFD_GREEN", "rdr_p2_tr", nil, nil, nil, 0.010)
+
+-- ================================================================ single target track (fig 1-74)
+-- antenna line through the target azimuth with missile min/max range ticks
+mfd_group("rdr_stt_line", nil, { "RDR_STT_X", "RDR_STT_V" }, { { "move_left_right_using_parameter", 0, SX }, vis(1, 0.5, 1.5) })
+mfd_lines("rdr_stt_line_l", { { 0, Y0 }, { 0, Y1 } }, "MFD_GREEN", "rdr_stt_line", nil, nil, nil, 0.006)
+for _, t in ipairs({ { "rmin", "RDR_RMIN_Y" }, { "rmax", "RDR_RMAX_Y" } }) do
+    mfd_group("rdr_" .. t[1], "rdr_stt_line", { t[2], "WPN_ASE" }, { { "move_up_down_using_parameter", 0, SY }, vis(1, 0.5, 1.5) }, { 0, Y0, 0 })
+    mfd_lines("rdr_" .. t[1] .. "_t", { { -0.03, 0 }, { 0.03, 0 } }, "MFD_GREEN", "rdr_" .. t[1], nil, nil, nil, 0.012)
+end
+local stt = scope_obj("rdr_stt", nil, "RDR_STT_X", "RDR_STT_Y", "RDR_STT_V")
+mfd_fill("rdr_stt_tgt", sq(0.022), "MFD_GREEN", stt)
+mfd_group("rdr_stt_tr", stt, { "RDR_STT_TREND" }, { { "rotate_using_parameter", 0, 1.0 } })
+mfd_lines("rdr_stt_tr_l", { { 0, 0.022 }, { 0, 0.08 } }, "MFD_GREEN", "rdr_stt_tr", nil, nil, nil, 0.010)
+mfd_text("rdr_stt_m", "%.1f", "RDR_STT_M", { -0.045, 0 }, "RightCenter", TSS, stt)
+mfd_text("rdr_stt_talt", "%2.0f", "RDR_STT_TALT", { 0.045, 0 }, "LeftCenter", TSS, stt)
+mfd_text("rdr_stt_kcas", "C%3.0f", "RDR_STT_KCAS", { 0, -0.075 }, "CenterCenter", TSS, stt)
+mfd_group("rdr_mem", nil, { "RDR_STT_MEM" }, { vis(0, 0.5, 1.5) })
+mfd_text("rdr_mem_txt", "MEM", nil, { 0.0, Y1 - 0.06 }, "CenterCenter", TS, "rdr_mem")
+-- ASE circle with steering dot and SHOOT cue in the scope (missile STT)
+mfd_group("rdr_ase", nil, { "WPN_ASE" }, { vis(0, 0.5, 1.5) }, { 0, YM - 0.10, 0 })
+mfd_circle("rdr_ase_c", 0.15, 32, "MFD_GREEN", "rdr_ase")
+mfd_group("rdr_steer", "rdr_ase", { "HUD_STEER_X", "HUD_STEER_Y" },
+          { { "move_left_right_using_parameter", 0, 0.15 / 49 }, { "move_up_down_using_parameter", 1, 0.15 / 49 } })
+mfd_circle("rdr_steer_dot", 0.012, 10, "MFD_GREEN", "rdr_steer")
+mfd_group("rdr_shoot", nil, { "WPN_SHOOT", "RDR_STT_V" }, { vis(0, 0.5, 1.5), vis(1, 0.5, 1.5) })
+mfd_text("rdr_shoot_t", "SHOOT", nil, { 0, YM - 0.32 }, "CenterCenter", TS, "rdr_shoot")
+mfd_group("rdr_gun_g", nil, { "WPN_SEL", "RDR_STT_V" }, { vis(0, 0.5, 1.5), vis(1, 0.5, 1.5) })
+mfd_text("rdr_gun_stt", "GUN", nil, { 0, YM - 0.20 }, "CenterCenter", TS, "rdr_gun_g")
+
+-- ================================================================ acquisition cursor with beam coverage altitudes
+mfd_group("rdr_tdc", nil, { "RDR_TDC_X", "RDR_TDC_Y", "RDR_MODE" },
+          { { "move_left_right_using_parameter", 0, SX }, { "move_up_down_using_parameter", 1, SY }, vis(2, 1.5, 4.5) })
+mfd_group("rdr_tdc_o", "rdr_tdc", nil, nil, { 0, Y0, 0 })
+mfd_lines("rdr_tdc_bars", { { -0.022, -0.04 }, { -0.022, 0.04 }, { 0.022, -0.04 }, { 0.022, 0.04 } }, "MFD_WHITE", "rdr_tdc_o", nil, nil, nil, 0.012)
+mfd_text("rdr_tdc_top", "%2.0f", "RDR_CUR_TOP", { 0, 0.075 }, "CenterCenter", TSS, "rdr_tdc_o")
+mfd_text("rdr_tdc_bot", "%02.0f", "RDR_CUR_BOT", { 0, -0.075 }, "CenterCenter", TSS, "rdr_tdc_o")
+
+-- ================================================================ pushbutton legends (fig 1-63)
+-- left column, PB-5 (top) .. PB-1 (bottom): channel, mode (boxed), MAP (NAV only), velocity reject, PRF
+mfd_text("rdr_pb5", "%1.0f", "RDR_CHAN", { -0.915, 0.60 }, "CenterCenter", TS, "rdr_on")
 local MODE_LBL = { { 2, "R\nW\nS" }, { 3, "V\nS" }, { 4, "T\nW\nS" }, { 5, "S\nT\nT" }, { 6, "A\nC\nQ" }, { 7, "A\nC\nQ" }, { 8, "A\nC\nQ" } }
 for _, m in ipairs(MODE_LBL) do
     mfd_group("rdr_ml_" .. m[1], nil, ON, mode_is(m[1] - 0.5, m[1] + 0.5))
-    mfd_text("rdr_ml_t" .. m[1], m[2], nil, { -0.915, 0.30 }, "CenterCenter", TS, "rdr_ml_" .. m[1])
+    mfd_text("rdr_ml_t" .. m[1], m[2], nil, { -0.915, 0.31 }, "CenterCenter", TS, "rdr_ml_" .. m[1])
 end
-mfd_lines("rdr_ml_box", { { -0.95, 0.20 }, { -0.88, 0.20 }, { -0.88, 0.20 }, { -0.88, 0.40 }, { -0.88, 0.40 }, { -0.95, 0.40 }, { -0.95, 0.40 }, { -0.95, 0.20 } },
+mfd_lines("rdr_ml_box", { { -0.95, 0.21 }, { -0.88, 0.21 }, { -0.88, 0.21 }, { -0.88, 0.41 }, { -0.88, 0.41 }, { -0.95, 0.41 }, { -0.95, 0.41 }, { -0.95, 0.21 } },
           "MFD_GREEN", "rdr_on", nil, nil, nil, 0.008)
--- velocity reject (RWS / ACQ) as vertical digits; PRF legend
-mfd_group("rdr_vr_g", "rdr_on", ON, mode_is(1.5, 2.5))
-for _, v in ipairs({ { 25, "2\n5" }, { 55, "5\n5" }, { 80, "8\n0" } }) do
-    mfd_group("rdr_vr_" .. v[1], "rdr_vr_g", { "RDR_VR" }, { vis(0, v[1] - 1, v[1] + 1) })
-    mfd_text("rdr_vr_t" .. v[1], v[2], nil, { -0.915, -0.33 }, "CenterCenter", TS, "rdr_vr_" .. v[1])
+mfd_group("rdr_vr_g", "rdr_on", ON, { { "parameter_in_range", 0, 1.5, 2.5 } })   -- RWS (and AUTO ACQ, below)
+mfd_group("rdr_vr_g2", "rdr_on", ON, mode_is(5.5, 8.5))
+for _, g in ipairs({ "rdr_vr_g", "rdr_vr_g2" }) do
+    for _, v in ipairs({ { 25, "2\n5" }, { 55, "5\n5" }, { 80, "8\n0" } }) do
+        mfd_group(g .. "_" .. v[1], g, { "RDR_VR" }, { vis(0, v[1] - 1, v[1] + 1) })
+        mfd_text(g .. "_t" .. v[1], v[2], nil, { -0.915, -0.30 }, "CenterCenter", TS, g .. "_" .. v[1])
+    end
 end
-for _, v in ipairs({ { 0, "L\nO" }, { 1, "M\nE\nD" }, { 2, "A\nU\nT\nO" }, { 3, "H\nI" } }) do
-    mfd_group("rdr_prf_" .. v[1], "rdr_on", { "RDR_PRF" }, { vis(0, v[1] - 0.5, v[1] + 0.5) })
-    mfd_text("rdr_prf_t" .. v[1], v[2], nil, { -0.915, -0.64 }, "CenterCenter", 0.046, "rdr_prf_" .. v[1])
+mfd_group("rdr_prf_g", "rdr_on", ON, { { "parameter_in_range", 0, 1.5, 2.5 } })   -- PRF legend in RWS
+for _, v in ipairs({ { 0, "L\nO" }, { 1, "M\nE\nD" }, { 2, "A\nU\nT\nO" } }) do
+    mfd_group("rdr_prf_" .. v[1], "rdr_prf_g", { "RDR_PRF" }, { vis(0, v[1] - 0.5, v[1] + 0.5) })
+    mfd_text("rdr_prf_t" .. v[1], v[2], nil, { -0.915, -0.63 }, "CenterCenter", 0.046, "rdr_prf_" .. v[1])
 end
-
--- ---------------------------------------------------------------- top row: bars, heading, weapon, history, TDC symbol
+-- right column, PB-11..PB-15: range increase/decrease with range between (not VS), RSET (TWS), marker M
+mfd_group("rdr_rng_pb", "rdr_on", ON, { { "parameter_in_range", 0, 1.5, 2.5 } })
+mfd_group("rdr_rng_pb2", "rdr_on", ON, mode_is(3.5, 8.5))
+for _, g in ipairs({ "rdr_rng_pb", "rdr_rng_pb2" }) do
+    mfd_lines(g .. "_arr", { { 0.925, 0.52 }, { 0.925, 0.67 }, { 0.925, 0.67 }, { 0.908, 0.635 }, { 0.925, 0.67 }, { 0.942, 0.635 },
+                             { 0.925, 0.38 }, { 0.925, 0.23 }, { 0.925, 0.23 }, { 0.908, 0.265 }, { 0.925, 0.23 }, { 0.942, 0.265 } },
+              "MFD_GREEN", g, nil, nil, nil, 0.008)
+    mfd_text(g .. "_v", "%2.0f", "RDR_RANGE", { 0.925, 0.45 }, "CenterCenter", TS, g)
+end
+mfd_group("rdr_rset", "rdr_on", ON, mode_is(3.5, 4.5))
+mfd_text("rdr_rset_t", "R\nS\nE\nT", nil, { 0.925, 0.02 }, "CenterCenter", 0.044, "rdr_rset")
+mfd_lines("rdr_mk_arr", { { 0.925, -0.25 }, { 0.925, -0.38 }, { 0.925, -0.25 }, { 0.908, -0.285 }, { 0.925, -0.25 }, { 0.942, -0.285 },
+                          { 0.925, -0.52 }, { 0.925, -0.68 }, { 0.925, -0.68 }, { 0.908, -0.645 }, { 0.925, -0.68 }, { 0.942, -0.645 } },
+          "MFD_GREEN", "rdr_on", nil, nil, nil, 0.008)
+mfd_text("rdr_mk_m", "M", nil, { 0.925, -0.45 }, "CenterCenter", 0.044, "rdr_on")
+-- top row: PB-6 bars, heading / selected weapon (above the scope), PB-10 target history, TDC assignment symbol
 mfd_text("rdr_bars", "%1.0fB", "RDR_BARS", { -0.60, 0.95 }, "CenterCenter", TS, "rdr_search")
-mfd_group("rdr_hist_g", "rdr_on", ON, mode_is(1.5, 2.5))
+mfd_group("rdr_hist_g", "rdr_on", ON, { { "parameter_in_range", 0, 1.5, 2.5 } })
 mfd_text("rdr_hist", "%1.0f", "RDR_HIST", { 0.61, 0.95 }, "CenterCenter", TS, "rdr_hist_g")
-mfd_text("rdr_hdg", "%03.0f", "RDR_OWN_HDG", { 0.0, 0.76 }, "CenterCenter", TS, "rdr_on")
+mfd_text("rdr_hdg", "%03.0f", "RDR_OWN_HDG", { 0.0, 0.755 }, "CenterCenter", TS, "rdr_on")
 mfd_group("rdr_sw", "rdr_on", { "WPN_SEL" }, { vis(0, 1.5, 2.5) })
-mfd_text("rdr_sw_t", "SW%1.0f", "WPN_N_AIM9", { 0.41, 0.76 }, "CenterCenter", TS, "rdr_sw")
+mfd_text("rdr_sw_t", "SW%1.0f", "WPN_N_AIM9", { 0.42, 0.755 }, "CenterCenter", TS, "rdr_sw")
 mfd_group("rdr_sp", "rdr_on", { "WPN_SEL" }, { vis(0, 2.5, 3.5) })
-mfd_text("rdr_sp_t", "SP%1.0f", "WPN_N_AIM7", { 0.41, 0.76 }, "CenterCenter", TS, "rdr_sp")
-mfd_group("rdr_gun", "rdr_on", { "WPN_SEL" }, { vis(0, 0.5, 1.5) })
-mfd_text("rdr_gun_t", "GUN", nil, { 0.41, 0.76 }, "CenterCenter", TS, "rdr_gun")
+mfd_text("rdr_sp_t", "SP%1.0f", "WPN_N_AIM7", { 0.42, 0.755 }, "CenterCenter", TS, "rdr_sp")
+mfd_group("rdr_gun", "rdr_on", { "WPN_SEL", "WPN_MASTER" }, { vis(0, 0.5, 1.5), vis(1, 0.5, 1.5) })
+mfd_text("rdr_gun_t", "GUN", nil, { 0.42, 0.755 }, "CenterCenter", TS, "rdr_gun")
 mfd_lines("rdr_tdc_sym", { { 0.85, 0.89 }, { 0.89, 0.85 }, { 0.89, 0.85 }, { 0.85, 0.81 }, { 0.85, 0.81 }, { 0.81, 0.85 }, { 0.81, 0.85 }, { 0.85, 0.89 } },
           "MFD_GREEN", "rdr_on", nil, nil, nil, 0.008)
-
--- ---------------------------------------------------------------- bottom: own speed / Mach / altitude, PB-19 / IDX / DCL
+mfd_circle("rdr_tdc_sym_dot", 0.008, 8, "MFD_GREEN", "rdr_on", nil, nil, { 0.85, 0.85, 0 })
+-- bottom: KTAS / Mach, own altitude (thousands large, hundreds small), PB-19 azimuth, PB-18 IDX, PB-17 DCL
 mfd_text("rdr_tas", "T%3.0f", "RDR_OWN_TAS", { -0.69, -0.775 }, "LeftCenter", 0.046, "rdr_on")
 mfd_text("rdr_mach", "M%.2f", "RDR_OWN_M", { -0.69, -0.845 }, "LeftCenter", 0.046, "rdr_on")
-mfd_text("rdr_alt", "%5.0f", "RDR_OWN_ALT", { 0.44, -0.775 }, "CenterCenter", 0.046, "rdr_on")
-mfd_text("rdr_azw", "%3.0f", "RDR_AZW", { -0.31, -0.93 }, "CenterCenter", TS, "rdr_search")
+mfd_text("rdr_alt_k", "%2.0f", "RDR_OWN_ALT_K", { 0.44, -0.775 }, "RightCenter", 0.050, "rdr_on")
+mfd_text("rdr_alt_h", "%03.0f", "RDR_OWN_ALT_H", { 0.445, -0.78 }, "LeftCenter", 0.036, "rdr_on")
+mfd_text("rdr_azw", "%2.0f", "RDR_AZW", { -0.31, -0.93 }, "CenterCenter", TS, "rdr_search")
 mfd_text("rdr_idx", "IDX", nil, { 0.0, -0.93 }, "CenterCenter", TS)
 mfd_text("rdr_dcl_t", "DCL", nil, { 0.30, -0.93 }, "CenterCenter", TS, "rdr_on")
 mfd_group("rdr_dcl_box_g", "rdr_on", { "RDR_DCL" }, { vis(0, 0.5, 1.5) })
 mfd_lines("rdr_dcl_box", { { 0.23, -0.965 }, { 0.37, -0.965 }, { 0.37, -0.965 }, { 0.37, -0.895 }, { 0.37, -0.895 }, { 0.23, -0.895 },
                            { 0.23, -0.895 }, { 0.23, -0.965 } }, "MFD_GREEN", "rdr_dcl_box_g", nil, nil, nil, 0.008)
 
--- ---------------------------------------------------------------- power states
+-- ================================================================ power states (p 1-101)
 mfd_group("rdr_warm_g", nil, ON, mode_is(0.5, 1.5))
-mfd_text("rdr_warm", "RDR STBY %3.0f", "RDR_WARM", { 0.0, 0.10 }, "CenterCenter", 0.065, "rdr_warm_g")
-mfd_text("rdr_warm2", "TIMEOUT / BIT", nil, { 0.0, -0.02 }, "CenterCenter", 0.05, "rdr_warm_g")
+mfd_text("rdr_warm", "RDR STBY", nil, { 0.0, 0.12 }, "CenterCenter", 0.065, "rdr_warm_g")
+mfd_text("rdr_warm2", "TIMEOUT %3.0f", "RDR_WARM", { 0.0, 0.0 }, "CenterCenter", 0.05, "rdr_warm_g")
 mfd_group("rdr_off_g", nil, ON, mode_is(-0.5, 0.5))
 mfd_text("rdr_off", "RDR OFF", nil, { 0.0, 0.10 }, "CenterCenter", 0.07, "rdr_off_g")

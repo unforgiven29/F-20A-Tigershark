@@ -282,21 +282,35 @@ group("gun_g", nil, { "WPN_GUNMODE" }, { vis(0.5, 1.5) })
 group("gun_ret", "gun_g", { "HUD_GUN_X", "HUD_GUN_Y" },
       { { "move_left_right_using_parameter", 0, 1.0 }, { "move_up_down_using_parameter", 1, 1.0 } }, { 0, 60, 0 })
 do
-    local s = circle_segs(39, 36)
-    for a = 0, 330, 30 do       -- 12 tick marks around the reticle
+    -- 17 mil gun reticle (fig 1-67): a 25 ft wingspan fits inside at 1,500 ft
+    local s = circle_segs(17, 32)
+    lines("gun_reticle_ring", s, "gun_ret")
+    s = {}
+    group("gun_tics_g", "gun_ret", { "HUD_TD_V" }, { vis(0.5, 1.5) })   -- tracking: 12 tics, each = 1,000 ft
+    for a = 0, 330, 30 do
         local t = math.rad(a)
-        s[#s + 1] = { 39 * math.cos(t), 39 * math.sin(t) }; s[#s + 1] = { 45 * math.cos(t), 45 * math.sin(t) }
+        s[#s + 1] = { 17 * math.cos(t), 17 * math.sin(t) }; s[#s + 1] = { 23 * math.cos(t), 23 * math.sin(t) }
     end
-    lines("gun_reticle", s, "gun_ret")
+    lines("gun_tics", s, "gun_tics_g")
+    s = {}
+    if #s > 0 then lines("gun_reticle", s, "gun_ret") end
     lines("gun_pipper", circle_segs(1.8, 8), "gun_ret", nil, nil, nil, 3.6)
 end
-for k = 0, 29 do           -- gun range bar inside the reticle, full circle = 6,000 ft (ESTIMATE)
-    local t0, t1 = math.pi / 2 - k / 30 * 2 * math.pi, math.pi / 2 - (k + 1) / 30 * 2 * math.pi
-    group("grbar_g" .. k, "gun_ret", { "HUD_GRBAR" }, { vis((k + 0.5) / 30, 2.0) })
-    lines("grbar_" .. k, { { 35 * math.cos(t0), 35 * math.sin(t0) }, { 35 * math.cos(t1), 35 * math.sin(t1) } }, "grbar_g" .. k, nil, nil, nil, 3.0)
+for k = 0, 23 do           -- gun range bar on the reticle, full circle = 12,000 ft (12 tics x 1,000 ft)
+    local t0, t1 = math.pi / 2 - k / 24 * 2 * math.pi, math.pi / 2 - (k + 1) / 24 * 2 * math.pi
+    group("grbar_g" .. k, "gun_ret", { "HUD_GRBAR" }, { vis((k + 0.5) / 24, 2.0) })
+    lines("grbar_" .. k, { { 19 * math.cos(t0), 19 * math.sin(t0) }, { 19 * math.cos(t1), 19 * math.sin(t1) } }, "grbar_g" .. k, nil, nil, nil, 3.0)
+end
+-- gun maximum firing range cue (5,500 ft, p 1-118): caret outside the reticle at 5.5/12 of the circle
+do
+    local t = math.pi / 2 - 5.5 / 12 * 2 * math.pi
+    local cx, cy = 25 * math.cos(t), 25 * math.sin(t)
+    group("gmax_cue_g", "gun_ret", { "HUD_TD_V" }, { vis(0.5, 1.5) })
+    lines("gun_max_cue", { { cx, cy }, { cx + 4 * math.cos(t + 2.6), cy + 4 * math.sin(t + 2.6) },
+                           { cx, cy }, { cx + 4 * math.cos(t - 2.6), cy + 4 * math.sin(t - 2.6) } }, "gmax_cue_g")
 end
 group("brk_g", nil, { "HUD_BREAKAWAY" }, { vis(0.5, 1.5) })
-lines("breakaway_x", { { -55, 115 }, { 55, 5 }, { -55, 5 }, { 55, 115 } }, "brk_g", nil, nil, nil, 1.8)
+lines("breakaway_x", { { -40, 100 }, { 40, 20 }, { -40, 20 }, { 40, 100 } }, "brk_g", nil, nil, nil, 1.8)
 group("gun_rounds", nil, { "WPN_SEL" }, { vis(0.5, 1.5) })
 text("gun_l_txt", "%3.0f", "WPN_GUN_L", { -53, -125 }, "CenterCenter", "gun_rounds")
 text("gun_txt", "GUN", nil, { 0, -125 }, "CenterCenter", "gun_rounds")
@@ -355,3 +369,18 @@ for _, w in ipairs({ { 4, "GP%1.0f", "WPN_N_BOMB" }, { 5, "RKT%1.0f", "WPN_N_RKT
     group("agw_" .. w[1], nil, { "WPN_SEL", "WPN_MASTER" }, { vis(w[1] - 0.5, w[1] + 0.5), { "parameter_in_range", 1, 1.5, 2.5 } })
     text("agw_t" .. w[1], w[2], w[3], { -6, -99 }, "CenterCenter", "agw_" .. w[1])
 end
+
+-- ================================================================ fig 1-67 additions
+-- AIM-9 field-of-view circle (AIM-9 search, replaced by the ASE circle in STT); seeker FOV ~2.5 deg (ESTIMATE)
+group("aim9_fov_g", nil, { "WPN_SEL", "RDR_STT_V", "WPN_MASTER" },
+      { vis(1.5, 2.5), { "parameter_in_range", 1, -0.5, 0.5 }, { "parameter_in_range", 2, 0.5, 1.5 } }, { 0, 0, 0 })
+lines("aim9_fov", circle_segs(44, 32), "aim9_fov_g")
+-- ghost target locator: target locator box drawn as corners when tracking data are unreliable (STT memory)
+group("ghost_g", "td_grp", { "RDR_STT_MEM" }, { vis(0.5, 1.5) })
+lines("ghost_corners", { { -16, 16 }, { -9, 16 }, { -16, 16 }, { -16, 9 }, { 16, 16 }, { 9, 16 }, { 16, 16 }, { 16, 9 },
+                         { -16, -16 }, { -9, -16 }, { -16, -16 }, { -16, -9 }, { 16, -16 }, { 9, -16 }, { 16, -16 }, { 16, -9 } }, "ghost_g")
+-- weapon-not-ready X superimposed on the missiles / guns remaining legend (master arm SAFE)
+group("wnr_aam", nil, { "WPN_ARM", "WPN_SEL" }, { vis(-0.5, 0.5), { "parameter_in_range", 1, 1.5, 3.5 } })
+lines("wnr_aam_x", { { -22, -92 }, { 10, -106 }, { -22, -106 }, { 10, -92 } }, "wnr_aam")
+group("wnr_gun", nil, { "WPN_ARM", "WPN_SEL" }, { vis(-0.5, 0.5), { "parameter_in_range", 1, 0.5, 1.5 } })
+lines("wnr_gun_x", { { -16, -118 }, { 16, -132 }, { -16, -132 }, { 16, -118 } }, "wnr_gun")
