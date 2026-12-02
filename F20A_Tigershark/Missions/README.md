@@ -8,4 +8,9 @@ The module's `QuickStart/quickstart.lua` registers three entries in DCS Instant 
 
 A copy of the Dynamic Spawn Range mission is also stored under `Single/` for the standard Mission menu.
 
-The F-20A is currently unarmed. These missions test spawning, free flight and AI formation with the standalone aircraft.
+The player F-20A starts with 2 x AIM-9P, guns, chaff and flares. Red fighters from the F10 menu (MiG-29S / Su-27 pairs at
+BVR range, or a single MiG-29S close in for BFM) carry R-73 / R-27R and are tasked to engage; "Toggle automatic red waves"
+keeps two red groups in the air.
+
+The spawn script source is `Missions/src/F20A_DynamicSpawns.lua`. It runs from a MISSION START -> DO SCRIPT trigger. After
+editing it, rebuild the .miz files with `python3 Tools/build_missions.py` (run from the module root).
