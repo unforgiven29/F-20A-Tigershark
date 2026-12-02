@@ -28,7 +28,8 @@ end
 -- left-to-right, PB-11..15 right column top-to-bottom, PB-16..20 bottom row right-to-left.
 -- MODEL CONTRACT (for the hand-made bezel buttons in Cockpit_F20A.edm):
 --   clickable connector / collision box name : PNT_DDI_L_PB01 .. PNT_DDI_L_PB20, PNT_DDI_R_PB01 .. PNT_DDI_R_PB20
---   push animation argument (0 = out, 1 = pressed): left PB-n = 1499 + n (1500..1519), right PB-n = 1519 + n (1520..1539)
+--   NOT animated: the boxes (Shapes/source/build_native_cockpit.py ddi_buttons) have no animation; args 1500..1539
+--   are reserved for modelled buttons later (left PB-n = 1499 + n, right PB-n = 1519 + n)
 -- Until those nodes exist in the model these entries do nothing; the functions are already bound to the
 -- "Left/Right DDI PB-n" input commands. Both go to devices.DDI, which forwards them to the page shown.
 dofile(LockOn_Options.script_path .. "weapon_commands.lua")

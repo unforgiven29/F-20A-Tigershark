@@ -386,6 +386,27 @@ plane("MFD_R", (3.43, -0.157, 0.575), 0.068)
 plane("PNL", (3.45, 0.0, 0.48), 0.40)
 plane("RWR", (3.42, 0.315, 0.650), 0.035)        # AN/ALR-46 azimuth indicator, upper left of the left DDI (position ESTIMATE)
 
+# DDI bezel pushbuttons: simple NON-ANIMATED click boxes PNT_DDI_L_PB01..20 / PNT_DDI_R_PB01..20 (clickabledata.lua
+# binds them to devices.DDI). Numbering per NTM fig 1-63: PB-1..5 left column bottom-to-top, PB-6..10 top row
+# left-to-right, PB-11..15 right column top-to-bottom, PB-16..20 bottom row right-to-left. Positions follow the
+# Lua page layout (button centres 1.24 x the screen half width outside the centre, 0.31 / 0.62 along the edge).
+# Invisible (fully transparent glass material) so they only catch the mouse; replace with modelled buttons later.
+def ddi_buttons(side, centre, half_w):
+    c = Vector(centre) - EYE
+    up, right = Vector((0, 0, 1)), Vector((0, -1, 0))
+    step = [-0.62, -0.31, 0.0, 0.31, 0.62]
+    mat = bpy.data.materials.get("empty_glass") or bpy.data.materials.get("glass_material")
+    for n in range(1, 21):
+        if n <= 5: u, v = -1.24, step[n - 1]
+        elif n <= 10: u, v = step[n - 6], 1.24
+        elif n <= 15: u, v = 1.24, step[15 - n]
+        else: u, v = step[20 - n], -1.24
+        p = c + right * (u * half_w) + up * (v * half_w) + Vector((-0.004, 0, 0))   # just in front of the bezel
+        L.box("PNT_DDI_%s_PB%02d" % (side, n), p, (0.004, 0.012, 0.010), mat, COL)
+
+ddi_buttons("L", (3.43, 0.157, 0.575), 0.068)
+ddi_buttons("R", (3.43, -0.157, 0.575), 0.068)
+
 for ng in list(bpy.data.node_groups):
     mo = re.match(r"^(EDM_\w+?)\.\d+$", ng.name)
     if mo and mo.group(1) in bpy.data.node_groups:

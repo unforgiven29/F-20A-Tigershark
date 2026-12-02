@@ -17,7 +17,7 @@ local function readout(name, fx, fy, fmt, param, size)
     t.material = FONT
     t.alignment = "CenterCenter"
     local s = size or SIZE
-    t.stringdefs = { s, s * 0.75, 0, 0 }
+    t.stringdefs = { s * 0.2, s * 0.15, 0, 0 }      -- x 0.2: DCS text size calibration (see MFD/common.lua)
     t.init_pos = uv(fx, fy)
     t.collimated = false
     t.use_mipfilter = true

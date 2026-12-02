@@ -7,6 +7,30 @@
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 SetScale(MILLYRADIANS)
 
+-- ---- sizing (calibrated against DCS, 2026-12 screenshot):
+-- TEXT_CAL: DCS draws ceStringPoly text ~5x larger than stringdefs suggest -> all text sizes x 0.2.
+-- PERIPH: the native model's combiner (PNT_HUD_* half width 0.05 m at 0.68 m from the eye) covers only about
+--   +/-75 mrad, while this layout was drawn for a +/-212 mrad glass. Conformal symbols (pitch ladder, FPV,
+--   target / designator boxes, CCIP, pipper, ACM coverage, seeker / Maverick cues, ASL) stay at true angle so they
+--   overlay the world; everything else (data boxes, heading tape, legends, glass outline) is drawn at PERIPH scale.
+local TEXT_CAL = 0.2
+local PERIPH = 0.38
+local CONF = { roll_grp = true, fpm_y = true, td_grp = true, seek_g = true, gun_ret = true, acm_ss = true, acm_va = true,
+               acm_bst = true, ccip_g = true, agtd_g = true, man_g = true, pull_g = true, asl_g = true, mav_los_g = true,
+               aim9_fov_g = true }
+local IS_CONF = {}
+local function conformal(name, parent) local c = CONF[name] or (parent and IS_CONF[parent]) or false; IS_CONF[name] = c; return c end
+local function periph_scale(e)
+    if conformal(e.name, e.parent_element) then return end
+    if e.init_pos then e.init_pos = { e.init_pos[1] * PERIPH, e.init_pos[2] * PERIPH, e.init_pos[3] or 0 } end
+    if e.vertices then
+        for i, v in ipairs(e.vertices) do e.vertices[i] = { v[1] * PERIPH, v[2] * PERIPH } end
+    end
+    for _, c in ipairs(e.controllers or {}) do
+        if c[1] == "move_left_right_using_parameter" or c[1] == "move_up_down_using_parameter" then c[3] = c[3] * PERIPH end
+    end
+end
+
 local MOVE_GAIN = 1.0
 local ROLL_GAIN = 1.0
 local COLOR = "HUD_GREEN"
@@ -36,6 +60,7 @@ do
     m.level = LEVEL
     m.collimated = true
     m.isvisible = true
+    periph_scale(m)
     Add(m)
 end
 
@@ -50,6 +75,7 @@ local function finish(e, parent, params, ctrls, pos)
     if parent then e.parent_element = parent end
     if params then e.element_params = params end
     if ctrls then e.controllers = ctrls end
+    periph_scale(e)
     Add(e)
     return e
 end
@@ -87,6 +113,7 @@ local function group(name, parent, params, ctrls, pos)
     if parent then e.parent_element = parent end
     if params then e.element_params = params end
     if ctrls then e.controllers = ctrls end
+    periph_scale(e)
     Add(e)
     return e
 end
@@ -117,7 +144,7 @@ local function text(name, fmt, param, pos, align, parent, size)
     t.name = name
     t.material = FONT
     t.alignment = align or "CenterCenter"
-    local s = size or TXT
+    local s = (size or TXT) * TEXT_CAL * ((parent and IS_CONF[parent]) and 1 or 0.6)
     t.stringdefs = { s, s * 0.75, 0, 0 }
     if param then
         t.formats = { fmt }
@@ -179,6 +206,7 @@ do
     mask.h_clip_relation = h_clip_relations.INCREASE_IF_LEVEL
     mask.level = LEVEL
     mask.collimated = true
+    periph_scale(mask)
     Add(mask)
     -- HUD_HDG_TAPE = -heading * 4 (instruments.lua); gain 1.5 -> 6 mrad per degree
     group("hdg_tape", nil, { "HUD_HDG_TAPE" }, { { "move_left_right_using_parameter", 0, 1.5 } })

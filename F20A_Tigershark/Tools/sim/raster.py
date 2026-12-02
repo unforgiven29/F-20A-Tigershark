@@ -17,14 +17,14 @@ UI_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 UI_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 GREEN = (70, 255, 130)
 if kind == "hud":
-    FX0, FX1, FY0, FY1 = -212, 212, -215, 215          # HUD glass (mrad, origin = boresight)
-    PAD = 30
-    TXT_K = 1000.0
+    FX0, FX1, FY0, FY1 = -82, 82, -82, 82              # HUD glass (mrad): PERIPH 0.38 x the +/-212 layout
+    PAD = 20
+    TXT_K = 5000.0                                     # DCS text calibration: stringdefs x ~5000 mrad
     colors = {"HUD_GREEN": GREEN}
 else:
     FX0, FX1, FY0, FY1 = -1, 1, -1, 1
     PAD = {"ddi": 0.10, "rwr": 0.10, "panel": 0.08}[kind]
-    TXT_K = 1.0
+    TXT_K = 5.0                                        # DCS text calibration (x5)
     colors = {"MFD_GREEN": GREEN, "MFD_WHITE": GREEN, "MFD_YELLOW": GREEN,
               "MFD_SKY": (10, 45, 22), "MFD_GROUND": (4, 22, 10), "MFD_BG": (3, 10, 6), "MFD_DIM": (28, 120, 62),
               "MFD_RED": (255, 60, 50), "MFD_VID1": (12, 60, 28), "MFD_VID2": (30, 140, 66), "MFD_VID3": (70, 235, 120)}
@@ -132,7 +132,7 @@ def R(x0, y0, x1, y1): a = tp(x0, y1); b = tp(x1, y0); return [a[0], a[1], b[0],
 d.rectangle([0, 0, W, H], fill=(22, 23, 24))
 if kind == "hud":
     gx0, gy0, gx1, gy1 = R(FX0, FY0, FX1, FY1)
-    d.rounded_rectangle([gx0, gy0, gx1, gy1], radius=int(40 * sx), fill=(26, 32, 34), outline=(60, 64, 66), width=SS)
+    d.rounded_rectangle([gx0, gy0, gx1, gy1], radius=int(15 * sx), fill=(26, 32, 34), outline=(60, 64, 66), width=SS)
 elif kind == "rwr":
     d.ellipse(R(-1.0, -1.0, 1.0, 1.0), outline=(60, 64, 66), width=SS)
 else:

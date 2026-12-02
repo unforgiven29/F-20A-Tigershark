@@ -5,6 +5,9 @@ if MFD_COMMON_LOADED then return end           -- loaded once per indicator (eve
 MFD_COMMON_LOADED = true
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 SetScale(FOV)
+-- DCS draws ceStringPoly text ~5x larger than stringdefs suggest (calibrated from the HUD in game, 2026-12):
+-- every DDI / RWR text size is scaled by this. Sizes in the page scripts stay in display units.
+MFD_TEXT_CAL = 0.2
 MFD_ROOT = nil                                   -- page root: elements created without a parent attach here
 
 MFD_LEVEL = 8
@@ -118,7 +121,7 @@ function mfd_text(name, text_or_fmt, param, pos, align, size, parent)
     t.name = name
     t.material = FONT
     t.alignment = align or "CenterCenter"
-    local s = size or 0.075
+    local s = (size or 0.075) * MFD_TEXT_CAL
     t.stringdefs = { s, s * 0.75, 0, 0 }
     if param then
         t.formats = { text_or_fmt }
