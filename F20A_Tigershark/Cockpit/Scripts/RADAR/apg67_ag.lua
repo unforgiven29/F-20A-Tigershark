@@ -34,7 +34,7 @@ local AZ_MAP = { 20, 60, 120 }
 local AZ_MTI = { 20, 60, 90 }
 local BEAM = 3.4 * DEG
 local SCAN_RATE = 50                       -- deg/s (ESTIMATE)
-NR, NA = 16, 24                            -- video cells: range bins x azimuth bins (PPI covers +/-60 deg)
+NR, NA = 48, 64                            -- video cells: range bins x azimuth bins (PPI covers +/-60 deg), soft dots
 local MOVERS = 16
 local MDV_KT = 5                           -- minimum detectable velocity (p 1-130)
 
@@ -65,6 +65,7 @@ local P = {
 }
 local VID = {}
 for i = 1, NR do VID[i] = {}; for j = 1, NA do VID[i][j] = p(string.format("AGV_%02d_%02d", i, j)) end end
+-- (cells are published 0..1 as the dot opacity)
 local MV = {}
 for k = 1, MOVERS do MV[k] = { x = p(string.format("AGM%02d_X", k)), y = p(string.format("AGM%02d_Y", k)), v = p(string.format("AGM%02d_V", k)) } end
 local P_WPN_MASTER, P_WPN_TDC = p("WPN_MASTER"), p("WPN_TDC")
@@ -78,8 +79,9 @@ local st = {
     tgt = nil, view_t = 0, sweep = 0, sweep_dir = 1, scan_n = 0, frz_ref = nil,
     mtt = nil, prev_master = 0, t = 0,
 }
-local video = {}                              -- [i][j] = 0..3 intensity
-for i = 1, NR do video[i] = {}; for j = 1, NA do video[i][j] = 0 end end
+local raw = {}                                -- [i][j] = point reflectivity (before the beam)
+local video = {}                              -- [i][j] = displayed intensity 0..1 (beam-smeared, log video)
+for i = 1, NR do raw[i] = {}; video[i] = {}; for j = 1, NA do raw[i][j] = 0; video[i][j] = 0 end end
 local feed = { building = {}, objs = {}, cur = nil, t = -1e9 }
 
 -- ---------------------------------------------------------------- helpers
@@ -156,18 +158,18 @@ local function point_return(o, az, gr, res_az)
     end
     return r
 end
--- a display cell spans many range bins: peak-detected video shows the strongest of 3 samples across it
+-- a display cell spans several range bins: peak-detected video shows the stronger of 2 samples across it
 local function cell_return(o, az, gr, res_az, dr)
     if not dr or dr < 300 then return point_return(o, az, gr, res_az) end
-    local m = 0
-    for k = -1, 1 do m = math.max(m, point_return(o, az, gr + k * dr / 3, res_az)) end
-    return m
+    return math.max(point_return(o, az, gr - dr / 4, res_az), point_return(o, az, gr + dr / 4, res_az))
 end
-local function quantise(r)
-    local g = 2 ^ ((st.gain - 5) / 2)                          -- gain steps ~3 dB
-    local v = r * g * (0.85 + 0.3 * math.random())
-    if v < 0.12 then return 0 elseif v < 0.30 then return 1 elseif v < 0.6 then return 2 end
-    return 3
+-- log video with receiver gain (PB-1/2, ~3 dB steps) and Rayleigh-like speckle
+local function log_video(r)
+    if r <= 0 then return 0 end
+    local g = 2 ^ ((st.gain - 5) / 2)
+    local sp = math.sqrt(-math.log(math.max(1e-3, math.random()))) * 0.8      -- speckle, mean ~0.7
+    local v = math.log10(1 + 12 * r * g * sp) / math.log10(1 + 12 * 1.6)
+    return math.max(0, math.min(1, v))
 end
 
 -- ---------------------------------------------------------------- feed (ground / sea objects)
@@ -347,42 +349,58 @@ function update()
             st.sweep = clamp(st.sweep, -half, half); st.sweep_dir = -st.sweep_dir; st.scan_n = st.scan_n + 1
         end
         local a1 = scan_c + st.sweep
-        local lo, hi = math.min(a0, a1) - 3, math.max(a0, a1) + 3
+        local lo, hi = math.min(a0, a1) - 1, math.max(a0, a1) + 1
         local geo = cell_geometry(o)
         local v = view()
         if st.last_mode ~= st.mode or st.last_view ~= v then               -- new picture
-            for i = 1, NR do for j = 1, NA do video[i][j] = 0 end end
+            for i = 1, NR do for j = 1, NA do video[i][j] = 0; raw[i][j] = 0 end end
             st.last_mode, st.last_view = st.mode, v
         end
         if v == 0 then                                                      -- nothing outside the scan sector
             for j = 1, NA do
                 local azj = ((j - 0.5) / NA * 2 - 1) * 60
-                if azj < scan_c - half - 3 or azj > scan_c + half + 3 then for i = 1, NR do video[i][j] = 0 end end
+                if azj < scan_c - half - 3 or azj > scan_c + half + 3 then for i = 1, NR do video[i][j] = 0; raw[i][j] = 0 end end
             end
         end
         local show_map = not mti() or (st.mode == "GMTI" and st.intl)
+        local dirty = {}
         for j = 1, NA do
             local az_mid = select(1, geo(NR / 2, j)) / DEG
             if az_mid >= lo and az_mid <= hi then
+                dirty[j] = true
                 for i = 1, NR do
                     local az, gr = geo(i, j)
-                    local q = 0
+                    local r = 0
                     if show_map and gr > 0 then
-                        -- azimuth resolution: real beam, or DBS (40:1) more than 15 deg off track
-                        local res = BEAM
-                        if v == 2 and math.abs(az) > 15 * DEG then res = BEAM / 40 end
-                        local cell_w = (v == 0) and (120 * DEG / NA) or (math.abs(select(1, geo(i, math.min(NA, j + 1))) - az) + 1e-4)
-                        local r
                         local dr = (v == 0) and scale_m() / NR or 0
-                        if res > cell_w * 1.2 then                        -- beam wider than the cell: smear
-                            local n, acc = 2, 0
-                            for k = 1, n do acc = acc + cell_return(o, az + (k - (n + 1) / 2) * res / n, gr, res, dr) end
-                            r = acc / n
-                        else r = cell_return(o, az, gr, res, dr) end
-                        q = quantise(r)
+                        r = cell_return(o, az, gr, BEAM, dr)
                     end
-                    video[i][j] = q
+                    raw[i][j] = r
                 end
+            end
+        end
+        -- beam: real-beam azimuth smear (gaussian, 3.4 deg between half-power points); DBS 40:1 sharper more
+        -- than 15 deg off track. Range resolution is fine (pulse compression): no smear in range.
+        for j in pairs(dirty) do
+            for jj = math.max(1, j - 3), math.min(NA, j + 3) do dirty[jj] = true end
+        end
+        for j in pairs(dirty) do
+            local az_j = select(1, geo(NR / 2, j))
+            local cw = math.abs(select(1, geo(NR / 2, math.min(NA, j + 1))) - select(1, geo(NR / 2, math.max(1, j - 1)))) / 2 + 1e-6
+            local res = BEAM
+            if v == 2 and math.abs(az_j) > 15 * DEG then res = BEAM / 40 end
+            local sig = res / 2.355 / cw                                   -- sigma in cells
+            local span = math.min(6, math.ceil(2.5 * sig))
+            for i = 1, NR do
+                local acc, wsum = 0, 0
+                for k = -span, span do
+                    local jj = j + k
+                    if jj >= 1 and jj <= NA then
+                        local w = (sig < 0.3) and (k == 0 and 1 or 0) or math.exp(-0.5 * (k / sig) ^ 2)
+                        acc = acc + w * raw[i][jj]; wsum = wsum + w
+                    end
+                end
+                video[i][j] = log_video(acc / math.max(wsum, 1e-6))
             end
         end
     elseif not ready then

@@ -432,3 +432,8 @@ group("wnr_aam", nil, { "WPN_ARM", "WPN_SEL" }, { vis(-0.5, 0.5), { "parameter_i
 lines("wnr_aam_x", { { -22, -92 }, { 10, -106 }, { -22, -106 }, { 10, -92 } }, "wnr_aam")
 group("wnr_gun", nil, { "WPN_ARM", "WPN_SEL" }, { vis(-0.5, 0.5), { "parameter_in_range", 1, 0.5, 1.5 } })
 lines("wnr_gun_x", { { -16, -118 }, { 16, -132 }, { -16, -132 }, { 16, -118 } }, "wnr_gun")
+
+-- Maverick seeker line of sight (Systems/maverick.lua): circle where the seeker looks
+group("mav_los_g", nil, { "HUD_MAV_V", "HUD_MAV_X", "HUD_MAV_Y" },
+      { vis(0.5, 1.5), { "move_left_right_using_parameter", 1, 1.0 }, { "move_up_down_using_parameter", 2, 1.0 } })
+lines("mav_los_c", circle_segs(14, 20), "mav_los_g")

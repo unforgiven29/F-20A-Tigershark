@@ -25,7 +25,7 @@ else:
     FX0, FX1, FY0, FY1 = -1, 1, -1, 1
     PAD = {"ddi": 0.10, "rwr": 0.10, "panel": 0.08}[kind]
     TXT_K = 1.0
-    colors = {"MFD_GREEN": GREEN, "MFD_WHITE": (160, 255, 185), "MFD_YELLOW": (160, 255, 185),
+    colors = {"MFD_GREEN": GREEN, "MFD_WHITE": GREEN, "MFD_YELLOW": GREEN,
               "MFD_SKY": (10, 45, 22), "MFD_GROUND": (4, 22, 10), "MFD_BG": (3, 10, 6), "MFD_DIM": (28, 120, 62),
               "MFD_RED": (255, 60, 50), "MFD_VID1": (12, 60, 28), "MFD_VID2": (30, 140, 66), "MFD_VID3": (70, 235, 120)}
 VX0, VX1, VY0, VY1 = FX0 - PAD, FX1 + PAD, FY0 - PAD, FY1 + PAD
@@ -45,6 +45,8 @@ inside = np.zeros((H, W), dtype=bool)
 inside[int(round(fy0)):int(round(fy1)) + 1, int(round(fx0)):int(round(fx1)) + 1] = True
 outside = []
 bg_mask = np.zeros((H, W), dtype=bool)
+vid = np.zeros((H, W), dtype=np.float32)               # sensor video (soft sprites, additive)
+VID_RGB = np.array((80, 255, 130), dtype=np.float32)
 
 def cov_poly(pts):
     m = Image.new("L", (W, H), 0)
@@ -93,6 +95,24 @@ for line in open(geom):
         if mat in ("MFD_BG",):
             bg_mask |= cov; continue
         apply(name, cov, rel, lvl, rgb)
+    elif tok[0] == "SPRITE":
+        lvl, rel = int(tok[4]), int(tok[3])
+        x, y, w, h, a = map(float, tok[5:10])
+        cx, cy = tp(x, y)
+        rx, ry = w / 2 * sx, h / 2 * sx
+        x0, x1 = max(0, int(cx - rx)), min(W, int(cx + rx) + 1)
+        y0, y1 = max(0, int(cy - ry)), min(H, int(cy + ry) + 1)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        dx, dy = (xx + 0.5 - cx) / rx, (yy + 0.5 - cy) / ry
+        r2 = dx * dx + dy * dy
+        g = np.exp(-r2 / (2 * 0.38 ** 2)) * (r2 <= 1) * a
+        if rel == 2:
+            g = g * (stencil[y0:y1, x0:x1] == lvl)
+        vid[y0:y1, x0:x1] += g
+        if ((g > 0.05) & ~inside[y0:y1, x0:x1]).any():
+            outside.append((tok[2], 1))
     elif tok[0] == "TEXT":
         mat, name, rel, lvl, size, align, x, y = tok[1], tok[2], int(tok[3]), int(tok[4]), float(tok[5]), tok[6], float(tok[7]), float(tok[8])
         txt = " ".join(tok[9:]).replace("|", "\n")
@@ -132,7 +152,7 @@ if kind in ("ddi", "rwr", "panel"):
 symf = sym.astype(np.float32)
 glow = np.array(Image.fromarray(sym).filter(ImageFilter.GaussianBlur(radius=3 * SS))).astype(np.float32)
 glow2 = np.array(Image.fromarray(sym).filter(ImageFilter.GaussianBlur(radius=9 * SS))).astype(np.float32)
-comp = base.copy()
+comp = base.copy() + np.clip(vid / 1.6, 0, 1.0)[..., None] * VID_RGB * 0.9     # overlap ~1.6x at 2.2 spacing
 comp[drawn_any] = 0.15 * comp[drawn_any] + 0.85 * symf[drawn_any]
 comp = np.clip(comp + 0.55 * glow + 0.35 * glow2, 0, 255).astype(np.uint8)
 img = Image.fromarray(comp).resize((W_OUT, int(H / SS)), Image.LANCZOS)

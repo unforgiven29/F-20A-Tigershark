@@ -162,6 +162,13 @@ function forward(dev_id, command, value)
     local ok, d = pcall(GetDevice, dev_id)
     if ok and d then pcall(function() d:SetCommand(command, value or 1) end) end
 end
+-- device that gets the TDC when the designator is assigned to a DDI: MAV seeker if that DDI shows MAV
+function tdc_device()
+    local side = (st.tdc == 2) and "L" or "R"
+    local pg = get_param_handle("DDI_" .. side .. "_PAGE"):get() or 0
+    if pg == DDI_PAGE.MAV then return devices.MAV end
+    return devices.RADAR_AG
+end
 local P_FPM_X, P_FPM_Y = get_param_handle("HUD_FPM_X"), get_param_handle("HUD_FPM_Y")
 function P_fpm_x() return P_FPM_X:get() or 0 end
 function P_fpm_y() return P_FPM_Y:get() or 0 end
@@ -476,7 +483,7 @@ function SetCommand(command, value)
     elseif command == WPN_CMD.TDC_LEFT or command == WPN_CMD.TDC_RIGHT or command == WPN_CMD.TDC_UP
         or command == WPN_CMD.TDC_DOWN or command == WPN_CMD.TDC_STOP then
         if st.master == 2 and st.tdc ~= 1 then
-            forward(devices.RADAR_AG, command, value)                    -- designator on a DDI: radar cursor
+            forward(tdc_device(), command, value)                        -- designator on a DDI: radar cursor / MAV seeker
         elseif command == WPN_CMD.TDC_LEFT then st.tslew_x = -1
         elseif command == WPN_CMD.TDC_RIGHT then st.tslew_x = 1
         elseif command == WPN_CMD.TDC_UP then st.tslew_y = 1
@@ -486,9 +493,13 @@ function SetCommand(command, value)
         -- HUD: the diamond position is ranged by the radar (AGR) and becomes the designated target (p 1-92);
         -- DDI: designate under the radar cursor
         P.agtd_x:set(st.td_x); P.agtd_y:set(st.td_y)
-        forward(devices.RADAR_AG, st.tdc == 1 and AG_CMD.HUD_DESIGNATE or WPN_CMD.TDC_DEPRESS, 1)
-    elseif command == RDR_CMD.UNDESIGNATE and st.master == 2 then forward(devices.RADAR_AG, AG_CMD.UNDESIGNATE, 1)
+        if st.tdc == 1 then forward(devices.RADAR_AG, AG_CMD.HUD_DESIGNATE, 1)
+        else forward(tdc_device(), WPN_CMD.TDC_DEPRESS, 1) end
+    elseif command == RDR_CMD.UNDESIGNATE and st.master == 2 then
+        if tdc_device() == devices.MAV then forward(devices.MAV, MAV_CMD.UNDESIGNATE, 1)
+        else forward(devices.RADAR_AG, AG_CMD.UNDESIGNATE, 1) end
     elseif command == WPN_CMD.CAGE_TOGGLE then
+        if st.master == 2 and st.sel == 6 then forward(devices.MAV, MAV_CMD.CAGE, 1) end      -- Maverick cage / uncage
         st.caged = not st.caged
         if st.master == 2 then st.stores_t = 4.0 end
     elseif command == WPN_CMD.EMER_JETTISON then dev:emergency_jettison()

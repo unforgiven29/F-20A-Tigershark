@@ -10,7 +10,6 @@ dofile(LockOn_Options.script_path .. "weapon_commands.lua")
 mfd_background("ddi_bg")
 mfd_page("pg_rdr_ag", DDI_PAGE.RDR, { "RDR_DOMAIN", 0.5, 1.5 })
 local function vis(i, lo, hi) return { "parameter_in_range", i, lo, hi } end
-local NRC, NAC = 16, 24
 local AY, R, RH = -0.70, 1.40, 0.70                  -- PPI apex / radius, EXP rectangle half size
 local TS, TSS = 0.05, 0.042
 local function inside(x, y) return math.abs(x) <= 0.68 and y <= 0.72 end
@@ -20,27 +19,25 @@ mfd_group("agr_on", nil, { "AGR_READY" }, { vis(0, 0.5, 1.5) })
 mfd_group("agr_ppi", "agr_on", { "AGR_VIEW" }, { vis(0, -0.5, 0.5) })
 mfd_group("agr_rect", "agr_on", { "AGR_VIEW" }, { vis(0, 0.5, 2.5) })
 
--- ---- radar video: PPI cells (view 0) and rectangle cells (EXP / DBS)
-local LV = { "MFD_VID1", "MFD_VID2", "MFD_VID3" }
+-- ---- radar video: soft dots (one per range / azimuth cell, opacity = video level), sized to overlap so the
+-- picture is continuous. PPI dots (view 0) and rectangle dots (EXP / DBS).
+local NRC, NAC = 48, 64
 for i = 1, NRC do
     for j = 1, NAC do
         local key = string.format("AGV_%02d_%02d", i, j)
-        local r0, r1 = (i - 1) / NRC, i / NRC
-        local a0, a1 = ((j - 1) / NAC * 2 - 1) * math.pi / 3, (j / NAC * 2 - 1) * math.pi / 3
-        local c = ppi((r0 + r1) / 2, (a0 + a1) / 2)
-        if inside(c[1], c[2]) then
-            local q = { ppi(r0, a0), ppi(r1, a0), ppi(r1, a1), ppi(r0, a1) }
-            for lv = 1, 3 do
-                mfd_group("agv_p" .. i .. "_" .. j .. "_" .. lv, "agr_ppi", { key }, { vis(0, lv - 0.5, lv + 0.5) })
-                mfd_fill("agv_pf" .. i .. "_" .. j .. "_" .. lv, q, LV[lv], "agv_p" .. i .. "_" .. j .. "_" .. lv)
-            end
+        local rm, am = (i - 0.5) / NRC, ((j - 0.5) / NAC * 2 - 1) * math.pi / 3
+        local c = ppi(rm, am)
+        -- azimuth extent grows with range; near the apex only every k-th column is drawn (wider) so the dots
+        -- do not pile up
+        local nat = rm * R * (2 * math.pi / 3) / NAC
+        local k = math.max(1, math.ceil(0.018 / nat))
+        if inside(c[1], c[2]) and (j - 1) % k == 0 then
+            local cc = ppi(rm, ((j - 1 + k / 2) / NAC * 2 - 1) * math.pi / 3)
+            mfd_dot("agv_p" .. i .. "_" .. j, cc[1], cc[2], nat * k * 2.2, R / NRC * 2.2, key, "agr_ppi")
         end
-        local x0, x1 = -RH + (j - 1) / NAC * 2 * RH, -RH + j / NAC * 2 * RH
-        local y0, y1 = -RH + (i - 1) / NRC * 2 * RH, -RH + i / NRC * 2 * RH
-        for lv = 1, 3 do
-            mfd_group("agv_r" .. i .. "_" .. j .. "_" .. lv, "agr_rect", { key }, { vis(0, lv - 0.5, lv + 0.5) })
-            mfd_fill("agv_rf" .. i .. "_" .. j .. "_" .. lv, { { x0, y0 }, { x1, y0 }, { x1, y1 }, { x0, y1 } }, LV[lv], "agv_r" .. i .. "_" .. j .. "_" .. lv)
-        end
+        local x = -RH + (j - 0.5) / NAC * 2 * RH
+        local y = -RH + (i - 0.5) / NRC * 2 * RH
+        mfd_dot("agv_r" .. i .. "_" .. j, x, y, 2 * RH / NAC * 2.2, 2 * RH / NRC * 2.2, key, "agr_rect")
     end
 end
 

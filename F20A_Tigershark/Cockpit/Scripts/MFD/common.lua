@@ -43,6 +43,8 @@ local function finish(e, parent, params, ctrls, pos)
     return e
 end
 
+function finish_tex(e, parent, params, ctrls, pos) return finish(e, parent, params, ctrls, pos) end
+
 -- segments {a1, b1, a2, b2, ...} drawn as thin quads
 function mfd_lines(name, segs, material, parent, params, ctrls, pos, width)
     local w = (width or LINE_W) / 2
@@ -176,4 +178,19 @@ function mfd_idx(name, parent)
     mfd_pb(name, 18, "IDX", nil, nil, parent)
     mfd_group(name .. "_f", parent, { "BIT_FAULT" }, { { "parameter_in_range", 0, 0.5, 1.5 } })
     mfd_pb_box(name .. "_box", 18, 3, name .. "_f")
+end
+
+-- video dot: soft gaussian sprite (texture MFD_VIDEO) whose opacity follows a parameter 0..1. Dots are sized to
+-- overlap their neighbours so the picture is continuous (sensor video, not blocks).
+function mfd_dot(name, cx, cy, w, h, param, parent)
+    local e = CreateElement "ceTexPoly"
+    e.name = name
+    e.vertices = { { -w / 2, -h / 2 }, { w / 2, -h / 2 }, { w / 2, h / 2 }, { -w / 2, h / 2 } }
+    e.indices = { 0, 1, 2, 0, 2, 3 }
+    e.material = "MFD_VIDEO"
+    e.tex_params = { 0.5, 0.5, 1 / w, 1 / h }
+    e.additive_alpha = true
+    local el = finish_tex(e, parent, { param }, { { "opacity_using_parameter", 0 } }, { cx, cy, 0 })
+    el.sprite = { w, h }
+    return el
 end

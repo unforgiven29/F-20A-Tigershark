@@ -21,7 +21,7 @@ for s in rws:"DDI radar RWS (fig 1-70)" tws:"DDI radar TWS (fig 1-72)" vs:"DDI r
          ag_exp:"DDI radar A/G EXP 4:1 (fig 1-82)" ag_agr:"DDI radar AGR ranging (fig 1-79)" \
          sms:"DDI STORES A/G (fig 1-61)" sms_mav:"DDI STORES Maverick" sms_entry:"DDI STORES delivery data entry (fig 1-62)" \
          sms_lgb:"DDI STORES GBU-12 (LGB)" hsd:"DDI HSD (fig 1-35)" idx:"DDI INDEX (fig 1-32)" bit:"DDI BIT (fig 1-34)" \
-         ins:"DDI INS data"; do
+         ins:"DDI INS data" mav:"DDI MAV seeker (F/A-18A-style, synthetic video)"; do
     run $DDI ddi "p_${s%%:*}" "${s#*:}"
 done
 for s in hud_auto:"HUD A/G AUTO (fig 1-78)" hud_man:"HUD A/G manual (fig 1-80)"; do

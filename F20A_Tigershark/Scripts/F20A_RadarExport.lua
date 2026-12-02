@@ -188,11 +188,12 @@ end
 -- Ground vehicles (level1 2) and ships (level1 3) within 80 nm for the APG-67 A/G modes (Cockpit/Scripts/RADAR/
 -- apg67_ag.lua): map discretes, GMTI / SEA2 movers (velocity from successive positions), MTT.
 F20.AG_DEV = 8                   -- devices.RADAR_AG
+F20.MAV_DEV = 10                 -- devices.MAV (AGM-65 seeker: same ground / sea objects)
 F20.AG_BEGIN, F20.AG_OBJ, F20.AG_F0, F20.AG_END = 4650, 4651, 4652, 4669
 F20.AG_MAX = 48
 F20.ag_prev = {}
-local function ag_feed(me, t)
-    local dev = GetDevice and GetDevice(F20.AG_DEV)
+local function ag_feed_to(dev_id, me, t)
+    local dev = GetDevice and GetDevice(dev_id)
     local objs = LoGetWorldObjects and LoGetWorldObjects()
     if not dev or not objs then return end
     local P = me.Position
@@ -223,7 +224,12 @@ local function ag_feed(me, t)
         for i, v in ipairs(f) do dev:SetCommand(F20.AG_F0 + i - 1, v) end
     end
     dev:SetCommand(F20.AG_END, n)
-    F20.ag_prev = seen
+    return seen
+end
+local function ag_feed(me, t)
+    local seen = ag_feed_to(F20.AG_DEV, me, t)
+    pcall(ag_feed_to, F20.MAV_DEV, me, t)
+    if seen then F20.ag_prev = seen end
 end
 
 -- chain into Export.lua callbacks

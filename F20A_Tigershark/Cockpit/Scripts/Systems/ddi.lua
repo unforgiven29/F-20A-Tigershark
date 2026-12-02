@@ -86,7 +86,12 @@ function SetCommand(command, value)
     if pg == DDI_PAGE.IDX then index_pb(side, n)
     elseif pg == DDI_PAGE.RDR then
         forward((P_DOMAIN:get() or 0) > 0.5 and devices.RADAR_AG or devices.RADAR_CTL, RDR_PB0 + n, 1)
-    elseif pg == DDI_PAGE.STRS then forward(devices.WEAPONS, STR_PB0 + n, 1)
+    elseif pg == DDI_PAGE.STRS then
+        -- PB-14 MAV (Maverick selected, not in data entry): MAV display on this DDI
+        if n == 14 and (get_param_handle("WPN_SEL"):get() or 0) == 6 and (get_param_handle("WPN_ENTRY"):get() or 0) < 0.5 then
+            st.page[side] = DDI_PAGE.MAV; if side == "L" then st.auto_strs = false end
+        else forward(devices.WEAPONS, STR_PB0 + n, 1) end
+    elseif pg == DDI_PAGE.MAV then forward(devices.MAV, MAV_PB0 + n, 1)
     elseif pg == DDI_PAGE.HSD then hsd_pb(n) end
 end
 
@@ -114,6 +119,13 @@ local home = nil
 
 function update()
     -- ---- automatic stores display on the left DDI (p 1-96)
+    local master = P_MASTER:get() or 0
+    -- Maverick selected in A/G: the left DDI's display becomes MAV (as the F/A-18A); deselected -> HSD
+    local mav = (get_param_handle("WPN_SEL"):get() or 0) == 6 and master > 1.5
+    if mav and not st.mav_was and st.page.L == DDI_PAGE.HSD then st.page.L = DDI_PAGE.MAV end
+    if not mav and st.page.L == DDI_PAGE.MAV then st.page.L = DDI_PAGE.HSD end
+    if not mav and st.page.R == DDI_PAGE.MAV then st.page.R = DDI_PAGE.RDR end
+    st.mav_was = mav
     -- WPN_STORES_AUTO is held by weapons.lua for 4 s after the last mode select / switch actuation / release
     st.auto_strs = (P_STORES_AUTO:get() or 0) > 0.5 and st.page.L ~= DDI_PAGE.STRS and st.page.L ~= DDI_PAGE.IDX
     PAGE.L:set(st.auto_strs and DDI_PAGE.STRS or st.page.L)

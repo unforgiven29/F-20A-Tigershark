@@ -11,3 +11,4 @@ devices["WEAPONS"]     = counter()   -- avSimpleWeaponSystem: stores, guns, miss
 devices["RWR"]         = counter()   -- AN/ALR-46 RWR (Systems/alr46.lua), fed by Scripts/F20A_RadarExport.lua
 devices["RADAR_AG"]    = counter()   -- APG-67 air-to-ground modes (RADAR/apg67_ag.lua)
 devices["DDI"]         = counter()   -- DDI page control: index, HSD, BIT, INS, pushbutton routing (Systems/ddi.lua)
+devices["MAV"]         = counter()   -- AGM-65 seeker / DDI MAV display (Systems/maverick.lua)

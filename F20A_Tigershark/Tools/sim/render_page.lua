@@ -36,6 +36,7 @@ local function local_xf(e)
         elseif name == "move_up_down_using_parameter" then y = y + pv * c[3]
         elseif name == "rotate_using_parameter" then rot = rot + pv * c[3]
         elseif name == "parameter_in_range" then if not (pv >= c[3] and pv <= c[4]) then vis = false end
+        elseif name == "opacity_using_parameter" then e._alpha = pv
         elseif name == "text_using_parameter" then
         else io.stderr:write("unknown controller " .. tostring(name) .. "\n") end
     end
@@ -76,6 +77,13 @@ for _, e in ipairs(elements) do
         end
         f:write("POLY ", tostring(e.material), " ", e.name or "?", " ", tostring(e.h_clip_relation or 0), " ",
                 tostring(e.level or 0), " ", table.concat(pts, " "), "\n")
+    elseif vis and e.kind == "ceTexPoly" and e.sprite then
+        local a = e._alpha or 1
+        if a > 0.01 then
+            f:write(string.format("SPRITE %s %s %d %d %.4f %.4f %.4f %.4f %.3f\n", tostring(e.material), e.name or "?",
+                    e.h_clip_relation or 0, e.level or 0, x, y, e.sprite[1], e.sprite[2], a))
+        end
+        grow(x, y)
     elseif vis and e.kind == "ceStringPoly" then
         local txt = e.value
         if not txt and e.formats then

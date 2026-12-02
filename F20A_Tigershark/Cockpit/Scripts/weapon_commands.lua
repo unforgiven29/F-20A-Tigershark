@@ -48,7 +48,9 @@ DDI_R_PB0 = 4400      -- right DDI PB-n = DDI_R_PB0 + n  (routed to devices.DDI)
 RDR_PB0 = 5000        -- radar display PB-n (A/A: devices.RADAR_CTL, A/G: devices.RADAR_AG)
 STR_PB0 = 5040        -- stores display PB-n (devices.WEAPONS)
 -- DDI page codes (params DDI_L_PAGE / DDI_R_PAGE)
-DDI_PAGE = { IDX = 1, RDR = 2, HSD = 3, STRS = 4, BIT = 5, INS = 6 }
+DDI_PAGE = { IDX = 1, RDR = 2, HSD = 3, STRS = 4, BIT = 5, INS = 6, MAV = 7 }
+MAV_PB0 = 5060        -- MAV display PB-n (devices.MAV, Systems/maverick.lua)
+MAV_CMD = { CAGE = 5111, UNDESIGNATE = 5112 }
 -- A/G radar (RADAR/apg67_ag.lua) commands; weapons.lua forwards the HOTAS TDC / designation to it
 AG_CMD = {
     HUD_DESIGNATE = 5101,        -- HUD target designator diamond designated (position in HUD_AGTD_X/Y)

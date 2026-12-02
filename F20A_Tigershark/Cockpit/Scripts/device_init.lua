@@ -20,6 +20,7 @@ creators[devices.WEAPONS]     = { "avSimpleWeaponSystem", LockOn_Options.script_
 creators[devices.RWR]         = { "avLuaDevice", LockOn_Options.script_path .. "Systems/alr46.lua" }
 creators[devices.RADAR_AG]    = { "avLuaDevice", LockOn_Options.script_path .. "RADAR/apg67_ag.lua" }
 creators[devices.DDI]         = { "avLuaDevice", LockOn_Options.script_path .. "Systems/ddi.lua" }
+creators[devices.MAV]         = { "avLuaDevice", LockOn_Options.script_path .. "Systems/maverick.lua" }
 
 -- HUD symbology is drawn on the combiner using the PNT_HUD_* connectors in Cockpit_F20A.edm
 materials = {}
@@ -31,8 +32,8 @@ materials["HUD_CLEAR"]  = { 0, 0, 0, 0 }
 -- "SKY"/"GROUND" = low-intensity green fills.
 materials["MFD_BG"]     = { 2, 8, 4, 255 }
 materials["MFD_GREEN"]  = { 60, 255, 120, 255 }
-materials["MFD_WHITE"]  = { 150, 255, 170, 255 }
-materials["MFD_YELLOW"] = { 150, 255, 170, 255 }
+materials["MFD_WHITE"]  = { 60, 255, 120, 255 }    -- same as MFD_GREEN: one colour / brightness for all symbology
+materials["MFD_YELLOW"] = { 60, 255, 120, 255 }
 materials["MFD_DIM"]    = { 25, 110, 55, 255 }    -- radar target history (reduced intensity)
 -- A/G radar video intensity levels (RADAR/apg67_ag.lua, 3 levels above the background)
 materials["MFD_VID1"]   = { 12, 60, 28, 255 }
@@ -41,6 +42,9 @@ materials["MFD_VID3"]   = { 70, 235, 120, 255 }
 materials["MFD_SKY"]    = { 10, 45, 22, 255 }
 materials["MFD_GROUND"] = { 4, 22, 10, 255 }
 textures = {}
+-- soft gaussian dot for radar / Maverick video (Cockpit/Textures/f20_video_dot.tga): overlapping dots with
+-- per-dot opacity give continuous, non-blocky sensor video
+textures["MFD_VIDEO"] = { LockOn_Options.script_path .. "../Textures/f20_video_dot.tga", { 80, 255, 130, 255 } }
 fonts = {}
 
 indicators = {}

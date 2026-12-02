@@ -120,6 +120,8 @@ mfd_group("sms_e15g", "sms_entry", { "WPN_SEL" }, { { "parameter_in_range", 0, -
 mfd_pb("sms_e15", 15, "DR-", nil, 0.046, "sms_e15g")
 mfd_text("sms_pgm", "PGM %1.0f", "WPN_PGM", { 0.92, PB_POS(11)[2] }, "RightCenter", 0.046)
 mfd_pb("sms_stp", 12, "STP", nil, 0.046)
+mfd_group("sms_mavpb", "sms_norm", { "WPN_SEL" }, { vis(0, 5.5, 6.5) })
+mfd_pb("sms_mavpb_t", 14, "MAV", nil, 0.046, "sms_mavpb")
 mfd_pb("sms_data", 13, "DATA", nil, 0.046)
 mfd_group("sms_data_b", nil, { "WPN_ENTRY" }, { vis(0, 0.5, 1.5) })
 mfd_pb_box("sms_data_box", 13, 4, "sms_data_b")

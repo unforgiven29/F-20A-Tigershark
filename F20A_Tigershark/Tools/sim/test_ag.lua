@@ -40,6 +40,7 @@ get_param_handle("APG67_POWER"):set(1)
 local W = STUB_LOAD_DEVICE(6, "Cockpit/Scripts/Systems/weapons.lua")
 local AG = STUB_LOAD_DEVICE(8, "Cockpit/Scripts/RADAR/apg67_ag.lua")
 local D = STUB_LOAD_DEVICE(9, "Cockpit/Scripts/Systems/ddi.lua")
+local MV = STUB_LOAD_DEVICE(10, "Cockpit/Scripts/Systems/maverick.lua")
 W.post_initialize()
 local objs = {}
 local function feed()
@@ -49,17 +50,39 @@ local function feed()
         for i, v in ipairs({ o.x, 0, o.z, o.vx, o.vz, o.id, o.kind, o.rcs }) do AG.SetCommand(4652 + i - 1, v) end
     end
     AG.SetCommand(4669, #objs)
+    MV.SetCommand(4650, #objs)
+    for k, o in ipairs(objs) do
+        MV.SetCommand(4651, k)
+        for i, v in ipairs({ o.x, 0, o.z, o.vx, o.vz, o.id, o.kind, o.rcs }) do MV.SetCommand(4652 + i - 1, v) end
+    end
+    MV.SetCommand(4669, #objs)
 end
 local function tick(n, fly)
     for _ = 1, (n or 1) do
         STUB.t = (STUB.t or 0) + 0.05
         if fly then own.x = own.x + own.vx * 0.05; own.y = own.y + own.vy * 0.05; own.z = own.z + own.vz * 0.05 end
         for _, o in ipairs(objs) do o.x = o.x + o.vx * 0.05; o.z = o.z + o.vz * 0.05 end
-        feed(); W.update(); AG.update(); D.update()
+        feed(); W.update(); AG.update(); D.update(); MV.update()
     end
 end
 local function ddi(side, pb) D.SetCommand((side == "L" and DDI_L_PB0 or DDI_R_PB0) + pb, 1) end
 local function cell(i, j) return P(string.format("AGV_%02d_%02d", i, j)) end
+local NRV, NAV = AG.NR, AG.NA
+-- strongest / mean video over a ground-range interval (m) and azimuth interval (deg) of the PPI
+local function area(r0, r1, a0, a1)
+    local sc = P("AGR_RANGE") * 1852
+    local mx, sum, n = 0, 0, 0
+    for i = 1, NRV do
+        local r = (i - 0.5) / NRV * sc
+        if r >= r0 and r <= r1 then
+            for j = 1, NAV do
+                local a = ((j - 0.5) / NAV * 2 - 1) * 60
+                if a >= a0 and a <= a1 then local v = cell(i, j); mx = math.max(mx, v); sum = sum + v; n = n + 1 end
+            end
+        end
+    end
+    return mx, sum / math.max(n, 1)
+end
 -- F20_DUMP=1: write the parameter state at key moments to Tools/sim/states/ for the offline renderer
 local function dump(name, over)
     if not os.getenv("F20_DUMP") then return end
@@ -99,18 +122,21 @@ check("index PB-4 -> stores display (stays)", P("DDI_L_PAGE") == DDI_PAGE.STRS)
 -- ================================================================ MAP video: hill, shadow, sea
 check("range 20 nm (initial)", P("AGR_RANGE") == 20)
 tick(120)
--- 20 nm scale: 2,315 m bins. Bin 7 (13.9-16.2 km) holds the hill face, bins 8-9 (16.2-20.8 km) lie in its radar
--- shadow (line of sight from 3,000 m over the 800 m crest at 15 km). az 0 -> columns 12/13
-local face = math.max(cell(7, 12), cell(7, 13))
-local shadow = math.max(cell(8, 12), cell(8, 13), cell(9, 12), cell(9, 13))
-local plain = math.max(cell(3, 9), cell(3, 16))
-check(string.format("hill face facing the radar is bright (%d)", face), face >= 2)
-check(string.format("radar shadow behind the hill (%d)", shadow), shadow == 0)
-check(string.format("flat land returns (%d)", plain), plain >= 1)
+-- hill face 13-14.8 km dead ahead; radar shadow 16.5-20 km (line of sight from 3,000 m over the 800 m crest at
+-- 15 km); flat land 6-9 km off to the side
+local face = area(13000, 14800, -3, 3)
+local _, shadow = area(16500, 20000, -2, 2)
+local _, plain = area(6000, 9000, -40, -20)
+check(string.format("hill face facing the radar is bright (%.2f)", face), face > 0.75)
+check(string.format("radar shadow behind the hill (mean %.2f)", shadow), shadow < 0.05)
+check(string.format("flat land returns, dimmer than the face (mean %.2f)", plain), plain > 0.15 and plain < face)
+local cols, edge = 0, 0                 -- picture continuity: neighbouring azimuth cells differ little on flat land
+for i = 8, 20 do for j = 10, 20 do cols = cols + 1; edge = edge + math.abs(cell(i, j) - cell(i, j + 1)) end end
+check(string.format("continuous video, mean neighbour step %.2f (no blocks)", edge / cols), edge / cols < 0.2)
 dump("p_ag_map", DDI_RDR)
 local sea_map = 0
 ddi("R", 11); tick(140)                                                -- 40 nm: sea beyond 30 km = bins 7..16
-for i = 8, 14 do sea_map = sea_map + math.max(cell(i, 12), cell(i, 13)) end
+sea_map = select(2, area(33000, 60000, -5, 5))
 -- ================================================================ SEA: sea clutter filtered, ships remain
 objs = { { x = 21000, z = 2000, vx = 0, vz = 9, id = 1, kind = 2, rcs = 15 },          -- truck, 17.5 kt east
          { x = 42000, z = -6000, vx = 6, vz = 0, id = 2, kind = 3, rcs = 2000 },       -- ship, 11.7 kt north
@@ -118,8 +144,8 @@ objs = { { x = 21000, z = 2000, vx = 0, vz = 9, id = 1, kind = 2, rcs = 15 },   
 ddi("R", 3); ddi("R", 3); tick(120)                                    -- MAP -> GMTI -> SEA
 check("PB-3 steps to SEA", P("AGR_MODE") == 3)
 local sea_sea = 0
-for i = 8, 14 do sea_sea = sea_sea + math.max(cell(i, 12), cell(i, 13)) end
-check(string.format("SEA mode suppresses sea clutter (MAP %d -> SEA %d)", sea_map, sea_sea), sea_sea < sea_map or sea_map == 0)
+sea_sea = select(2, area(33000, 60000, -5, 5))
+check(string.format("SEA mode suppresses sea clutter (MAP %.2f -> SEA %.2f)", sea_map, sea_sea), sea_map > 0.1 and sea_sea < 0.3 * sea_map)
 -- ================================================================ GMTI / SEA2 movers
 ddi("R", 3); ddi("R", 3); tick(80)                                     -- SEA -> SEA2 -> MAP? (cycle MAP,GMTI,SEA,SEA2)
 check("PB-3 cycles to MAP", P("AGR_MODE") == 1)
@@ -171,14 +197,14 @@ ddi("R", 7); tick(170)
 check("DBS at 20 nm", P("AGR_DBS") == 1 and P("AGR_VIEW") == 2)
 ddi("R", 7); tick(60)
 local snap = {}
-for j = 1, 24 do snap[j] = cell(4, j) end
+for j = 1, NAV do snap[j] = cell(12, j) end
 ddi("R", 9); tick(); own.z = own.z + 3000; tick(40, true)
 local same = true
-for j = 1, 24 do if cell(4, j) ~= snap[j] then same = false end end
+for j = 1, NAV do if cell(12, j) ~= snap[j] then same = false end end
 check("FRZ: video frozen, own-aircraft symbol shown", same and P("AGR_FRZ") == 1 and P("AGR_AC_V") == 1)
 ddi("R", 8); tick()
 local sum = 0
-for i = 1, 16 do for j = 1, 24 do sum = sum + cell(i, j) end end
+for i = 1, NRV do for j = 1, NAV do sum = sum + cell(i, j) end end
 check("ERS erases the frozen picture", sum == 0)
 ddi("R", 9); tick()
 W.SetCommand(RDR_CMD.UNDESIGNATE, 1); AG.SetCommand(AG_CMD.UNDESIGNATE, 1); tick(2)
@@ -252,4 +278,48 @@ for _ = 1, 4 do if P("WPN_SEL") ~= 8 then W.SetCommand(WPN_CMD.WPN_STEP, 1); tic
 check("Harpoon selectable (HPN)", P("WPN_SEL") == 8 and P("WPN_CODE") == 19)
 ddi("L", 15); tick()
 check("Harpoon BOL -> RBL on PB-15", P("WPN_HPN_MODE") == 2)
+-- ================================================================ Maverick seeker / MAV display
+STUB.stations[1] = { count = 1, CLSID = "LAU_117_AGM_65B", weapon = { level1 = 4, level2 = 4, level3 = 8, level4 = 0 } }
+own.x, own.y, own.z, own.vx, own.vy, own.vz, own.pitch = -40000, 1500, 0, 0.01, 0, 0, -0.1
+objs = { { x = -32000, z = 300, vx = 0, vz = 6, id = 7, kind = 2, rcs = 15 } }   -- truck 8 km ahead, moving east
+W.SetCommand(RDR_CMD.UNDESIGNATE, 1); AG.SetCommand(AG_CMD.UNDESIGNATE, 1); tick(25)
+for _ = 1, 6 do if P("WPN_SEL") ~= 6 then W.SetCommand(WPN_CMD.WPN_STEP, 1); tick() end end
+check("Maverick selected", P("WPN_SEL") == 6)
+ddi("L", 18); ddi("L", 3); tick(2)                                    -- left DDI -> HSD, then MAV appears
+W.SetCommand(WPN_CMD.NAV_MODE, 1); tick(); W.SetCommand(WPN_CMD.AG_MODE, 1); tick()
+for _ = 1, 6 do if P("WPN_SEL") ~= 6 then W.SetCommand(WPN_CMD.WPN_STEP, 1); tick() end end
+tick(90)
+check("MAV display on the left DDI after selection", P("DDI_L_PAGE") == DDI_PAGE.MAV or P("DDI_L_PAGE") == DDI_PAGE.STRS)
+tick(70)
+check("MAV display, seeker ready after the gyro run-up, BORE", P("DDI_L_PAGE") == DDI_PAGE.MAV and P("MAV_READY") == 1 and P("MAV_MODE") == 1)
+W.SetCommand(WPN_CMD.SCS_LEFT, 1); W.SetCommand(WPN_CMD.CAGE_TOGGLE, 1); tick()
+-- slew the seeker onto the truck (az / el in mrad on the HUD cue)
+local tr = objs[1]
+local function tgt_mrad()
+    local dx, dz = tr.x - own.x, tr.z - own.z
+    local f = dx * math.cos(own.pitch) + (0 - own.y) * math.sin(own.pitch)
+    local u = -dx * math.sin(own.pitch) + (0 - own.y) * math.cos(own.pitch)
+    return math.atan(dz / f) * 1000, math.atan(u / f) * 1000
+end
+for _ = 1, 600 do
+    local ta, te = tgt_mrad()
+    local ax, ay = P("HUD_MAV_X"), P("HUD_MAV_Y")
+    if math.abs(ax - ta) < 4 and math.abs(ay - te) < 4 then break end
+    W.SetCommand(math.abs(ax - ta) >= 4 and (ax < ta and WPN_CMD.TDC_RIGHT or WPN_CMD.TDC_LEFT) or (ay < te and WPN_CMD.TDC_UP or WPN_CMD.TDC_DOWN), 1)
+    tick()
+end
+W.SetCommand(WPN_CMD.TDC_STOP, 1)
+W.SetCommand(WPN_CMD.TDC_DEPRESS, 1); tick(2)
+check("TDC depress: contrast lock on the truck (TRACK)", P("MAV_MODE") == 3 and P("MAV_TRACK") == 1)
+local a0 = P("HUD_MAV_X")
+tick(60)
+check(string.format("seeker follows the moving truck (%.1f mrad)", P("HUD_MAV_X") - a0), P("HUD_MAV_X") - a0 > 2)
+local c = P("MAVV_12_12") + P("MAVV_13_13") + P("MAVV_12_13") + P("MAVV_13_12")
+local e = P("MAVV_03_03") + P("MAVV_03_22") + P("MAVV_22_03") + P("MAVV_22_22")
+check(string.format("TV video: tracked vehicle dark against the ground (centre %.2f, edges %.2f)", c / 4, e / 4), c < e)
+check(string.format("range to the track %.1f nm, IN RNG", P("MAV_RNG")), P("MAV_INRNG") == 1 and math.abs(P("MAV_RNG") - 4.4) < 0.4)
+W.SetCommand(WPN_CMD.MASTER_ARM_TOGGLE, 1); tick()
+dump("p_mav", { DDI_L_PAGE = 7, WPN_ARM = 1 })
+W.SetCommand(RDR_CMD.UNDESIGNATE, 1); tick(2)
+check("undesignate breaks the Maverick track", P("MAV_TRACK") == 0)
 print(fails .. " failure(s)"); os.exit(fails == 0 and 0 or 1)
