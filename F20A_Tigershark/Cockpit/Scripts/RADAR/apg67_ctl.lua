@@ -138,7 +138,10 @@ local function clamp(v, lo, hi) if v < lo then return lo elseif v > hi then retu
 local function wrap_pi(a) return (a + math.pi) % (2 * math.pi) - math.pi end
 local function scale_nm() return RANGES[st.range_i] end
 local function scale_m() return RANGES[st.range_i] * NM end
-local function radiating() return st.power == "OPR" and st.warm >= WARMUP_S and not st.on_ground end
+dofile(LockOn_Options.script_path .. "Systems/power.lua")
+-- APG-67 is powered by the 28 vdc main bus and main ac No. 1 bus (NTM p 1-101)
+local function powered() return POWER_OK({ "AC1", "DC_MAIN" }) and not SYS_FAILED("RADAR_FAIL") end
+local function radiating() return st.power == "OPR" and st.warm >= WARMUP_S and not st.on_ground and powered() end
 local function is_search(m) return m == "RWS" or m == "VS" or m == "TWS" end
 local function az_width()
     if st.mode == "TWS" then return AZ_TWS[st.tws_az_i] end
@@ -380,7 +383,7 @@ function update()
     feed.clock = st.t
     local wow = sensor.getWOW_LeftMainLandingGear and sensor.getWOW_LeftMainLandingGear() or 0
     st.on_ground = (wow or 0) > 0
-    if st.power ~= "OFF" then st.warm = math.min(WARMUP_S, st.warm + DT) else st.warm = 0 end
+    if st.power ~= "OFF" and powered() then st.warm = math.min(WARMUP_S, st.warm + DT) else st.warm = 0 end   -- power loss: re-timeout
     local ready = radiating()
     P.power:set(ready and 1 or 0)
     P.warm:set(st.power ~= "OFF" and (WARMUP_S - st.warm) or 0)

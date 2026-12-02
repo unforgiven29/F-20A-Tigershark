@@ -16,12 +16,14 @@ for s in hud_nav:"HUD NAV (fig 1-30)" hud_aim9:"HUD A/A AIM-9 STT (fig 1-69)" hu
 done
 for s in rws:"DDI RWS (fig 1-70)" tws:"DDI TWS (fig 1-72)" vs:"DDI VS (fig 1-71)" stt:"DDI STT memory" \
          warm:"DDI radar STBY" off:"DDI radar OFF"; do
-    run Cockpit/Scripts/MFD/page_left.lua mfd "p_${s%%:*}" "${s#*:}"
+    run Cockpit/Scripts/MFD/page_left.lua ddi "p_${s%%:*}" "${s#*:}"
 done
-run Cockpit/Scripts/MFD/page_right.lua mfd p_hsi "DDI HSI (NAV)"
-run Cockpit/Scripts/MFD/page_right.lua mfd p_sms "DDI STORES (fig 1-61)"
-run Cockpit/Scripts/MFD/page_right.lua mfd p_sms_mav "DDI STORES Maverick"
-run Cockpit/Scripts/PANEL/page.lua mfd p_panel "panel readouts"
-run Cockpit/Scripts/RWR/page.lua mfd p_rwr "ALR-46 RWR scope"
+run Cockpit/Scripts/MFD/page_right.lua ddi p_hsi "DDI HSI (NAV)"
+run Cockpit/Scripts/MFD/page_right.lua ddi p_sms "DDI STORES (fig 1-61)"
+run Cockpit/Scripts/MFD/page_right.lua ddi p_sms_mav "DDI STORES Maverick"
+run Cockpit/Scripts/PANEL/page.lua panel p_panel "panel readouts"
+run Cockpit/Scripts/RWR/page.lua rwr p_rwr "AN/ALR-46 - SA-11 track, MiG-29, SA-2 launch"
+run Cockpit/Scripts/RWR/page.lua rwr p_rwr_test "AN/ALR-46 - SYS TEST band 2"
+python3 Tools/sim/contact_sheet.py "$OUT" "$OUT/_contact_sheet.png"
 [ $fail -eq 0 ] && echo "ALL PAGES FIT" || echo "SOME PAGES DO NOT FIT"
 exit $fail

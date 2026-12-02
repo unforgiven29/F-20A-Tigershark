@@ -63,6 +63,18 @@ function F20A_BIND(res, keys)
         { k('PageUp', { 'LShift' }), pressed = RDR_CMD.ELEV_UP, up = RDR_CMD.ELEV_STOP, dev = R, name = _('Antenna Elevation Up'), cat = cat_h },
         { k('PageDown', { 'LShift' }), pressed = RDR_CMD.ELEV_DOWN, up = RDR_CMD.ELEV_STOP, dev = R, name = _('Antenna Elevation Down'), cat = cat_h },
     }
+    -- AN/ALR-46 control panel (Heatblur F-4E ALR-46 documentation)
+    local RW, cat_rwr = devices.RWR, _('RWR (ALR-46)')
+    for _i, r in ipairs({ { 4760, 'POWER' }, { 4761, 'MODE OPEN / PRIORITY' }, { 4762, 'SEARCH' }, { 4765, 'LAUNCH (audio test)' },
+                         { 4766, 'LOW ALT' }, { 4767, 'TGT SEP' }, { 4768, 'SYS TEST' }, { 4769, 'UNKNOWN' },
+                         { 4770, 'AUDIO volume up' }, { 4771, 'AUDIO volume down' } }) do
+        list[#list + 1] = { nil, down = r[1], dev = RW, name = _('RWR ') .. r[2], cat = cat_rwr }
+    end
+    list[#list + 1] = { nil, down = 4763, up = 4764, dev = RW, name = _('RWR HANDOFF (hold to cycle diamond)'), cat = cat_rwr }
+    list[#list + 1] = { nil, down = 4820, name = _('Main generator switch MAIN / OFF / RESET'), cat = _('Electrical') }
+    list[#list + 1] = { nil, down = 4821, name = _('Backup generator switch BACKUP / OFF'), cat = _('Electrical') }
+    list[#list + 1] = { nil, down = 4822, name = _('Main battery switch OFF / ON / ORIDE'), cat = _('Electrical') }
+    list[#list + 1] = { nil, down = 4823, name = _('Emergency hydraulic battery switch OFF / ON / ORIDE'), cat = _('Electrical') }
     list[#list + 1] = { k('F', { 'RCtrl', 'RShift' }), down = 4801, name = _('Fuel feed MANUAL - aft tank (toggle)'), cat = _('Systems') }
     for n = 1, 20 do
         list[#list + 1] = { nil, down = DDI_L_PB0 + n, dev = R, name = _('Left DDI PB-') .. n, cat = _('DDI (F-20A)') }

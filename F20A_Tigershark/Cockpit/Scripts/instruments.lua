@@ -70,6 +70,7 @@ end
 local P_HUD_ALT_K, P_HUD_ALT_H = get_param_handle("HUD_ALT_K"), get_param_handle("HUD_ALT_H")
 local P_HUD_GMAX, P_HUD_DCL = get_param_handle("HUD_GMAX"), get_param_handle("HUD_DCL")
 
+dofile(LockOn_Options.script_path .. "Systems/power.lua")
 local function percent(v)            -- some sensor values come as 0..1, others as 0..100
     if v == nil then return 0 end
     if v <= 1.5 then return v * 100 end
@@ -84,6 +85,7 @@ local function safe(fn, default)
 end
 
 function update()
+    POWER_PUBLISH()
     -- ---------------- flight instruments
     local ias_kt = safe(sensor.getIndicatedAirSpeed, 0) * MS_TO_KT
     local alt_ft = safe(sensor.getBarometricAltitude, 0) * M_TO_FT

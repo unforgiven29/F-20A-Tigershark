@@ -30,6 +30,7 @@
 #include <cstring>
 #include <algorithm>
 #include <set>
+#include <string>
 
 #define EXPORT_ED_FM_PHYSICS_IMP extern "C" __declspec(dllexport)
 #include "FM/wHumanCustomPhysicsAPI_ImplementationDeclare.h"
@@ -213,6 +214,7 @@ struct State {
     Vec3 force, moment;
 };
 State s;
+#include "F20A_Systems.h"
 
 // ======================= Input logging (diagnostics) =======================
 FILE* g_log = nullptr;
@@ -345,7 +347,7 @@ void compute_aero(double dt) {
     // ---- Pitch CAS: C* law (blend of normal load factor and pitch rate), PI, 40 % (14 deg) authority.
     // Manual: acceleration feedback, little or no trim needed gear-up (integrator), lateral-stick crossfeed
     // limits load-factor excursions in high roll-rate manoeuvres. Gains are tuned (dyn_check), not published.
-    if (s.cas_on && airborne) {
+    if (s.cas_on && airborne && pitch_cas_ok()) {
         constexpr double VCO = 120.0;                              // C* crossover speed, m/s
         double n_up = std::min(9.0, clamp(s.qbar * S_REF * table(M_BP, CLMAX_T, NM, s.mach) / W, 1.0, 9.0));
         n_up = 1.0 + (n_up - 1.0) * (1.0 - 0.25 * clamp((std::fabs(p) - 90.0 * DEG) / (90.0 * DEG), 0.0, 1.0));   // roll crossfeed
@@ -358,18 +360,19 @@ void compute_aero(double dt) {
         s.cas_pitch = clamp(-(CAS_KP * qsched * err + s.cas_pitch_int) + CAS_KQ * qsched * q, -STAB_CAS_AUTH, STAB_CAS_AUTH);   // nose-up = negative stab
     } else { s.cas_pitch_int = 0.0; s.cas_pitch = 0.0; }
     double stab_target = stab_mech + s.cas_pitch + 0.06 * q;      // + mechanical pitch damper
-    s.stab = approach(s.stab, clamp(stab_target, -25 * DEG, 10 * DEG), 40 * DEG, dt);
+    const double hf = hyd_ctrl_factor();                       // hydraulic power available to the actuators
+    s.stab = approach(s.stab, clamp(stab_target, -25 * DEG, 10 * DEG), 40 * DEG * hf, dt);
 
     // ---- Roll: hydromechanical ailerons = 50 % of authority; "high authority" series roll CAS supplies the
     // other 50 % (feed-forward of stick + roll-rate feedback). CAS off: half authority (manual p 1-47:
     // sufficient for manoeuvring and landing, not for maximum roll rates). Total travel 25 deg = ESTIMATE.
     double ail_max = 25.0 * DEG * clamp(std::sqrt(15000.0 / std::max(s.qbar, 1.0)), 0.30, 1.0);
     double ail_mech = 0.5 * roll_cmd * ail_max;
-    if (s.cas_on && airborne) {
+    if (s.cas_on && airborne && roll_cas_ok()) {
         double p_cmd = roll_cmd * 200.0 * DEG;                     // ~200 deg/s full stick (ESTIMATE)
         s.cas_roll = clamp(0.5 * roll_cmd * ail_max + 0.03 * qsched * (p_cmd - p), -0.5 * ail_max, 0.5 * ail_max);
     } else s.cas_roll = 0.0;
-    s.ail = approach(s.ail, clamp(ail_mech + s.cas_roll, -25 * DEG, 25 * DEG), 90 * DEG, dt);
+    s.ail = approach(s.ail, clamp(ail_mech + s.cas_roll, -25 * DEG, 25 * DEG), 90 * DEG * hf, dt);
 
     // ---- Yaw: full rudder from the hydromechanical system; series yaw CAS (manual p 1-47) uses pedal position,
     // yaw rate and lateral acceleration feedback, roll-stick -> rudder interconnect, and limits total rudder
@@ -377,13 +380,13 @@ void compute_aero(double dt) {
     double rud_max = 30.0 * DEG * clamp(std::sqrt(30000.0 / std::max(s.qbar, 1.0)), 0.25, 1.0);
     s.r_washout += (r - s.r_washout) * clamp(dt / 1.0, 0.0, 1.0);   // 1 s washout: steady turns are not opposed
     double r_hp = r - s.r_washout;
-    if (s.cas_on && airborne) {
+    if (s.cas_on && airborne && yaw_cas_ok()) {
         double ari = 0.20 * roll_cmd * ail_max * clamp(s.alpha / (10.0 * DEG), 0.0, 2.0);   // roll stick -> rudder at AoA
         s.cas_yaw = clamp(-0.35 * qsched * r_hp + 0.60 * s.beta + ari + s.rud_trim, -10.0 * DEG, 10.0 * DEG);
     } else s.cas_yaw = airborne ? clamp(-0.30 * r, -10.0 * DEG, 10.0 * DEG) : 0.0;   // CAS off: basic damper
     double rud_cmd = yaw_cmd * 30.0 * DEG + s.cas_yaw;
-    if (s.cas_on && airborne) rud_cmd = clamp(rud_cmd, -rud_max, rud_max);   // yaw CAS airspeed limit
-    s.rud = approach(s.rud, clamp(rud_cmd, -30 * DEG, 30 * DEG), 60 * DEG, dt);
+    if (s.cas_on && airborne && yaw_cas_ok()) rud_cmd = clamp(rud_cmd, -rud_max, rud_max);   // yaw CAS airspeed limit
+    s.rud = approach(s.rud, clamp(rud_cmd, -30 * DEG, 30 * DEG), 60 * DEG * hf, dt);
 
     // ---- wing flaps: DADU schedule (manual figs 1-22/1-23). Actuator rate ~8 deg/s is an ESTIMATE.
     {
@@ -394,7 +397,7 @@ void compute_aero(double dt) {
         s.flap = approach(s.flap, FLAP_TE_DEG[s.flap_pos] / TE_MAX_DEG, 8.0 / TE_MAX_DEG, dt);
     }
     // speed brake: 45 deg full (30 deg with a centreline store), variable position (manual p 1-40)
-    s.sbrake = approach(s.sbrake, s.sbrake_cmd, 0.5, dt);
+    if (util_ok()) s.sbrake = approach(s.sbrake, s.sbrake_cmd, 0.5, dt);   // utility hydraulics
 
     s.force = {}; s.moment = {};
     if (s.V < 1.0) return;
@@ -513,7 +516,11 @@ void update_systems(double dt) {
     if (s.wow && s.gear_cmd < 0.5) s.gear_cmd = 1.0;
     double rate = 1.0 / 6.0;   // manual p 1-37: extension 6 s, retraction 6 s (9 s with nose strut hiked)
     if (!s.wow && s.gear_cmd > 0.5 && s.V > 150.0) rate *= 0.5;
-    s.gear = approach(s.gear, s.gear_cmd, rate, dt);
+    // utility hydraulics move the gear; without it only alternate (gravity / airload) extension, ~20 s (ESTIMATE)
+    if (!sy.f_gear_jam) {
+        if (util_ok()) s.gear = approach(s.gear, s.gear_cmd, rate, dt);
+        else if (s.gear_cmd > 0.5) s.gear = approach(s.gear, 1.0, 1.0 / 20.0, dt);
+    }
     s.wow_timer = std::max(0.0, s.wow_timer - dt);
     s.wow = s.wow_timer > 0.0;
 }
@@ -543,6 +550,8 @@ bool ed_fm_add_global_moment_component(double&, double&, double&) { return false
 
 void ed_fm_simulate(double dt) {
     if (dt <= 0.0) return;
+    systems_update(dt, s.rpm, s.wow);
+    if (sy.f_engine) s.engine_on = false;
     update_systems(dt);
     compute_engine(dt);
     compute_aero(dt);
@@ -582,7 +591,8 @@ enum Cmd {
     EngineStart = 309, EngineStop = 310,
     TrimUp = 95, TrimDown = 96, TrimLeft = 93, TrimRight = 94,
     TrimRudLeft = 98, TrimRudRight = 99, TrimCancel = 97,
-    FuelManualAft = 4801,    // fuel feed mode MANUAL - aft tank (custom input command, Input/f20a_bindings.lua)
+    FuelManualAft = 4801,
+    ElecMainGen = 4820, ElecBackupGen = 4821, ElecMainBatt = 4822, ElecHydBatt = 4823,    // fuel feed mode MANUAL - aft tank (custom input command, Input/f20a_bindings.lua)
 };
 
 void ed_fm_set_command(int command, float value) {
@@ -631,6 +641,13 @@ void ed_fm_set_command(int command, float value) {
     case EngineStart: if (!s.engine_on) s.starting = true; break;
     case EngineStop:  s.engine_on = false; s.starting = false; break;
     case FuelManualAft: s.manual_aft = !s.manual_aft; if (s.manual_aft) s.aft_closed = false; break;
+    // electrical / hydraulic switches (NTM fig 1-17); custom input commands
+    case ElecMainGen:   // MAIN -> OFF -> RESET (momentary, returns to MAIN and clears the protective trip)
+        if (sy.main_gen_sw == 1) sy.main_gen_sw = 0; else { sy.main_gen_trip = false; ++sy.main_gen_resets; sy.main_gen_sw = 1; }
+        break;
+    case ElecBackupGen: sy.backup_gen_sw = !sy.backup_gen_sw; if (sy.backup_gen_sw) sy.backup_gen_trip = false; break;
+    case ElecMainBatt:  sy.main_batt_sw = (sy.main_batt_sw + 1) % 3; break;          // OFF -> ON -> ORIDE
+    case ElecHydBatt:   sy.hyd_batt_sw = (sy.hyd_batt_sw + 1) % 3; break;            // OFF -> ON -> ORIDE
 
     case TrimUp:    s.trim_pitch = clamp(s.trim_pitch + 0.005, -0.3, 0.3); break;
     case TrimDown:  s.trim_pitch = clamp(s.trim_pitch - 0.005, -0.3, 0.3); break;
@@ -694,7 +711,7 @@ void ed_fm_set_draw_args_v2(float* a, size_t n) {
     set(28, s.ab);
     set(89, clamp(1.0 - 0.6 * s.rpm + 0.6 * s.ab, 0.0, 1.0));
 }
-void ed_fm_set_fc3_cockpit_draw_args_v2(float*, size_t) {}
+void ed_fm_set_fc3_cockpit_draw_args_v2(float* a, size_t n) { systems_cockpit_args(a, n); }
 
 double ed_fm_get_shake_amplitude() {
     double buffet = clamp((std::fabs(s.alpha) - 18 * DEG) / (12 * DEG), 0.0, 1.0) * clamp(s.qbar / 15000.0, 0.0, 1.0);
@@ -727,9 +744,10 @@ double ed_fm_get_param(unsigned p) {
     case ED_FM_SUSPENSION_1_UP_LOCK:
     case ED_FM_SUSPENSION_2_UP_LOCK:         return s.gear <= 0.0 ? 1.0 : 0.0;
     case ED_FM_SUSPENSION_0_WHEEL_YAW:
-        return s.wow ? -clamp(s.in_yaw + s.kb_yaw, -1.0, 1.0) * 45.0 * DEG * clamp(1.0 - s.V / 40.0, 0.15, 1.0) : 0.0;
-    case ED_FM_SUSPENSION_1_RELATIVE_BRAKE_MOMENT: return std::max(s.brake_kb, s.brake_l);
-    case ED_FM_SUSPENSION_2_RELATIVE_BRAKE_MOMENT: return std::max(s.brake_kb, s.brake_r);
+        return s.wow && util_ok() ? -clamp(s.in_yaw + s.kb_yaw, -1.0, 1.0) * 45.0 * DEG * clamp(1.0 - s.V / 40.0, 0.15, 1.0) : 0.0;
+    // wheel brakes on utility hydraulics; without it a few applications from residual pressure (ESTIMATE 30 %)
+    case ED_FM_SUSPENSION_1_RELATIVE_BRAKE_MOMENT: return std::max(s.brake_kb, s.brake_l) * (util_ok() ? 1.0 : 0.3);
+    case ED_FM_SUSPENSION_2_RELATIVE_BRAKE_MOMENT: return std::max(s.brake_kb, s.brake_r) * (util_ok() ? 1.0 : 0.3);
 
     case ED_FM_FUEL_INTERNAL_FUEL: return s.fuel;
     case ED_FM_FUEL_TOTAL_FUEL:    return s.fuel + s.ext_fuel;
@@ -754,6 +772,7 @@ void ed_fm_suspension_feedback(int idx, const ed_fm_suspension_info* info) {
 
 void ed_fm_cold_start() {
     reset_controls();
+    sy = Systems{};
     s.engine_on = false; s.starting = false; s.rpm = 0.0; s.ab = 0.0; s.in_throttle = 0.0;
     s.gear = s.gear_cmd = 1.0; s.flap = 0.0; s.lef = 0.0; s.flap_lever = LEVER_THUMB_SW; s.flap_thumb = THUMB_AUTO; s.sbrake = s.sbrake_cmd = 0.0;
     s.wow = true; s.wow_timer = 0.5;
@@ -791,7 +810,12 @@ size_t ed_fm_debug_watch(int level, char* buf, size_t maxlen) {
     return n > 0 ? static_cast<size_t>(n) : 0;
 }
 void ed_fm_set_plugin_data_install_path(const char*) {}
-void ed_fm_on_damage(int, double) {}
-void ed_fm_repair() {}
-bool ed_fm_need_to_be_repaired() { return false; }
+void ed_fm_on_damage(int element, double integrity) { systems_damage(element, integrity); }
+void ed_fm_on_planned_failure(const char* id) { systems_failure(id); }
+void ed_fm_repair() { systems_repair(); }
+bool ed_fm_need_to_be_repaired() {
+    const Systems& y = sy;
+    return y.f_main_gen || y.f_backup_gen || y.f_tr1 || y.f_tr2 || y.f_main_batt || y.f_fc_pump || y.f_util_pump ||
+           y.f_fc_leak || y.f_util_leak || y.f_pitch_cas || y.f_roll_cas || y.f_yaw_cas || y.f_radar || y.f_rwr || y.f_engine;
+}
 void ed_fm_set_easy_flight(bool) {}

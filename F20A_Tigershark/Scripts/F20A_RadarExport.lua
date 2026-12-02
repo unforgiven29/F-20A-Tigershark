@@ -131,23 +131,25 @@ F20.RWR_DEV = 7                  -- devices.RWR
 F20.RWR_BEGIN, F20.RWR_OBJ, F20.RWR_F0, F20.RWR_END = 4700, 4701, 4702, 4740
 -- threat library: DCS type-name pattern -> symbol code (see alr46.lua SYMBOLS). Code 0 = outside 2-18 GHz.
 F20.THREATS = {
-    { "1L13", 0 }, { "55G6", 0 }, { "P%-19", 0 }, { "FPS%-117", 0 },                       -- VHF/UHF/L-band EW
-    { "SNR_75", 1 }, { "S%-75", 1 }, { "snr s%-125", 2 }, { "S%-125", 2 }, { "Kub 1S91", 3 }, { "Kub", 3 },
-    { "Osa", 4 }, { "S%-300PS 40B6M tr", 5 }, { "S%-300PS 30N6", 5 }, { "S%-300PS 40B6MD", 13 },
-    { "S%-300PS 64H6E", 13 }, { "SA%-11 Buk SR", 13 }, { "Buk", 6 }, { "Tor", 7 }, { "Tunguska", 8 },
-    { "ZSU%-23", 9 }, { "Gepard", 9 }, { "Hawk tr", 10 }, { "Hawk cwar", 10 }, { "Hawk sr", 13 },
-    { "Patriot str", 11 }, { "Roland ADS", 12 }, { "Roland Radar", 13 }, { "Dog Ear", 13 }, { "p%-19", 0 },
-    { "MiG%-29", 14 }, { "Su%-27", 15 }, { "Su%-30", 15 }, { "Su%-33", 15 }, { "J%-11", 15 }, { "Su%-34", 15 },
-    { "MiG%-21", 16 }, { "MiG%-23", 17 }, { "MiG%-25", 18 }, { "MiG%-31", 19 },
-    { "F%-14", 20 }, { "F%-15", 20 }, { "F%-16", 20 }, { "F/A%-18", 20 }, { "FA%-18", 20 }, { "F%-4", 20 },
-    { "M%-2000", 20 }, { "Mirage", 20 }, { "JF%-17", 20 }, { "F%-5", 20 }, { "Tornado", 20 }, { "F20A", 20 },
-    { "E%-3", 13 }, { "A%-50", 13 }, { "E%-2", 13 },
-    { "MOSCOW", 22 }, { "MOLNIYA", 22 }, { "PERRY", 22 }, { "TICONDEROG", 22 }, { "KUZNECOW", 22 }, { "ALBATROS", 22 },
-    { "REZKY", 22 }, { "NEUSTRASH", 22 }, { "PIOTR", 22 }, { "VINSON", 22 }, { "Stennis", 22 }, { "LHA", 22 },
+    { "1L13", 0 }, { "55G6", 0 }, { "P%-19", 0 }, { "p%-19", 0 }, { "FPS%-117", 0 },                     -- VHF/UHF/L-band EW
+    { "SNR_75", 1 }, { "S%-75", 1 }, { "RD_75", 1 }, { "snr s%-125", 2 }, { "S%-125", 2 }, { "S%-200", 3 }, { "RPC_5N62", 3 },
+    { "Kub 1S91", 4 }, { "Kub", 4 }, { "HQ%-7_STR", 5 }, { "HQ%-7", 17 }, { "Osa", 6 },
+    { "S%-300PS 40B6M tr", 7 }, { "S%-300PS 30N6", 7 }, { "S%-300PS 40B6MD", 17 }, { "S%-300PS 64H6E", 17 },
+    { "SA%-11 Buk SR", 17 }, { "Buk", 8 }, { "Tor", 9 }, { "Tunguska", 10 }, { "ZSU%-23", 11 }, { "SON_9", 12 },
+    { "Gepard", 13 }, { "Hawk cwar", 17 }, { "Hawk sr", 17 }, { "Hawk tr", 14 }, { "Patriot str", 15 }, { "Pantsir", 15 },
+    { "Roland Radar", 17 }, { "Roland ADS", 16 }, { "Dog Ear", 17 }, { "NASAMS_Radar", 17 }, { "rapier", 17 },
+    { "E%-3", 18 }, { "A%-50", 18 }, { "KJ%-2000", 18 },
+    { "MiG%-29", 19 }, { "Su%-27", 19 }, { "Su%-30", 19 }, { "Su%-33", 19 }, { "J%-11", 19 }, { "Su%-34", 19 },
+    { "MiG%-31", 19 }, { "F%-14", 19 }, { "F%-15", 19 }, { "F%-16", 19 }, { "F/A%-18", 19 }, { "FA%-18", 19 },
+    { "JF%-17", 19 }, { "M%-2000", 19 }, { "Mirage%-F1", 20 }, { "AJS%-37", 20 }, { "F%-4", 20 }, { "MiG%-19", 20 },
+    { "MiG%-21", 20 }, { "MiG%-23", 20 }, { "MiG%-25", 20 }, { "F%-5", 20 }, { "Tornado", 20 }, { "F20A", 20 },
+    { "REZKY", 25 }, { "PIOTR", 25 }, { "ALBATROS", 25 }, { "NEUSTRASH", 25 }, { "KUZNECOW", 25 },
+    { "MOSCOW", 26 }, { "MOLNIYA", 26 }, { "VINSON", 27 }, { "Stennis", 27 }, { "CVN", 27 }, { "LHA", 27 },
+    { "Forrestal", 27 }, { "PERRY", 28 }, { "TICONDEROG", 15 }, { "USS_Arleigh", 15 },
 }
 local function threat_code(name)
     if name then for _, e in ipairs(F20.THREATS) do if string.find(name, e[1]) then return e[2] end end end
-    return 21                    -- unknown
+    return 23                    -- unknown (mid band)
 end
 local function rwr_feed(me, t)
     local dev = GetDevice and GetDevice(F20.RWR_DEV)
@@ -172,7 +174,7 @@ local function rwr_feed(me, t)
             local st = tostring(e.SignalType or "")
             if st == "lock" then sig = 1 elseif st:find("missile") then sig = 2 end
             local code = threat_code(o.Name)
-            if o.Type and o.Type.level1 == 4 then code = 23 end   -- active missile seeker
+            if o.Type and o.Type.level1 == 4 then code = 21 end   -- active missile seeker
             k = k + 1
             dev:SetCommand(F20.RWR_OBJ, k)
             local f = { azb, elb, r, sig, code, e.ID % 1000000, e.Power or 0 }

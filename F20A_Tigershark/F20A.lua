@@ -106,6 +106,29 @@ F20A = {
     },
     DefaultTask = aircraft_task(CAP),
 
+    -- Mission Editor failures (handled in EFM/src/F20A_Systems.h systems_failure)
+    Failures = {
+        { id = "MAIN_GEN", label = _("Main generator"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "MAIN_GEN_TRIP", label = _("Main generator trip (resettable)"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "BACKUP_GEN", label = _("Backup generator"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "TR_1", label = _("Transformer-rectifier 1"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "TR_2", label = _("Transformer-rectifier 2"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "MAIN_BATT", label = _("Main battery"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "STATIC_INVERTER", label = _("Static inverter"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "FC_HYD_PUMP", label = _("Flight control hydraulic pump"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "UTIL_HYD_PUMP", label = _("Utility hydraulic pump"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "FC_HYD_LEAK", label = _("Flight control hydraulic leak"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "UTIL_HYD_LEAK", label = _("Utility hydraulic leak"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "EMER_HYD_PUMP", label = _("Emergency hydraulic pump"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "PITCH_CAS", label = _("Pitch CAS"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "ROLL_CAS", label = _("Roll CAS"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "YAW_CAS", label = _("Yaw CAS"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "RADAR", label = _("AN/APG-67 radar"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "RWR", label = _("AN/ALR-46 RWR"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "ENGINE_FLAMEOUT", label = _("Engine flameout"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+        { id = "GEAR_JAM", label = _("Landing gear jam"), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100 },
+    },
+
     -- ---------------------------------------------------------------- stores
     -- NTM 1F-20A-1 p 1-2: "Seven external stores stations are provided, five pylon and two wingtip."
     -- Station numbering (left to right): 1 L wingtip, 2 L outboard, 3 L inboard, 4 centreline,

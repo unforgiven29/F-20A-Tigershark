@@ -12,4 +12,4 @@ x86_64-w64-mingw32-g++-posix -std=c++17 -O2 -shared -static -static-libgcc -stat
     -Wall -Wno-unused -I"$TMP" -I"$TMP/FM" "$HERE/src/F20A_EFM.cpp" -o "$HERE/../bin/F20A_EFM.dll"
 x86_64-w64-mingw32-strip "$HERE/../bin/F20A_EFM.dll"
 n=$(x86_64-w64-mingw32-objdump -p "$HERE/../bin/F20A_EFM.dll" | grep -c ' ed_fm_' || true)
-echo "built bin/F20A_EFM.dll ($n ed_fm_ exports; expect 40)"
+echo "built bin/F20A_EFM.dll ($n ed_fm_ exports; expect 41)"

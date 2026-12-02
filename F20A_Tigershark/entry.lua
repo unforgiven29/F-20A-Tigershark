@@ -62,6 +62,7 @@ mount_vfs_model_path(current_mod_path .. "/Shapes")
 mount_vfs_model_path(current_mod_path .. "/Cockpit/Shape")
 mount_vfs_texture_path(current_mod_path .. "/Textures")
 mount_vfs_liveries_path(current_mod_path .. "/Liveries")
+mount_vfs_sound_path(current_mod_path .. "/Sounds")
 -- Sound mounting is intentionally omitted until real DCS sound definitions exist.
 
 -- Custom External Flight Model. [2] is the DLL name in <mod>/bin (no extension).
