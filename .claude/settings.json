@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wine:*)",
+      "Bash(wine64:*)",
+      "Bash(WINEDEBUG=-all wine:*)"
+    ]
+  }
+}
