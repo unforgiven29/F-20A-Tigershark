@@ -20,9 +20,19 @@ function F20A_BIND(res, keys)
     local list = {
         { k('Space'), down = WPN_CMD.TRIGGER_ON, up = WPN_CMD.TRIGGER_OFF, dev = W, name = _('Trigger (guns / missile launch)'), cat = cat_h },
         { k('Space', { 'RAlt' }), down = WPN_CMD.RELEASE_ON, up = WPN_CMD.RELEASE_OFF, dev = W, name = _('Weapon Release Button (A/G)'), cat = cat_h },
-        { k('1', { 'LShift' }), down = WPN_CMD.AA_GUN, dev = W, name = _('A/A Weapon Select AFT - Guns'), cat = cat_h },
-        { k('2', { 'LShift' }), down = WPN_CMD.AA_SRM, dev = W, name = _('A/A Weapon Select DOWN - AIM-9'), cat = cat_h },
-        { k('3', { 'LShift' }), down = WPN_CMD.AA_MRM, dev = W, name = _('A/A Weapon Select FORWARD - Missile (AIM-7 / AIM-9)'), cat = cat_h },
+        -- stick A/A weapon select switch (NTM p 1-93: three-position momentary, F/A-18-type hat): bind to a hat
+        { k('1', { 'LShift' }), down = WPN_CMD.AA_GUN, dev = W, name = _('Weapon Select Hat AFT - Guns'), cat = cat_h },
+        { k('2', { 'LShift' }), down = WPN_CMD.AA_SRM, dev = W, name = _('Weapon Select Hat DOWN (press) - AIM-9'), cat = cat_h },
+        { k('3', { 'LShift' }), down = WPN_CMD.AA_MRM, dev = W, name = _('Weapon Select Hat FORWARD - Missile (AIM-7 / AIM-9)'), cat = cat_h },
+        { nil, down = WPN_CMD.AA_SRM, dev = W, name = _('Weapon Select Hat LEFT - AIM-9 (F/A-18 position, same as DOWN)'), cat = cat_h },
+        -- stick pitch / aileron trim button (4-way hat) and YAW TRIM knob: flight-model commands, rate while held
+        -- iCommandPlaneTrimUp (95) = nose up in this flight model (same sign as PitchUp)
+        { k('.', { 'RCtrl' }), pressed = 95, name = _('Stick Trim Hat - Nose Up'), cat = cat_h },
+        { k(';', { 'RCtrl' }), pressed = 96, name = _('Stick Trim Hat - Nose Down'), cat = cat_h },
+        { k(',', { 'RCtrl' }), pressed = 93, name = _('Stick Trim Hat - Left Wing Down'), cat = cat_h },
+        { k('/', { 'RCtrl' }), pressed = 94, name = _('Stick Trim Hat - Right Wing Down'), cat = cat_h },
+        { k('Z', { 'RCtrl' }), pressed = 98, name = _('YAW TRIM knob - Left'), cat = _('Systems') },
+        { k('X', { 'RCtrl' }), pressed = 99, name = _('YAW TRIM knob - Right'), cat = _('Systems') },
         { k('4', { 'LShift' }), down = WPN_CMD.AG_MODE, dev = W, name = _('A/G Mode Select (step station)'), cat = cat_h },
         { k('5', { 'LShift' }), down = WPN_CMD.NAV_MODE, dev = W, name = _('NAV Master Mode'), cat = cat_h },
         { k('C', { 'LShift' }), down = WPN_CMD.CAGE_TOGGLE, dev = W, name = _('Missile Cage / Uncage (AIM-9)'), cat = cat_h },

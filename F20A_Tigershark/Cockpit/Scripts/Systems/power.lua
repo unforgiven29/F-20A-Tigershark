@@ -24,4 +24,10 @@ function POWER_PUBLISH()
     for _, c in ipairs(CAUTIONS) do get_param_handle(c[2]):set(arg(c[1]) or 0) end
     get_param_handle("HYD_FC_PSI"):set((arg(ARG.HYD_FC) or 0.75) * 4000)
     get_param_handle("HYD_UTIL_PSI"):set((arg(ARG.HYD_UTIL) or 0.75) * 4000)
+    -- stick / yaw trim from the EFM (args 1630-1632, -1..1): pitch stick trim indicator (fig 1-3 item 6) and the
+    -- CAS TRIM light (yaw trim within 1/2 deg of centre, p 1-48); need a gauge / lamp in the cockpit model to show
+    local tp, ty = arg(1630) or 0, arg(1632) or 0
+    get_param_handle("TRIM_PITCH"):set(tp); get_param_handle("TRIM_ROLL"):set(arg(1631) or 0); get_param_handle("TRIM_YAW"):set(ty)
+    get_param_handle("TRIM_PITCH_UNITS"):set(tp * 10)                 -- indicator increments, + nose up (ESTIMATE scale)
+    get_param_handle("CAS_TRIM_LT"):set(math.abs(ty * 4) <= 0.5 and 1 or 0)
 end

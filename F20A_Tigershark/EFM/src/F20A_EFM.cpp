@@ -189,6 +189,10 @@ struct State {
     int flap_lever = LEVER_THUMB_SW, flap_thumb = THUMB_AUTO, flap_pos = FLAP_UP;
     FlapLogic flap_logic;
     double rud_trim = 0;                 // rudder trim through the yaw CAS, rad (+/-4 deg)
+    // electric stick trim (NTM p 1-45: trim button moves the neutral stick position) and YAW TRIM knob:
+    // direction held (-1/0/+1) and the time since the last trim command (keys repeat while held)
+    int trim_p_dir = 0, trim_r_dir = 0, trim_y_dir = 0;
+    double trim_p_age = 1, trim_r_age = 1, trim_y_age = 1;
     double sbrake_cmd = 0, sbrake = 0;
     bool engine_on = true, starting = false;
     double rpm = 0.70, ab = 0;
@@ -548,8 +552,20 @@ bool ed_fm_add_global_force_component(double&, double&, double&, double&, double
 bool ed_fm_add_local_moment_component(double&, double&, double&) { return false; }
 bool ed_fm_add_global_moment_component(double&, double&, double&) { return false; }
 
+// Electric stick trim actuators (pitch / aileron) and the YAW TRIM knob. Rates are ESTIMATES (manual gives
+// none): full pitch trim travel in ~8 s, aileron ~6 s, yaw knob 1 deg/s. Stick trim needs essential DC.
+static void trim_update(double dt) {
+    const double HOLD = 0.15;                       // a held key repeats faster than this
+    bool pwr = sy.ess_dc;
+    s.trim_p_age += dt; s.trim_r_age += dt; s.trim_y_age += dt;
+    if (pwr && s.trim_p_age < HOLD) s.trim_pitch = clamp(s.trim_pitch + s.trim_p_dir * 0.6 / 8.0 * dt, -0.3, 0.3);
+    if (pwr && s.trim_r_age < HOLD) s.trim_roll = clamp(s.trim_roll + s.trim_r_dir * 0.4 / 6.0 * dt, -0.2, 0.2);
+    if (s.trim_y_age < HOLD) s.rud_trim = clamp(s.rud_trim + s.trim_y_dir * 1.0 * DEG * dt, -4.0 * DEG, 4.0 * DEG);
+}
+
 void ed_fm_simulate(double dt) {
     if (dt <= 0.0) return;
+    trim_update(dt);
     systems_update(dt, s.rpm, s.wow);
     if (sy.f_engine) s.engine_on = false;
     update_systems(dt);
@@ -649,12 +665,13 @@ void ed_fm_set_command(int command, float value) {
     case ElecMainBatt:  sy.main_batt_sw = (sy.main_batt_sw + 1) % 3; break;          // OFF -> ON -> ORIDE
     case ElecHydBatt:   sy.hyd_batt_sw = (sy.hyd_batt_sw + 1) % 3; break;            // OFF -> ON -> ORIDE
 
-    case TrimUp:    s.trim_pitch = clamp(s.trim_pitch + 0.005, -0.3, 0.3); break;
-    case TrimDown:  s.trim_pitch = clamp(s.trim_pitch - 0.005, -0.3, 0.3); break;
-    case TrimLeft:  s.trim_roll = clamp(s.trim_roll - 0.005, -0.2, 0.2); break;
-    case TrimRight: s.trim_roll = clamp(s.trim_roll + 0.005, -0.2, 0.2); break;
-    case TrimRudLeft:  s.rud_trim = clamp(s.rud_trim - 0.1 * DEG, -4.0 * DEG, 4.0 * DEG); break;   // YAW TRIM knob +/-4 deg
-    case TrimRudRight: s.rud_trim = clamp(s.rud_trim + 0.1 * DEG, -4.0 * DEG, 4.0 * DEG); break;
+    // trim runs at a fixed rate while the command keeps arriving (frame-rate independent, see trim_update)
+    case TrimUp:    s.trim_p_dir = 1;  s.trim_p_age = 0; break;
+    case TrimDown:  s.trim_p_dir = -1; s.trim_p_age = 0; break;
+    case TrimLeft:  s.trim_r_dir = -1; s.trim_r_age = 0; break;
+    case TrimRight: s.trim_r_dir = 1;  s.trim_r_age = 0; break;
+    case TrimRudLeft:  s.trim_y_dir = -1; s.trim_y_age = 0; break;   // YAW TRIM knob +/-4 deg
+    case TrimRudRight: s.trim_y_dir = 1;  s.trim_y_age = 0; break;
     case TrimCancel: s.trim_pitch = s.trim_roll = s.trim_yaw = 0; s.rud_trim = 0; break;
     default: break;
     }
@@ -711,7 +728,15 @@ void ed_fm_set_draw_args_v2(float* a, size_t n) {
     set(28, s.ab);
     set(89, clamp(1.0 - 0.6 * s.rpm + 0.6 * s.ab, 0.0, 1.0));
 }
-void ed_fm_set_fc3_cockpit_draw_args_v2(float* a, size_t n) { systems_cockpit_args(a, n); }
+void ed_fm_set_fc3_cockpit_draw_args_v2(float* a, size_t n) {
+    systems_cockpit_args(a, n);
+    // trim positions for the pitch trim indicator / CAS trim light (Cockpit/Scripts/instruments.lua)
+    if (n > 1632) {
+        a[1630] = (float)(s.trim_pitch / 0.3);                  // -1 nose down .. +1 nose up
+        a[1631] = (float)(s.trim_roll / 0.2);
+        a[1632] = (float)(s.rud_trim / (4.0 * DEG));
+    }
+}
 
 double ed_fm_get_shake_amplitude() {
     double buffet = clamp((std::fabs(s.alpha) - 18 * DEG) / (12 * DEG), 0.0, 1.0) * clamp(s.qbar / 15000.0, 0.0, 1.0);
