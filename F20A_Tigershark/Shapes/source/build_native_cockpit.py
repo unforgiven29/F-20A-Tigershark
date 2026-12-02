@@ -128,6 +128,24 @@ for ob in list(bpy.data.objects):
         hood = ((mx[:, 0] - mn[:, 0]) > 1.2) & (mx[:, 2] > 0.8)          # exterior canopy frame / shell
         keep &= ~hood[vlab[lv[ls]]]
         print("hood parts removed", int(hood.sum()))
+        # ---- flight stick and throttle lever are split out so they can move
+        fp = vlab[lv[ls]]
+        ctrp = (mn + mx) / 2; exp = mx - mn
+        stick_p = (mn >= np.array([3.22, -0.05, 0.04])).all(1) & (mx <= np.array([3.43, 0.23, 0.50])).all(1)
+        G = np.array([3.06, 0.22]); S = np.array([3.105, 0.117]); d = S - G
+        t = np.clip(((ctrp[:, [0, 2]] - G) @ d) / (d @ d), 0, 1)
+        dist = np.linalg.norm(ctrp[:, [0, 2]] - (G + t[:, None] * d), axis=1)
+        thr_p = (dist < 0.11) & (ctrp[:, 1] > 0.33) & (ctrp[:, 1] < 0.52) & (exp.max(1) < 0.3) & ~stick_p
+        for nm, pm in (("Stick", stick_p), ("Throttle", thr_p)):
+            fm = keep & pm[fp]
+            sub = me.copy(); sub.name = nm
+            b2 = bmesh.new(); b2.from_mesh(sub); b2.faces.ensure_lookup_table()
+            bmesh.ops.delete(b2, geom=[b2.faces[i] for i in np.nonzero(~fm)[0]], context="FACES")
+            bmesh.ops.delete(b2, geom=[v for v in b2.verts if not v.link_faces], context="VERTS")
+            b2.to_mesh(sub); b2.free()
+            o2 = bpy.data.objects.new(nm, sub); COL.objects.link(o2)
+            print("SPLIT", nm, "parts", int(pm.sum()), "faces", len(sub.polygons))
+        keep &= ~(stick_p | thr_p)[fp]
         bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table()
         bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(~keep)[0]], context="FACES")
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
@@ -139,9 +157,24 @@ for ob in list(bpy.data.objects):
         cc.objects.unlink(ob)
     COL.objects.link(ob)
     ob.data.transform(Matrix.Translation(-EYE))
+for nm in ("Stick", "Throttle"):
+    bpy.data.objects[nm].data.transform(Matrix.Translation(-EYE))
 for c in list(bpy.data.collections):
     if c.name == "Collection":
         scene.collection.children.unlink(c); bpy.data.collections.remove(c)
+
+# ---- animation rig. args (Cockpit/Scripts/mainpanel_init.lua): 113 stick pitch (+1 = stick back), 114 stick roll (+1 = right),
+# 115 throttle (0 = idle/aft .. 1 = full forward)
+SP = Vector((3.32, 0.06, 0.12)) - EYE                 # stick pivot, just above the floor boot
+roll = L.hinge("Stick_roll", SP + Vector((-0.1, 0, 0)), SP + Vector((0.1, 0, 0)), COL)
+pitch = L.hinge("Stick_pitch", SP + Vector((0, -0.1, 0)), SP + Vector((0, 0.1, 0)), COL, parent=roll)
+L.set_parent(bpy.data.objects["Stick"], pitch)
+L.animate_rot(pitch, 113, "stick_pitch", "Y", {-1: 16.0, 0: 0.0, 1: -16.0})    # top of the grip moves aft for +1
+L.animate_rot(roll, 114, "stick_roll", "X", {-1: -16.0, 0: 0.0, 1: 16.0})       # top moves to the right for +1
+TP = Vector((3.19, 0.415, 0.054)) - EYE               # throttle arc centre
+thr = L.hinge("Throttle_pivot", TP + Vector((0, -0.1, 0)), TP + Vector((0, 0.1, 0)), COL)
+L.set_parent(bpy.data.objects["Throttle"], thr)
+L.animate_rot(thr, 115, "throttle", "Y", {0: 25.0, 1: 0.0})                     # grip modelled at the aft end; quadrant IDLE is the forward end, so idle=+25 deg, full=0
 
 # indicator planes for the Lua-drawn HUD / MFD / panel pages (CENTER, DOWN edge, RIGHT edge; pilot's right = -Y)
 def plane(tag, centre, half_w, up=Vector((0, 0, 1)), right=Vector((0, -1, 0))):

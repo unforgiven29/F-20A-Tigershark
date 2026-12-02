@@ -444,8 +444,8 @@ enum Cmd {
 void ed_fm_set_command(int command, float value) {
     log_cmd(command, value);
     switch (command) {
-    // DCS pitch axis: stick back = negative value. Internally +pitch = nose up.
-    case PitchAxis:    s.in_pitch = -value; break;
+    // DCS pitch axis (verified in-game by user: was inverted): stick back = +value = nose up.
+    case PitchAxis:    s.in_pitch = value; break;
     case RollAxis:     s.in_roll = value; break;
     case RudderAxis:   s.in_yaw = value; break;
     case ThrottleAxis:
