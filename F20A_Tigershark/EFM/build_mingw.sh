@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
 # Cross-build bin/F20A_EFM.dll on Linux with MinGW-w64 (alternative to build.ps1 / MSVC).
-# Usage: EFM/build_mingw.sh <path to DCS SDK include dir containing FM/wHumanCustomPhysicsAPI*.h>
-#   e.g. "<DCS>/API/include" copied from a DCS install. The header must be the newer
-#   version that declares ed_fm_set_draw_args_v2 (otherwise animations do not export).
+# Usage: EFM/build_mingw.sh [DCS SDK include dir]   (default: vendored EFM/include)
 set -euo pipefail
-INC="${1:?usage: build_mingw.sh <DCS API include dir>}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
+INC="${1:-$HERE/include}"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/FM"; cp "$INC"/FM/*.h "$TMP/FM/"
 # The SDK uses a Windows-style #include "FM\wHumanCustomPhysicsAPI.h"
