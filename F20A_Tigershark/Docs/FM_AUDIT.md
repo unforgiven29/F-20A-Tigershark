@@ -190,3 +190,14 @@ missile launch envelopes, store drag, flap actuator rate, bar spacing, the VS ve
 
 **Offline verification:** `Tools/sim/render_all.sh` runs every HUD and DDI page through a stand-in for DCS's element and clipping rules
 and checks that nothing drawn leaves the glass or the display face. It writes PNGs to `Docs/avionics_renders/`.
+
+### 8.1 A/G and HOTAS additions
+- **Stores:** AGM-65A/B/D on LAU-117 (stations 2, 3, 5, 6; secondary sources), Mk-81, Mk-20 Rockeye, LAU-61 and LAU-3 Hydra, in addition to
+  the manual's Mk-82, Mk-84 and tanks. Every CLSID was checked against the DCS database dump (Quaggles/dcs-lua-datamine).
+- **HOTAS (F/A-18-type stick and throttle, manual fig 1-58):**
+  - Sensor control switch. In A/A, FWD = boresight, LEFT/RIGHT = super search, AFT = vertical acquisition. In A/G, FWD = HUD, LEFT/RIGHT = DDI.
+  - TDC slew and depress, undesignate, A/G mode select, weapon release, cage/uncage, and the CAS reset paddle (cosmetic).
+- **A/G functions:** weapon-model stepping, HUD target designation with stabilisation, and a CCIP pipper. The pipper uses a drag-free bomb solution; the rocket and
+  gun solutions are a short straight-line ESTIMATE.
+- **Mavericks:** launched with the weapon release button. The seeker then picks its own target, because DCS's simple weapon system exposes no Maverick slaving. **Unverified in DCS.**
+- **Not yet:** AUTO (CCRP) delivery, ripple QTY/MLT/INT programs, and the A/G radar modes (MAP, GMTI, SEA).

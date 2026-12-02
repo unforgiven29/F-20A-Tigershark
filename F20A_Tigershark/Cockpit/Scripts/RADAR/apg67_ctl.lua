@@ -47,6 +47,9 @@ local CMD = {   -- DCS iCommand ids (keyboard/joystick bindings in Input/)
 }
 for _, c in pairs(CMD) do dev:listen_command(c) end
 for _, c in pairs(RDR_CMD) do dev:listen_command(c) end
+for _, c in ipairs({ WPN_CMD.SCS_FWD, WPN_CMD.SCS_AFT, WPN_CMD.SCS_LEFT, WPN_CMD.SCS_RIGHT }) do dev:listen_command(c) end
+local P_WPN_MASTER = get_param_handle("WPN_MASTER")
+local function ag_mode() return (P_WPN_MASTER:get() or 0) > 1.5 end
 
 -- ---------------------------------------------------------------- state
 local st = {
@@ -167,7 +170,12 @@ function SetCommand(command, value)
     elseif command == CMD.VS then st.acq = "VA"; set_mode("AACQ")
     elseif command == RDR_CMD.AUTO_ACQ then
         st.acq = ({ SS = "VA", VA = "BST", BST = "SS" })[st.acq] or "SS"; set_mode("AACQ")
+    -- sensor control switch (A/A only): FWD boresight, LEFT/RIGHT super search, AFT vertical acquisition
+    elseif command == WPN_CMD.SCS_FWD and not ag_mode() then st.acq = "BST"; set_mode("AACQ")
+    elseif (command == WPN_CMD.SCS_LEFT or command == WPN_CMD.SCS_RIGHT) and not ag_mode() then st.acq = "SS"; set_mode("AACQ")
+    elseif command == WPN_CMD.SCS_AFT and not ag_mode() then st.acq = "VA"; set_mode("AACQ")
     elseif command == CMD.LOCK then
+        if ag_mode() then return end
         if st.lock then break_lock() else st.want_lock = true end
     elseif command == RDR_CMD.UNDESIGNATE then
         if st.lock or st.mode == "AACQ" then break_lock() end

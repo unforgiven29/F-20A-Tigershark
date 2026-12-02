@@ -112,7 +112,7 @@ F20A = {
     -- 5 R inboard, 6 R outboard, 7 R wingtip.  Store/station assignments:
     --   manual   : AIM-9 on the wingtips; Mk-82 (82GP) outboard; 260 gal tanks inboard; 275 gal tank or
     --              Mk-84 (84GP) on the centreline; two guns (fig 1-61, fig 1-12, p 1-25).
-    --   secondary: AIM-7 Sparrow on the underwing pylons (Northrop marketing / reference works; the
+    --   secondary: AIM-7 Sparrow and AGM-65 Maverick on the underwing pylons (Northrop marketing / reference works; the
     --              1984 flight-test manual's A/A weapon select covers only gun and AIM-9).
     --   F-5E wing: other F-5-qualified bombs/rockets on the same wing stations.
     -- Store positions (X fwd, Y up, Z right, m) follow the F-5E wing stations, which the F-20 shares,
@@ -129,6 +129,15 @@ F20A = {
             { CLSID = "{AIS_ASQ_T50}" },
         }),
         pylon(2, 0, -1.40, -0.80, -3.13, { use_full_connector_position = false, DisplayName = "2" }, {
+            { CLSID = "LAU_117_AGM_65A" },                         -- AGM-65A (TV) on LAU-117 (secondary source)
+            { CLSID = "LAU_117_AGM_65B" },                         -- AGM-65B (TV, scene magnification)
+            { CLSID = "{444BA8AE-82A7-4345-842E-76154EFCCA46}" },   -- AGM-65D (IIR) on LAU-117
+            { CLSID = "{90321C8E-7ED1-47D4-A160-E074D5ABD902}" },   -- Mk-81
+            { CLSID = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}" },   -- Mk-20 Rockeye
+            { CLSID = "{3DFB7321-AB0E-11d7-9897-000476191836}" },   -- LAU-61 Hydra
+            { CLSID = "LAU3_HE151" },
+            { CLSID = "LAU3_HE5" },
+            { CLSID = "LAU3_WP156" },
             { CLSID = "{8D399DDA-FF81-4F14-904D-099B34FE7918}" },   -- AIM-7M (secondary source)
             { CLSID = "{AIM-7F}" },                                 -- AIM-7F (secondary source)
             { CLSID = "{BCE4E030-38E9-423E-98ED-24BE3DA87C32}" },   -- Mk-82
@@ -151,6 +160,15 @@ F20A = {
             { CLSID = "{BDU-33}" },
         }),
         pylon(3, 0, -1.40, -0.86, -2.33, { use_full_connector_position = false, DisplayName = "3" }, {
+            { CLSID = "LAU_117_AGM_65A" },                         -- AGM-65A (TV) on LAU-117 (secondary source)
+            { CLSID = "LAU_117_AGM_65B" },                         -- AGM-65B (TV, scene magnification)
+            { CLSID = "{444BA8AE-82A7-4345-842E-76154EFCCA46}" },   -- AGM-65D (IIR) on LAU-117
+            { CLSID = "{90321C8E-7ED1-47D4-A160-E074D5ABD902}" },   -- Mk-81
+            { CLSID = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}" },   -- Mk-20 Rockeye
+            { CLSID = "{3DFB7321-AB0E-11d7-9897-000476191836}" },   -- LAU-61 Hydra
+            { CLSID = "LAU3_HE151" },
+            { CLSID = "LAU3_HE5" },
+            { CLSID = "LAU3_WP156" },
             { CLSID = "{F20A_PTB_260}" },                           -- 260 gal (manual fig 1-12)
             { CLSID = "{8D399DDA-FF81-4F14-904D-099B34FE7918}" },   -- AIM-7M (secondary source)
             { CLSID = "{AIM-7F}" },
@@ -172,6 +190,8 @@ F20A = {
             { CLSID = "{BDU-33}" },
         }),
         pylon(4, 0, -0.30, -0.95, 0.0, { use_full_connector_position = false, DisplayName = "4" }, {
+            { CLSID = "{90321C8E-7ED1-47D4-A160-E074D5ABD902}" },   -- Mk-81
+            { CLSID = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}" },   -- Mk-20 Rockeye
             { CLSID = "{0395076D-2F77-4420-9D33-087A4398130B}" },   -- 275 gal (manual fig 1-12)
             { CLSID = "{AB8B8299-F1CC-4359-89B5-2172E0CF4A5A}" },   -- Mk-84 (manual "84GP")
             { CLSID = "{BCE4E030-38E9-423E-98ED-24BE3DA87C32}" },   -- Mk-82
@@ -187,6 +207,15 @@ F20A = {
             { CLSID = "{BDU-33}" },
         }),
         pylon(5, 0, -1.40, -0.86, 2.33, { use_full_connector_position = false, DisplayName = "5" }, {
+            { CLSID = "LAU_117_AGM_65A" },                         -- AGM-65A (TV) on LAU-117 (secondary source)
+            { CLSID = "LAU_117_AGM_65B" },                         -- AGM-65B (TV, scene magnification)
+            { CLSID = "{444BA8AE-82A7-4345-842E-76154EFCCA46}" },   -- AGM-65D (IIR) on LAU-117
+            { CLSID = "{90321C8E-7ED1-47D4-A160-E074D5ABD902}" },   -- Mk-81
+            { CLSID = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}" },   -- Mk-20 Rockeye
+            { CLSID = "{3DFB7321-AB0E-11d7-9897-000476191836}" },   -- LAU-61 Hydra
+            { CLSID = "LAU3_HE151" },
+            { CLSID = "LAU3_HE5" },
+            { CLSID = "LAU3_WP156" },
             { CLSID = "{F20A_PTB_260}" },                           -- 260 gal (manual fig 1-12)
             { CLSID = "{8D399DDA-FF81-4F14-904D-099B34FE7918}" },   -- AIM-7M (secondary source)
             { CLSID = "{AIM-7F}" },
@@ -208,6 +237,15 @@ F20A = {
             { CLSID = "{BDU-33}" },
         }),
         pylon(6, 0, -1.40, -0.80, 3.13, { use_full_connector_position = false, DisplayName = "6" }, {
+            { CLSID = "LAU_117_AGM_65A" },                         -- AGM-65A (TV) on LAU-117 (secondary source)
+            { CLSID = "LAU_117_AGM_65B" },                         -- AGM-65B (TV, scene magnification)
+            { CLSID = "{444BA8AE-82A7-4345-842E-76154EFCCA46}" },   -- AGM-65D (IIR) on LAU-117
+            { CLSID = "{90321C8E-7ED1-47D4-A160-E074D5ABD902}" },   -- Mk-81
+            { CLSID = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}" },   -- Mk-20 Rockeye
+            { CLSID = "{3DFB7321-AB0E-11d7-9897-000476191836}" },   -- LAU-61 Hydra
+            { CLSID = "LAU3_HE151" },
+            { CLSID = "LAU3_HE5" },
+            { CLSID = "LAU3_WP156" },
             { CLSID = "{8D399DDA-FF81-4F14-904D-099B34FE7918}" },   -- AIM-7M (secondary source)
             { CLSID = "{AIM-7F}" },                                 -- AIM-7F (secondary source)
             { CLSID = "{BCE4E030-38E9-423E-98ED-24BE3DA87C32}" },   -- Mk-82

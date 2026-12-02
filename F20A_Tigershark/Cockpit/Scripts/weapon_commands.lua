@@ -14,6 +14,14 @@ WPN_CMD = {
     EMER_JETTISON = 4011,        -- ACP emergency jettison button
     WPN_STEP = 4012,             -- stores display STP: step to the next station of the selected weapon
     NAV_MODE = 4013,             -- return to NAV master mode
+    -- F/A-18-type stick: 5-position sensor control switch (NTM 1F-20A-1 pp 1-92, 1-116)
+    SCS_FWD = 4014,              -- A/A: AUTO ACQ boresight      A/G: target designator to HUD
+    SCS_AFT = 4015,              -- A/A: AUTO ACQ vertical acq.  A/G: no function
+    SCS_LEFT = 4016,             -- A/A: AUTO ACQ super search   A/G: designator to left DDI
+    SCS_RIGHT = 4017,            -- A/A: AUTO ACQ super search   A/G: designator to right DDI
+    TDC_DEPRESS = 4018,          -- throttle TDC depress: A/G designate (A/A lock is iCommandPlaneChangeLock)
+    CAS_RESET = 4019,            -- stick CAS reset paddle (cosmetic: CAS failures are not simulated)
+    TDC_LEFT = 4020, TDC_RIGHT = 4021, TDC_UP = 4022, TDC_DOWN = 4023, TDC_STOP = 4024,   -- HUD designator slew
 }
 RDR_CMD = {
     UNDESIGNATE = 4101,          -- throttle undesignate button: break lock / reject AUTO ACQ

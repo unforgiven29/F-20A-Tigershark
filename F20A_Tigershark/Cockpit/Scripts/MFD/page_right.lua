@@ -60,8 +60,8 @@ mfd_group("sms_safe_g", "sms", { "WPN_ARM" }, { { "parameter_in_range", 0, -0.5,
 mfd_text("sms_safe", "SAFE", nil, { 0, -0.12 }, "CenterCenter", 0.075, "sms_safe_g")
 -- station label positions (1 L tip ... 7 R tip)
 local ST = { { -0.68, -0.26 }, { -0.47, -0.10 }, { -0.29, 0.02 }, { 0.0, 0.13 }, { 0.29, 0.02 }, { 0.47, -0.10 }, { 0.68, -0.26 } }
--- store types (Systems/weapons.lua): 1 AIM-9, 2 AIM-7, 3 bomb, 4 rocket, 5 tank, 6 other
-local LBL = { [1] = "9", [2] = "7", [3] = "GP", [4] = "RKT", [5] = "F", [6] = "*" }
+-- store types (Systems/weapons.lua): 1 AIM-9, 2 AIM-7, 3 bomb, 4 rocket, 5 tank, 6 other, 7 AGM-65
+local LBL = { [1] = "9", [2] = "7", [3] = "GP", [4] = "RKT", [5] = "F", [6] = "*", [7] = "MAV" }
 for i, pos in ipairs(ST) do
     for t, lbl in pairs(LBL) do
         local g = string.format("sms_st%d_t%d", i, t)

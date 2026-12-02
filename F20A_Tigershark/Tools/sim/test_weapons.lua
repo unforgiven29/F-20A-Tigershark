@@ -62,5 +62,43 @@ SetCommand(WPN_CMD.RELEASE_ON, 1); SetCommand(WPN_CMD.RELEASE_OFF, 1); tick()
 check("release drops station 5", STUB.launched[3] == 4)
 SetCommand(WPN_CMD.EMER_JETTISON, 1)
 check("emergency jettison", STUB.jettisoned)
+-- ---- A/G: Mavericks, rockets, weapon cycling, HUD designation, CCIP
+local MAV = { level1 = 4, level2 = 4, level3 = 8, level4 = 0 }
+local RKT = { level1 = 4, level2 = 7, level3 = 33, level4 = 0 }
+STUB.stations[1] = { count = 1, CLSID = "LAU_117_AGM_65B", weapon = MAV }            -- st 2
+STUB.stations[5] = { count = 1, CLSID = "LAU_117_AGM_65B", weapon = MAV }            -- st 6
+STUB.stations[2] = { count = 7, CLSID = "{A021F29D-18AB-4d3e-985C-FC9C60E35E9E}", weapon = RKT }   -- st 3
+STUB.stations[4] = { count = 1, CLSID = "{BCE4E030-38E9-423E-98ED-24BE3DA87C32}", weapon = BOMB }  -- st 5
+local new_sensor = { getHeading = function() return 0 end, getPitch = function() return -0.35 end, getRoll = function() return 0 end,
+                getRadarAltitude = function() return 1000 end, getBarometricAltitude = function() return 1000 end,
+                getSelfVelocity = function() return 200, -70, 0 end, getAngleOfSlide = function() return 0 end,
+                getTrueAirSpeed = function() return 212 end }
+for k, v in pairs(new_sensor) do STUB.base[k] = v end
+SetCommand(WPN_CMD.NAV_MODE, 1); tick(25)
+check("station 2 classified as AGM-65", P("WPN_ST2_TYPE") == 7 and P("WPN_N_MAV") == 2)
+SetCommand(WPN_CMD.AG_MODE, 1); tick()
+check("A/G entry: bombs first priority (station 5)", P("WPN_SEL") == 4 and P("WPN_STATION") == 5)
+SetCommand(WPN_CMD.WPN_STEP, 1); tick()
+check("weapon step -> rockets", P("WPN_SEL") == 5 and P("WPN_STATION") == 3)
+SetCommand(WPN_CMD.WPN_STEP, 1); tick()
+check("weapon step -> Maverick, inboard-first order 3,5,2,6 -> station 2", P("WPN_SEL") == 6 and P("WPN_STATION") == 2)
+local n0 = #STUB.launched
+SetCommand(WPN_CMD.RELEASE_ON, 1); SetCommand(WPN_CMD.RELEASE_OFF, 1); tick()
+check("Maverick launched on weapon release", #STUB.launched == n0 + 1 and STUB.launched[#STUB.launched] == 1)
+SetCommand(WPN_CMD.WPN_STEP, 1); tick()
+check("weapon step wraps to bombs", P("WPN_SEL") == 4)
+check("CCIP solution valid in a 20 deg dive at 1,000 m", P("HUD_CCIP_V") == 1)
+-- bomb from 1000 m AGL, 200 m/s horizontal, 70 m/s descent: t = 8.83 s, dx = 1766 m, depression 29.5 deg,
+-- pitch -20 deg -> pipper (29.5 - 20) deg = 165 mrad below the boresight
+check(string.format("CCIP elevation ~ -165 mrad (%.0f)", P("HUD_CCIP_Y")), math.abs(P("HUD_CCIP_Y") + 165) < 5)
+SetCommand(WPN_CMD.SCS_FWD, 1); tick()
+check("sensor control FWD in A/G: designator to HUD", P("WPN_TDC") == 1 and P("HUD_AGTD_V") == 1)
+SetCommand(WPN_CMD.TDC_RIGHT, 1); tick(20); SetCommand(WPN_CMD.TDC_STOP, 1)
+local x1 = P("HUD_AGTD_X")
+check("TDC slews the HUD diamond", x1 > 50)
+SetCommand(WPN_CMD.TDC_DEPRESS, 1); tick()
+check("TDC depress designates (stabilised)", P("HUD_AGTD_DES") == 1 and math.abs(P("HUD_AGTD_X") - x1) < 1)
+SetCommand(RDR_CMD.UNDESIGNATE, 1); tick()
+check("undesignate clears the A/G target", P("HUD_AGTD_DES") == 0)
 print(fails .. " failure(s)")
 os.exit(fails == 0 and 0 or 1)

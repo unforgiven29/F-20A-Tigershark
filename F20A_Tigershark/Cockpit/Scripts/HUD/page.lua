@@ -335,3 +335,23 @@ do
     end
     lines("acm_bst_ellipse", s, "acm_bst")
 end
+
+-- ================================================================ A/G (NTM 1F-20A-1 figs 1-75..1-80, pp 1-92, 1-122)
+-- CCIP pipper: circle with centre dot on the computed impact point (bombs, rockets, A/G guns)
+group("ccip_g", nil, { "HUD_CCIP_V", "HUD_CCIP_X", "HUD_CCIP_Y" },
+      { vis(0.5, 1.5), { "move_left_right_using_parameter", 1, 1.0 }, { "move_up_down_using_parameter", 2, 1.0 } })
+lines("ccip_circle", circle_segs(9, 20), "ccip_g")
+lines("ccip_dot", circle_segs(1.5, 8), "ccip_g", nil, nil, nil, 3.0)
+group("ccip_lbl_g", nil, { "HUD_CCIP_V" }, { vis(0.5, 1.5) })
+text("ccip_lbl", "CCIP", nil, { -120, -75 }, "LeftCenter", "ccip_lbl_g")
+-- target designator diamond (TDC assigned to the HUD) / designated target (inertially stabilised, filled centre)
+group("agtd_g", nil, { "HUD_AGTD_V", "HUD_AGTD_X", "HUD_AGTD_Y" },
+      { vis(0.5, 1.5), { "move_left_right_using_parameter", 1, 1.0 }, { "move_up_down_using_parameter", 2, 1.0 } })
+lines("agtd_diamond", { { 0, 10 }, { 10, 0 }, { 10, 0 }, { 0, -10 }, { 0, -10 }, { -10, 0 }, { -10, 0 }, { 0, 10 } }, "agtd_g")
+group("agtd_des_g", "agtd_g", { "HUD_AGTD_DES" }, { vis(0.5, 1.5) })
+lines("agtd_des_dot", circle_segs(2, 8), "agtd_des_g", nil, nil, nil, 3.5)
+-- selected A/G weapon and quantity (bottom centre, as SW2 in A/A)
+for _, w in ipairs({ { 4, "GP%1.0f", "WPN_N_BOMB" }, { 5, "RKT%1.0f", "WPN_N_RKT" }, { 6, "MAV%1.0f", "WPN_N_MAV" } }) do
+    group("agw_" .. w[1], nil, { "WPN_SEL", "WPN_MASTER" }, { vis(w[1] - 0.5, w[1] + 0.5), { "parameter_in_range", 1, 1.5, 2.5 } })
+    text("agw_t" .. w[1], w[2], w[3], { -6, -99 }, "CenterCenter", "agw_" .. w[1])
+end

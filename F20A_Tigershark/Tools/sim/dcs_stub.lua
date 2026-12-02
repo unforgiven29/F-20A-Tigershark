@@ -32,11 +32,15 @@ function Dev:emergency_jettison() STUB.jettisoned = true end
 function Dev:set_power(v) STUB.radar_power = v end
 function Dev:get_power() return STUB.radar_power end
 function GetSelf() return setmetatable({}, Dev) end
+STUB.base = nil
 function get_base_data()
-    return STUB.sensor or {
+    if STUB.sensor then return STUB.sensor end
+    if STUB.base then return STUB.base end
+    STUB.base = {
         getPitch = function() return 0 end, getRoll = function() return 0 end, getHeading = function() return 0 end,
         getBarometricAltitude = function() return 3000 end, getTrueAirSpeed = function() return 200 end,
         getIndicatedAirSpeed = function() return 180 end, getMachNumber = function() return 0.6 end,
         getWOW_LeftMainLandingGear = function() return 0 end,
     }
+    return STUB.base
 end

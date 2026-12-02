@@ -11,7 +11,7 @@ run() {  # page kind state title
     python3 Tools/sim/raster.py "$TMP/g.txt" "$OUT/${3#p_}.png" "$2" "$4" || fail=1
 }
 for s in hud_nav:"HUD NAV (fig 1-30)" hud_aim9:"HUD A/A AIM-9 STT (fig 1-69)" hud_gun:"HUD A/A GUN (fig 1-69)" \
-         hud_ss:"HUD AUTO ACQ super search" hud_va:"HUD AUTO ACQ vertical" hud_bst:"HUD AUTO ACQ boresight"; do
+         hud_ccip:"HUD A/G CCIP + designated target" hud_ss:"HUD AUTO ACQ super search" hud_va:"HUD AUTO ACQ vertical" hud_bst:"HUD AUTO ACQ boresight"; do
     run Cockpit/Scripts/HUD/page.lua hud "p_${s%%:*}" "${s#*:}"
 done
 for s in rws:"DDI RWS (fig 1-70)" tws:"DDI TWS (fig 1-72)" vs:"DDI VS (fig 1-71)" stt:"DDI STT memory" \
@@ -20,6 +20,7 @@ for s in rws:"DDI RWS (fig 1-70)" tws:"DDI TWS (fig 1-72)" vs:"DDI VS (fig 1-71)
 done
 run Cockpit/Scripts/MFD/page_right.lua mfd p_hsi "DDI HSI (NAV)"
 run Cockpit/Scripts/MFD/page_right.lua mfd p_sms "DDI STORES (fig 1-61)"
+run Cockpit/Scripts/MFD/page_right.lua mfd p_sms_mav "DDI STORES Maverick"
 run Cockpit/Scripts/PANEL/page.lua mfd p_panel "panel readouts"
 [ $fail -eq 0 ] && echo "ALL PAGES FIT" || echo "SOME PAGES DO NOT FIT"
 exit $fail

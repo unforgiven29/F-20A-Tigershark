@@ -5,6 +5,10 @@ local AIM9L = "{AIM-9L}"
 local AIM7M = "{8D399DDA-FF81-4F14-904D-099B34FE7918}"
 local MK82 = "{BCE4E030-38E9-423E-98ED-24BE3DA87C32}"
 local MK84 = "{AB8B8299-F1CC-4359-89B5-2172E0CF4A5A}"
+local MAV_B = "LAU_117_AGM_65B"
+local MAV_D = "{444BA8AE-82A7-4345-842E-76154EFCCA46}"
+local MK20 = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}"
+local LAU68 = "{A021F29D-18AB-4d3e-985C-FC9C60E35E9E}"
 local TANK275 = "{0395076D-2F77-4420-9D33-087A4398130B}"
 local TANK260 = "{F20A_PTB_260}"
 
@@ -35,6 +39,11 @@ local unitPayloads = {
         -- Manual fig 1-61 (A/G stores display): 82GP outboard, tanks inboard, 84GP centreline, AIM-9 tips
         load("2x AIM-9P, 2x Mk-82, Mk-84, 2x 260 gal", AG, { [1] = AIM9P, [2] = MK82, [3] = TANK260, [4] = MK84, [5] = TANK260, [6] = MK82, [7] = AIM9P }),
         load("2x AIM-9P, 4x Mk-82, CL 275 gal", AG, { [1] = AIM9P, [2] = MK82, [3] = MK82, [4] = TANK275, [5] = MK82, [6] = MK82, [7] = AIM9P }),
+        -- Secondary sources: AGM-65 on the wing pylons
+        load("2x AIM-9P, 2x AGM-65B, CL 275 gal", AG, { [1] = AIM9P, [3] = MAV_B, [4] = TANK275, [5] = MAV_B, [7] = AIM9P }),
+        load("2x AIM-9P, 4x AGM-65D", AG, { [1] = AIM9P, [2] = MAV_D, [3] = MAV_D, [5] = MAV_D, [6] = MAV_D, [7] = AIM9P }),
+        load("2x AIM-9P, 4x Mk-20, CL 275 gal", AG, { [1] = AIM9P, [2] = MK20, [3] = MK20, [4] = TANK275, [5] = MK20, [6] = MK20, [7] = AIM9P }),
+        load("2x AIM-9P, 4x LAU-68 M151, CL 275 gal", AG, { [1] = AIM9P, [2] = LAU68, [3] = LAU68, [4] = TANK275, [5] = LAU68, [6] = LAU68, [7] = AIM9P }),
     },
     ["tasks"] = {},
 }

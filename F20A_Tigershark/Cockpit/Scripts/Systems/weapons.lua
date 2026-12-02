@@ -21,11 +21,13 @@ local function sens(fn, d) if not fn then return d end local ok, v = pcall(fn); 
 local iCommandPlaneFire, iCommandPlaneFireOff = 84, 85
 local wsType_Bomb, wsType_Missile, wsType_NURS = 5, 4, 7
 local wsType_AA_Missile, wsType_FuelTank, wsType_Rocket = 7, 43, 33
+local wsType_AS_Missile = 8
 local N_STATIONS = 7
 local GUN_ROUNDS = 280
 local GUN_RATE = 1500 / 60          -- rounds per second per gun (M39)
 
 for _, c in pairs(WPN_CMD) do dev:listen_command(c) end
+dev:listen_command(RDR_CMD.UNDESIGNATE)
 
 local function p(n) return get_param_handle(n) end
 local P = {
@@ -39,6 +41,10 @@ local P = {
     shoot = p("WPN_SHOOT"),         -- in-range / shoot cue for the HUD
     inhibit = p("WPN_INHIBIT"),     -- 1 when the trigger was pulled but launch was inhibited
     rdr_req = p("RDR_REQ"), rdr_req_n = p("RDR_REQ_N"),
+    -- A/G: target designator assignment (1 HUD, 2 left DDI, 3 right DDI), HUD diamond, CCIP pipper
+    tdc = p("WPN_TDC"), agtd_v = p("HUD_AGTD_V"), agtd_x = p("HUD_AGTD_X"), agtd_y = p("HUD_AGTD_Y"),
+    agtd_des = p("HUD_AGTD_DES"), ccip_v = p("HUD_CCIP_V"), ccip_x = p("HUD_CCIP_X"), ccip_y = p("HUD_CCIP_Y"),
+    n_mav = p("WPN_N_MAV"), n_bomb = p("WPN_N_BOMB"), n_rkt = p("WPN_N_RKT"),
     -- HUD weapon symbology (HUD/page.lua, NTM fig 1-69)
     ase = p("WPN_ASE"), gunmode = p("WPN_GUNMODE"),
     steer_x = p("HUD_STEER_X"), steer_y = p("HUD_STEER_Y"), rbar = p("HUD_RBAR"),
@@ -59,6 +65,7 @@ for i = 1, N_STATIONS do
 end
 
 local st = {
+    tdc = 3, td_x = 0.0, td_y = -60.0, tslew_x = 0, tslew_y = 0, agt = nil,
     arm = false, master = 0, sel = 0, station = 0,
     trigger = false, release = false, caged = true,
     gun = { GUN_ROUNDS, GUN_ROUNDS }, firing = false,
@@ -75,6 +82,7 @@ local function classify(info)
         if c:find("AIM%-7") or c:find("8D399DDA") then return 2 end
         return 1
     end
+    if w.level2 == wsType_Missile and (w.level3 == wsType_AS_Missile or c:find("AGM%-65") or c:find("444BA8AE")) then return 7 end
     if w.level2 == wsType_Bomb then return 3 end
     if w.level3 == wsType_Rocket or w.level2 == wsType_NURS then return 4 end
     if w.level3 == wsType_FuelTank then return 5 end
@@ -97,7 +105,12 @@ local ORDER = {
     [2] = { 3, 5, 2, 6, 4 },             -- AIM-7
     [3] = { 2, 6, 3, 5, 4 },             -- bombs
     [4] = { 2, 6, 3, 5, 4 },             -- rockets
+    [7] = { 3, 5, 2, 6 },                -- AGM-65 Maverick (wing pylons)
 }
+-- WPN_SEL code <-> store kind
+local SEL_KIND = { [2] = 1, [3] = 2, [4] = 3, [5] = 4, [6] = 7 }
+local KIND_SEL = { [1] = 2, [2] = 3, [3] = 4, [4] = 5, [7] = 6 }
+local AG_KINDS = { 3, 4, 7 }
 local function first_station(kind, after)
     local order = ORDER[kind]; if not order then return 0 end
     local start = 1
@@ -142,18 +155,31 @@ local function select_aa(kind)
     st.caged = true
 end
 
+-- A/G mode select switch (p 1-92): first press = A/G master mode, first-priority weapon; further presses
+-- step to the next station carrying the same weapon model.
 local function select_ag()
-    if st.master == 2 then
-        local kind = st.sel == 4 and 3 or 4
+    local kind = SEL_KIND[st.sel]
+    if st.master == 2 and kind and kind >= 3 then
         local nxt = first_station(kind, st.station)
         if nxt > 0 then st.station = nxt end
     else
-        st.master = 2
-        if count_of(3) > 0 then st.sel = 4; st.station = first_station(3)
-        elseif count_of(4) > 0 then st.sel = 5; st.station = first_station(4)
-        else st.sel = 1; st.station = 0 end      -- A/G guns
+        st.master = 2; st.sel = 1; st.station = 0      -- A/G guns if nothing else
+        for _, k in ipairs(AG_KINDS) do
+            if count_of(k) > 0 then st.sel = KIND_SEL[k]; st.station = first_station(k); break end
+        end
+        st.tdc = 3                                     -- designator assigned to the right DDI on A/G entry
     end
     if st.station > 0 then dev:select_station(st.station - 1) end
+end
+-- stores display weapon select (priority 1/2/3 weapon PBs, fig 1-61): next A/G weapon type
+local function next_ag_weapon()
+    local cur = SEL_KIND[st.sel]
+    local start = 0
+    for i, k in ipairs(AG_KINDS) do if k == cur then start = i end end
+    for n = 1, #AG_KINDS do
+        local k = AG_KINDS[((start + n - 1) % #AG_KINDS) + 1]
+        if count_of(k) > 0 then st.sel = KIND_SEL[k]; st.station = first_station(k); dev:select_station(st.station - 1); return end
+    end
 end
 
 local function set_gun(on)
@@ -178,8 +204,25 @@ function SetCommand(command, value)
     elseif command == WPN_CMD.AG_MODE then select_ag()
     elseif command == WPN_CMD.NAV_MODE then st.master = 0; st.sel = 0; st.station = 0
     elseif command == WPN_CMD.WPN_STEP then
-        local kind = ({ [2] = 1, [3] = 2, [4] = 3, [5] = 4 })[st.sel]
-        if kind then local n = first_station(kind, st.station); if n > 0 then st.station = n; dev:select_station(n - 1) end end
+        if st.master == 2 then next_ag_weapon()
+        else
+            local kind = SEL_KIND[st.sel]
+            if kind then local n = first_station(kind, st.station); if n > 0 then st.station = n; dev:select_station(n - 1) end end
+        end
+    -- sensor control switch, A/G: assign the target designator (p 1-93). A/A functions are in the radar.
+    elseif command == WPN_CMD.SCS_FWD and st.master == 2 then st.tdc = 1
+    elseif command == WPN_CMD.SCS_LEFT and st.master == 2 then st.tdc = 2
+    elseif command == WPN_CMD.SCS_RIGHT and st.master == 2 then st.tdc = 3
+    elseif command == WPN_CMD.TDC_LEFT then st.tslew_x = -1
+    elseif command == WPN_CMD.TDC_RIGHT then st.tslew_x = 1
+    elseif command == WPN_CMD.TDC_UP then st.tslew_y = 1
+    elseif command == WPN_CMD.TDC_DOWN then st.tslew_y = -1
+    elseif command == WPN_CMD.TDC_STOP then st.tslew_x, st.tslew_y = 0, 0
+    elseif command == WPN_CMD.TDC_DEPRESS and st.master == 2 and st.tdc == 1 then
+        -- HUD designation: the diamond position becomes an inertially stabilised target (p 1-92)
+        local hdg, pitch = sens(sensor.getHeading, 0), sens(sensor.getPitch, 0)
+        st.agt = { az = hdg - st.td_x / 1000, el = pitch + st.td_y / 1000 }
+    elseif command == RDR_CMD.UNDESIGNATE and st.master == 2 then st.agt = nil
     elseif command == WPN_CMD.CAGE_TOGGLE then st.caged = not st.caged
     elseif command == WPN_CMD.EMER_JETTISON then dev:emergency_jettison()
     elseif command == WPN_CMD.TRIGGER_ON then
@@ -198,9 +241,12 @@ function SetCommand(command, value)
     elseif command == WPN_CMD.TRIGGER_OFF then st.trigger = false
     elseif command == WPN_CMD.RELEASE_ON then
         st.release = true
-        if st.arm and st.master == 2 and (st.sel == 4 or st.sel == 5) and launch_selected() then
+        -- CCIP / manual delivery: released when the button is pressed (p 1-92). Maverick: launched on the
+        -- button; the DCS seeker picks its own target near the launch line of sight.
+        local kind = SEL_KIND[st.sel]
+        if st.arm and st.master == 2 and kind and kind >= 3 and launch_selected() then
             scan_stations()
-            local nxt = first_station(st.sel == 4 and 3 or 4, st.station)
+            local nxt = first_station(kind, st.station)
             if nxt > 0 then st.station = nxt; dev:select_station(nxt - 1) end
         end
     elseif command == WPN_CMD.RELEASE_OFF then st.release = false
@@ -294,7 +340,62 @@ function update()
     P.sel:set(st.sel)
     P.station:set(st.station)
     P.cage:set(st.caged and 1 or 0)
-    P.n_aim9:set(count_of(1)); P.n_aim7:set(count_of(2)); P.n_ag:set(count_of(3) + count_of(4))
+    P.n_aim9:set(count_of(1)); P.n_aim7:set(count_of(2)); P.n_ag:set(count_of(3) + count_of(4) + count_of(7))
+    P.n_mav:set(count_of(7)); P.n_bomb:set(count_of(3)); P.n_rkt:set(count_of(4))
+
+    -- ---- A/G: HUD target designator diamond and CCIP
+    local ag = st.master == 2
+    P.tdc:set(ag and st.tdc or 0)
+    local hdg, pitch, roll = sens(sensor.getHeading, 0), sens(sensor.getPitch, 0), sens(sensor.getRoll, 0)
+    if st.agt then        -- designated: project the stabilised line of sight back into the HUD
+        st.td_x = (hdg - st.agt.az) * 1000; st.td_y = (st.agt.el - pitch) * 1000
+        -- (heading wrap)
+        if st.td_x > 3141 then st.td_x = st.td_x - 6283 elseif st.td_x < -3141 then st.td_x = st.td_x + 6283 end
+    elseif ag and st.tdc == 1 then
+        st.td_x = math.max(-190, math.min(190, st.td_x + st.tslew_x * 60 * DT))
+        st.td_y = math.max(-200, math.min(180, st.td_y + st.tslew_y * 60 * DT))
+    end
+    P.agtd_v:set((ag and (st.tdc == 1 or st.agt)) and 1 or 0)
+    P.agtd_x:set(math.max(-200, math.min(200, st.td_x))); P.agtd_y:set(math.max(-210, math.min(200, st.td_y)))
+    P.agtd_des:set(st.agt and 1 or 0)
+    -- CCIP (bombs, rockets, A/G guns): impact point of the selected store, drag-free (low-drag bombs) with
+    -- fall time from height above ground; rockets/guns fly a short straight-line trajectory (ESTIMATE).
+    local kind = SEL_KIND[st.sel]
+    local valid = 0
+    if ag and (kind == 3 or kind == 4 or st.sel == 1) then
+        local agl = sens(sensor.getRadarAltitude, 0)
+        if agl <= 1 then agl = sens(sensor.getBarometricAltitude, 0) end
+        local vx, vy, vz = 0, 0, 0
+        local ok, a, b, c = pcall(function() return sensor.getSelfVelocity() end)
+        if ok and a then vx, vy, vz = a, b, c end
+        local vh = math.sqrt(vx * vx + vz * vz)
+        local g = 9.81
+        local t
+        if kind == 3 then
+            -- h = -vy t + g t^2 / 2  (vy positive up)
+            local disc = vy * vy + 2 * g * agl
+            t = (vy + math.sqrt(math.max(0, disc))) / g
+        else
+            local vm = (kind == 4) and (math.sqrt(vh * vh + vy * vy) + 600) or (math.sqrt(vh * vh + vy * vy) + 1036)
+            local gamma = math.atan2(vy, math.max(vh, 1))
+            t = agl / math.max(30, vm * math.max(0.05, -math.sin(gamma - 0.02)))
+            vh = vm * math.cos(gamma); vy = vm * math.sin(gamma)
+        end
+        if t and t > 0 and t < 60 then
+            local dx = vh * t
+            local dz = agl                       -- impact is agl below
+            local dep = math.atan2(dz, math.max(dx, 1))          -- depression below the horizon
+            local beta = sens(sensor.getAngleOfSlide, 0)
+            -- elevation relative to boresight in level-wings frame, then rotate by bank
+            local ey = (-dep - pitch) * 1000
+            local ex = -beta * 1000
+            local cr, sr = math.cos(-roll), math.sin(-roll)
+            local hx, hy = ex * cr - ey * sr, ex * sr + ey * cr
+            if hy > -230 and hy < 200 and math.abs(hx) < 200 then valid = 1 end
+            P.ccip_x:set(math.max(-200, math.min(200, hx))); P.ccip_y:set(math.max(-215, math.min(200, hy)))
+        end
+    end
+    P.ccip_v:set(valid)
     P.gun_l:set(math.floor(st.gun[1])); P.gun_r:set(math.floor(st.gun[2]))
 end
 
