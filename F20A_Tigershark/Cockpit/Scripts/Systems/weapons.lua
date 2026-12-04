@@ -556,7 +556,7 @@ function SetCommand(command, value)
                 if active and (get_param_handle("RDR_MODE"):get() or 0) == 4 and (get_param_handle("RDR_P1_V"):get() or 0) > 0.5 then
                     if not st.tws_shot then
                         st.tws_req = (st.tws_req or 0) + 1; get_param_handle("WPN_TWS_REQ"):set(st.tws_req)
-                        st.tws_shot = 2.0                                    -- wait up to 2 s for DCS's radar lock
+                        st.tws_shot = 12.0                                   -- wait up to 12 s for DCS's radar lock (cursor slew onto P1)
                     end
                 else st.inhibit_t = 1.0 end
             elseif st.sel == 3 and (get_param_handle("RADAR_MODE"):get() or 0) ~= 3 and (get_param_handle("RADAR_STT_RANGE"):get() or 0) <= 1 then

@@ -498,7 +498,7 @@ function update()
     if treq ~= st.tws_req_seen then
         st.tws_req_seen = treq
         if st.mode == "TWS" and st.p1 then
-            st.tws_shot = { t = 2.5, az = st.p1.az, r = st.p1.r, vc = st.p1.vc, i = st.p1.i }
+            st.tws_shot = { t = 12.0, az = st.p1.az, r = st.p1.r, el = st.p1.el, vc = st.p1.vc, i = st.p1.i }   -- time to slew the cursor onto P1 (the range slew is slow: 18 km -> 40 km took >2.5 s in the log)
             if st.dl_i ~= st.p1.i then st.dl_i = nil end              -- DCS lock is on another target: re-lock below
         end
     end
@@ -529,7 +529,7 @@ function update()
     if st.tws_shot then
         st.tws_shot.t = st.tws_shot.t - DT
         if st.tws_shot.t <= 0 or st.mode ~= "TWS" then st.tws_shot = nil
-        else want = st.tws_shot; if st.p1 and st.p1.i == want.i then want.az, want.r = st.p1.az, st.p1.r end end
+        else want = st.tws_shot; if st.p1 and st.p1.i == want.i then want.az, want.r, want.el = st.p1.az, st.p1.r, st.p1.el end end
     end
     if not want then
         for _, l in ipairs(st.links) do if not want or l.t < want.t then want = l end end   -- earliest pitbull first
@@ -572,6 +572,18 @@ function update()
 
     -- antenna elevation control: +/-60 deg, ~30 deg/s (rate ESTIMATE)
     st.elev = clamp(st.elev + st.elev_rate * 30 * DEG * DT, -60 * DEG, 60 * DEG)
+    -- the antenna elevation follows the track: in STT, and while a TWS shot / datalink target is being locked, the
+    -- antenna (SCAN_ZONE_ORIGIN_ELEVATION) moves to the target's elevation (rate-limited). Before, it stayed at 0 deg,
+    -- so a target above or below the horizon sat outside the scan and the lock could not form.
+    do
+        local tel = nil
+        if st.mode == "STT" and st.lock then tel = st.lock.el
+        elseif st.dl_cur and st.dl_cur.el then tel = st.dl_cur.el end
+        if tel then
+            tel = clamp(tel, -60 * DEG, 60 * DEG)
+            st.elev = st.elev + clamp(tel - st.elev, -30 * DEG * DT, 30 * DEG * DT)
+        end
+    end
 
     -- cursor slew (about one display width per 2 s)
     -- x spans -1..1 but y only 0..1, so the same rate made vertical slew twice as fast on screen: y at half rate
@@ -821,7 +833,7 @@ function update()
                         get_param_handle("RDR_P2_TREND"):set(o.trend:get()); o.v:set(0)   -- drawn as the P2 symbol
                     end
                     if rank == 1 then
-                        st.p1 = { az = c.az, r = c.r, vc = c.vc or 0, i = c.i }
+                        st.p1 = { az = c.az, el = c.el, r = c.r, vc = c.vc or 0, i = c.i }
                         get_param_handle("RDR_P1_RNG"):set(c.r / NM)                 -- AIM-120 TWS shot range (weapons.lua)
                         o.v:set(0)                                                       -- drawn as the P1 symbol
                         get_param_handle("RDR_P1_TREND"):set(o.trend:get())

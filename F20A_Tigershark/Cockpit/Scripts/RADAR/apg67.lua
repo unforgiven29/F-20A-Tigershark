@@ -14,7 +14,7 @@ local RADAR = GetSelf()
 make_default_activity(update_time_step)
 
 range_scale = 148160.0            -- 80 nm
-TDC_range_carret_size = 0
+TDC_range_carret_size = 6000      -- cursor range window for locking (avSimpleRadar default 6000; 0 made the lock need an exact range)
 render_debug_info = false
 
 perfomance = {
