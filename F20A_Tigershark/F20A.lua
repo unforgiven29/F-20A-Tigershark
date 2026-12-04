@@ -156,7 +156,7 @@ F20A = {
             { CLSID = "{C8E06185-7CD6-4C90-959F-044679E90751}" },   -- AIM-120B (brochure "growth BVR missile", option)
             { CLSID = "{40EF17B7-F508-45de-8566-6FFECC0C1AB8}" },   -- AIM-120C
         }),
-        pylon(2, 0, -1.40, -0.80, -3.13, { use_full_connector_position = false, DisplayName = "2" }, {
+        pylon(2, 0, -1.40, -0.68, -3.13, { use_full_connector_position = false, DisplayName = "2" }, {
             { CLSID = "LAU_117_AGM_65A" },                         -- AGM-65A (TV) on LAU-117 (secondary source)
             { CLSID = "LAU_117_AGM_65B" },                         -- AGM-65B (TV, scene magnification)
             { CLSID = "{444BA8AE-82A7-4345-842E-76154EFCCA46}" },   -- AGM-65D (IIR) on LAU-117
@@ -288,7 +288,7 @@ F20A = {
             { CLSID = "{0395076D-2F77-4420-9D33-087A4398130B}" },   -- 275 gal tank
             { CLSID = "{GPU_5_POD}" },                              -- 30 mm gun pod (option)
         }),
-        pylon(6, 0, -1.40, -0.80, 3.13, { use_full_connector_position = false, DisplayName = "6" }, {
+        pylon(6, 0, -1.40, -0.68, 3.13, { use_full_connector_position = false, DisplayName = "6" }, {
             { CLSID = "LAU_117_AGM_65A" },                         -- AGM-65A (TV) on LAU-117 (secondary source)
             { CLSID = "LAU_117_AGM_65B" },                         -- AGM-65B (TV, scene magnification)
             { CLSID = "{444BA8AE-82A7-4345-842E-76154EFCCA46}" },   -- AGM-65D (IIR) on LAU-117
