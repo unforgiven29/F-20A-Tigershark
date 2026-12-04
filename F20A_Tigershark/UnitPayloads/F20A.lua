@@ -22,8 +22,8 @@ local M117 = "{00F5DAC4-0466-4122-998F-B1A298E34113}"
 local GPU5 = "{GPU_5_POD}"
 -- outboard-pylon missiles on their launchers
 local AIM7M_P = "{LAU-115 - AIM-7M}"
-local AIM120B_P = "{LAU-115 - AIM-120B}"
-local AIM120C_P = "{LAU-115 - AIM-120C}"
+local AIM120B_P = "{C8E06185-7CD6-4C90-959F-044679E90751}"
+local AIM120C_P = "{40EF17B7-F508-45de-8566-6FFECC0C1AB8}"
 
 local function load(name, tasks, stations)
     local pylons = {}

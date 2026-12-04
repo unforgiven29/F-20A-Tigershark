@@ -21,9 +21,15 @@ MISSIONS = {
     "Missions/QuickStart/F-20A - Caucasus - Dynamic Spawn Range.miz": SCRIPT + DOGFIGHT_TAIL,
     "Missions/Single/F-20A Dynamic Spawn Test.miz": SCRIPT + DOGFIGHT_TAIL,
     # A/G: Maverick strike range (built from the Free Flight mission; own script and Maverick payload below)
+    # BVR pair (Instant Action): AIM-120C or AIM-7M on the outboard pylons, AIM-9L tips; red Su-27 pairs at BVR range
+    "Missions/QuickStart/F-20A - Caucasus - BVR AIM-120.miz": SCRIPT + DOGFIGHT_TAIL,
+    "Missions/QuickStart/F-20A - Caucasus - BVR AIM-7.miz": SCRIPT + DOGFIGHT_TAIL,
+    # A/G: Maverick strike range (built from the Free Flight mission; own script and Maverick payload below)
     "Missions/QuickStart/F-20A - Caucasus - Maverick Strike.miz": open("Missions/src/F20A_MaverickRange.lua", encoding="utf-8").read(),
 }
-TEMPLATE = {"Missions/QuickStart/F-20A - Caucasus - Maverick Strike.miz": "Missions/QuickStart/F-20A - Caucasus - Free Flight.miz"}
+TEMPLATE = {"Missions/QuickStart/F-20A - Caucasus - Maverick Strike.miz": "Missions/QuickStart/F-20A - Caucasus - Free Flight.miz",
+            "Missions/QuickStart/F-20A - Caucasus - BVR AIM-120.miz": "Missions/QuickStart/F-20A - Caucasus - Free Flight.miz",
+            "Missions/QuickStart/F-20A - Caucasus - BVR AIM-7.miz": "Missions/QuickStart/F-20A - Caucasus - Free Flight.miz"}
 MAV_PAYLOAD = """["payload"] = {
                                 ["pylons"] = {
                                     [1] = { ["CLSID"] = "{9BFD8C90-F7AE-4e90-833B-BFD0CED0E536}" },
@@ -39,14 +45,27 @@ MAV_PAYLOAD = """["payload"] = {
                                 ["chaff"] = 30,
                                 ["gun"] = 100,
                             },"""
-# BVR (Dynamic Spawn Range / Test): AIM-9L on the tips, AIM-120C on LAU-115 on the outboard pylons, CL 275 gal
+# BVR (Dynamic Spawn Range / Test): AIM-9L on the tips, AIM-120C single rack on the outboard pylons, CL 275 gal
 # (Northrop stores chart: growth BVR missile tips / outboard, Sidewinder tips / outboard)
 BVR_PAYLOAD = """["payload"] = {
                                 ["pylons"] = {
                                     [1] = { ["CLSID"] = "{AIM-9L}" },
-                                    [2] = { ["CLSID"] = "{LAU-115 - AIM-120C}" },
+                                    [2] = { ["CLSID"] = "{40EF17B7-F508-45de-8566-6FFECC0C1AB8}" },
                                     [4] = { ["CLSID"] = "{0395076D-2F77-4420-9D33-087A4398130B}" },
-                                    [6] = { ["CLSID"] = "{LAU-115 - AIM-120C}" },
+                                    [6] = { ["CLSID"] = "{40EF17B7-F508-45de-8566-6FFECC0C1AB8}" },
+                                    [7] = { ["CLSID"] = "{AIM-9L}" },
+                                },
+                                ["fuel"] = 2048,
+                                ["flare"] = 15,
+                                ["chaff"] = 30,
+                                ["gun"] = 100,
+                            },"""
+BVR7_PAYLOAD = """["payload"] = {
+                                ["pylons"] = {
+                                    [1] = { ["CLSID"] = "{AIM-9L}" },
+                                    [2] = { ["CLSID"] = "{LAU-115 - AIM-7M}" },
+                                    [4] = { ["CLSID"] = "{0395076D-2F77-4420-9D33-087A4398130B}" },
+                                    [6] = { ["CLSID"] = "{LAU-115 - AIM-7M}" },
                                     [7] = { ["CLSID"] = "{AIM-9L}" },
                                 },
                                 ["fuel"] = 2048,
@@ -55,6 +74,8 @@ BVR_PAYLOAD = """["payload"] = {
                                 ["gun"] = 100,
                             },"""
 PAYLOAD = {"Missions/QuickStart/F-20A - Caucasus - Maverick Strike.miz": MAV_PAYLOAD,
+           "Missions/QuickStart/F-20A - Caucasus - BVR AIM-120.miz": BVR_PAYLOAD,
+           "Missions/QuickStart/F-20A - Caucasus - BVR AIM-7.miz": BVR7_PAYLOAD,
            "Missions/QuickStart/F-20A - Caucasus - Dynamic Spawn Range.miz": BVR_PAYLOAD,
            "Missions/Single/F-20A Dynamic Spawn Test.miz": BVR_PAYLOAD}
 KEY = "DictKey_ActionText_17"
@@ -162,6 +183,12 @@ def fix_dictionary(text, script, path=""):
             text = text.replace(old, "The F-20A starts with 2 x AIM-120C (outboard), 2 x AIM-9L (tips), a 275 gal tank and guns.")
         text = text.replace("The current integration build is an F-5E FC-based placeholder: it has no F-20 weapons or APG-67 radar yet.",
                             "The F-20A starts with 2 x AIM-120C (outboard), 2 x AIM-9L (tips), a 275 gal tank and guns; red fighters are armed and engage.")
+    if "BVR" in path:   # BVR pair: own briefing (the template is the Free Flight mission)
+        loadout = ("2 x AIM-120C (outboard), 2 x AIM-9L (tips), 275 gal tank, guns" if "AIM-120" in path
+                   else "2 x AIM-7M (outboard), 2 x AIM-9L (tips), 275 gal tank, guns")
+        text = re.sub(r'(\["DictKey_descriptionText_1"\] = ")(?:[^"\\]|\\.)*(")', lambda m: m.group(1) +
+                      "F-20A BVR intercept. Red Su-27 pairs spawn at BVR range 10 s after start and attack. Loadout: " + loadout +
+                      ". Use the radar in TWS or STT, lock the target and fire. AIM-9L is for close range." + m.group(2), text, count=1)
     if "Maverick" in path:   # Maverick Strike: its own briefing (the template is the Free Flight mission)
         text = re.sub(r'(\["DictKey_descriptionText_1"\] = ")(?:[^"\\]|\\.)*(")', lambda m: m.group(1) +
                       "F-20A Maverick strike range. Red armour (moving), trucks and APCs appear 12-16 nm ahead 5 s after start "

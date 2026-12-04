@@ -2,8 +2,12 @@
 -- DCS reads this `planes` list to populate the aircraft's Instant Action menu.
 planes = {
     {
-        name = _("Caucasus - Free Flight"),
-        file = "F-20A - Caucasus - Free Flight.miz",
+        name = _("Caucasus - BVR AIM-120"),
+        file = "F-20A - Caucasus - BVR AIM-120.miz",
+    },
+    {
+        name = _("Caucasus - BVR AIM-7"),
+        file = "F-20A - Caucasus - BVR AIM-7.miz",
     },
     {
         name = _("Caucasus - Formation Flight"),
