@@ -213,14 +213,22 @@ local function native_servo()
         dy = (math.abs(er) > tr) and (er > 0 and 1 or -1) or 0
         aligned = dx == 0 and dy == 0
     end
-    if dx ~= NAT.dx or dy ~= NAT.dy then
-        if dx == 0 and dy == 0 then native_send(CMD.STOP)
-        else
+    -- DCS's cursor slew commands may act on each press rather than hold: the log showed the range cursor creeping
+    -- ~400 m in 50 s while the target closed 30 km. So while off target the direction is re-sent every 0.25 s, and
+    -- each axis stops on its own once it is inside its window (a STOP used to be sent only when BOTH axes were aligned).
+    st.servo_t = (st.servo_t or 0) - DT
+    local changed = dx ~= NAT.dx or dy ~= NAT.dy
+    if dx ~= 0 or dy ~= 0 then
+        if changed or st.servo_t <= 0 then
+            if changed then native_send(CMD.STOP) end                  -- an axis changed: clear the old slew first
             if dx ~= 0 then native_send(dx > 0 and CMD.RIGHT or CMD.LEFT) end
             if dy ~= 0 then native_send(dy > 0 and CMD.UP or CMD.DOWN) end
+            st.servo_t = 0.25
         end
-        NAT.dx, NAT.dy = dx, dy
+    elseif changed then
+        native_send(CMD.STOP)
     end
+    NAT.dx, NAT.dy = dx, dy
     if NAT.pending then
         if NAT.relock and native_locked() then native_cmd(); NAT.relock = false           -- release the old track
         elseif aligned and (st.native_cd or 0) <= 0 then native_cmd(); NAT.pending = false; st.native_t = 0 end

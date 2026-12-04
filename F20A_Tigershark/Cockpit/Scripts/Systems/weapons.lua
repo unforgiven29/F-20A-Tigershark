@@ -557,6 +557,10 @@ function SetCommand(command, value)
                         st.tws_shot = 2.0                                    -- wait up to 2 s for DCS's radar lock
                     end
                 else st.inhibit_t = 1.0 end
+            elseif st.sel == 3 and (get_param_handle("RADAR_STT_RANGE"):get() or 0) <= 1 then
+                -- no DCS radar lock: DCS guides a Sparrow / AMRAAM only from its own radar track, so an unlocked shot
+                -- flies unguided (dcs.log 01:26:28: STT with RADAR_STT_RANGE=0). NO TRK instead of launching.
+                st.inhibit_t = 1.0
             elseif launch_selected() then
                 if st.sel == 3 then sarh_launched() end
                 scan_stations()
