@@ -65,6 +65,7 @@ local P = {
     st_type = {}, st_count = {},
     -- radar track (from RADAR/apg67_ctl.lua)
     stt = p("RDR_STT_V"), stt_rng = p("RDR_STT_RNG"), stt_az = p("RDR_STT_AZ"), stt_el = p("RDR_STT_EL"),
+    nat_rng = p("RADAR_STT_RANGE"), nat_az = p("RADAR_STT_AZIMUTH"), nat_el = p("RADAR_STT_ELEVATION"),
     -- DCS IR seeker interface
     ir_lock = p("WS_IR_MISSILE_LOCK"), ir_az = p("WS_IR_MISSILE_TARGET_AZIMUTH"), ir_el = p("WS_IR_MISSILE_TARGET_ELEVATION"),
     ir_des_az = p("WS_IR_MISSILE_SEEKER_DESIRED_AZIMUTH"), ir_des_el = p("WS_IR_MISSILE_SEEKER_DESIRED_ELEVATION"),
@@ -592,14 +593,19 @@ local aim9 = { cur = nil }
 local function aim9_audio_init()
     if not create_sound_host then return end
     local ok, host = pcall(create_sound_host, "AIM9_HEADPHONES", "HEADPHONES", 0, 0, 0)
-    if not ok or not host then return end
+    if not ok or not host then
+        if log and log.write then pcall(log.write, "F20A.AIM9", log.INFO, "audio: no headphones host (" .. tostring(host) .. ")") end
+        return
+    end
     aim9.growl = host:create_sound("Aircrafts/F20A/aim9_growl")
     aim9.lock = host:create_sound("Aircrafts/F20A/aim9_lock")
+    if log and log.write then pcall(log.write, "F20A.AIM9", log.INFO, "audio: host ok, growl=" .. tostring(aim9.growl ~= nil) .. " lock=" .. tostring(aim9.lock ~= nil)) end
 end
 AIM9_TONE = nil                                     -- offline tests: "growl" / "lock" / nil
 local function aim9_audio(want)
     AIM9_TONE = want
     if want == aim9.cur then return end
+    if log and log.write then pcall(log.write, "F20A.AIM9", log.INFO, "audio: " .. tostring(aim9.cur) .. " -> " .. tostring(want)) end
     for _, k in ipairs({ "growl", "lock" }) do
         local s = aim9[k]
         if s then pcall(function() if k == want then s:play_continue() else s:stop() end end) end
@@ -647,7 +653,9 @@ function update()
     -- AIM-9 seeker: caged = boresight, or slaved to the radar line of sight in STT; uncaged = free track
     if st.sel == 2 then
         if st.caged then
-            if P.stt:get() > 0.5 then P.ir_des_az:set(P.stt_az:get()); P.ir_des_el:set(P.stt_el:get())
+            -- caged: slave to DCS's radar lock (the one the missile is guided by) when it holds, else to our STT track
+            if (P.nat_rng:get() or 0) > 1 then P.ir_des_az:set(P.nat_az:get() or 0); P.ir_des_el:set(P.nat_el:get() or 0)
+            elseif P.stt:get() > 0.5 then P.ir_des_az:set(P.stt_az:get()); P.ir_des_el:set(P.stt_el:get())
             else P.ir_des_az:set(0); P.ir_des_el:set(0) end
         else
             P.ir_des_az:set(P.ir_az:get()); P.ir_des_el:set(P.ir_el:get())
@@ -718,7 +726,8 @@ function update()
         if st.sel == 2 then shoot = (st.arm and P.ir_lock:get() > 0.5 and (not stt or in_rng)) and 1 or 0 end
         P.shoot:set(shoot)
     end
-    P.seek_x:set(P.ir_az:get() * 1000); P.seek_y:set(P.ir_el:get() * 1000)
+    -- AIM-9 seeker cue: where the seeker is pointing (its commanded position), not only where a target is
+    P.seek_x:set(P.ir_des_az:get() * 1000); P.seek_y:set(P.ir_des_el:get() * 1000)
     -- guns: lead-computing pipper (gun line +60 mrad above the HUD origin, fig 1-69)
     local gunmode = st.master == 1 and st.sel == 1
     P.gunmode:set(gunmode and 1 or 0)

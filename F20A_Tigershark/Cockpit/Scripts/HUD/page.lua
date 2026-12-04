@@ -328,9 +328,11 @@ group("sp_g", nil, { "WPN_SEL", "WPN_SEL_120" }, { vis(2.5, 3.5), { "parameter_i
 text("sp_txt", "SP%1.0f", "WPN_N_AIM7", { -6, -99 }, "CenterCenter", "sp_g")
 group("am_g", nil, { "WPN_SEL", "WPN_SEL_120" }, { vis(2.5, 3.5), { "parameter_in_range", 1, 0.5, 1.5 } })   -- AIM-120
 text("am_txt", "AM%1.0f", "WPN_N_AIM7", { -6, -99 }, "CenterCenter", "am_g")
--- AIM-9 seeker (uncaged and tracking: small diamond on the seeker line of sight)
-group("seek_g", nil, { "WPN_AIM9_LOCK", "HUD_SEEK_X", "HUD_SEEK_Y" },
-      { vis(0.5, 1.5), { "move_left_right_using_parameter", 1, 1.0 }, { "move_up_down_using_parameter", 2, 1.0 } })
+-- AIM-9 seeker cue: small diamond where the seeker is pointing (boresight, radar slew, or uncaged); shown whenever
+-- an AIM-9 is selected in A/A, locked or not
+group("seek_g", nil, { "WPN_SEL", "HUD_SEEK_X", "HUD_SEEK_Y", "WPN_MASTER" },
+      { vis(1.5, 2.5), { "move_left_right_using_parameter", 1, 1.0 }, { "move_up_down_using_parameter", 2, 1.0 },
+        { "parameter_in_range", 3, 0.5, 1.5 } })
 lines("seek_diamond", { { 0, 7 }, { 7, 0 }, { 7, 0 }, { 0, -7 }, { 0, -7 }, { -7, 0 }, { -7, 0 }, { 0, 7 } }, "seek_g")
 
 -- ================================================================ A/A guns (fig 1-69 lower): reticle, pipper, range bar, breakaway X
@@ -475,10 +477,7 @@ for _, w in ipairs({ { 4, "GP%1.0f", "WPN_N_SEL" }, { 5, "RKT%1.0f", "WPN_N_SEL"
 end
 
 -- ================================================================ fig 1-67 additions
--- AIM-9 field-of-view circle (AIM-9 search, replaced by the ASE circle in STT); seeker FOV ~2.5 deg (ESTIMATE)
-group("aim9_fov_g", nil, { "WPN_SEL", "RDR_STT_V", "WPN_MASTER" },
-      { vis(1.5, 2.5), { "parameter_in_range", 1, -0.5, 0.5 }, { "parameter_in_range", 2, 0.5, 1.5 } }, { 0, 0, 0 })
-lines("aim9_fov", circle_segs(44, 32), "aim9_fov_g")
+-- (AIM-9 search field-of-view circle removed: the seeker cue above shows the pointing position instead)
 -- ghost target locator: target locator box drawn as corners when tracking data are unreliable (STT memory)
 group("ghost_g", "td_grp", { "RDR_STT_MEM" }, { vis(0.5, 1.5) })
 lines("ghost_corners", { { -16, 16 }, { -9, 16 }, { -16, 16 }, { -16, 9 }, { 16, 16 }, { 9, 16 }, { 16, 16 }, { 16, 9 },
