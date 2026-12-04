@@ -26,8 +26,14 @@ args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 if args:                                           # python mode: ... export_main_cockpit.py -- F-20ANativeCockpit.blend
     bpy.ops.wm.open_mainfile(filepath=args[0])
 bpy.context.scene.frame_set(100)
-btn = [o for o in bpy.data.objects if o.name.startswith("PNT_DDI_")]
-assert len(btn) == 40 and all(o.animation_data and o.animation_data.action for o in btn), "DDI buttons are not wired - run wire_ddi_buttons.py first"
+btn = [o for o in bpy.data.objects if o.name.startswith("BTN_DDI_")]
+conn = [o for o in bpy.data.objects if o.name.startswith("PNT_DDI_") and o.type == "EMPTY"]
+assert len(btn) == 40 and len(conn) >= 40 and all(o.animation_data and o.animation_data.action for o in btn), \
+    "DDI buttons are not wired - run wire_ddi_buttons.py first"
+try:
+    bpy.ops.edm.import_matrials()                  # "Update EDM materials": merges duplicated EDM_*_material.00x node groups
+except Exception as e:
+    print("Update EDM materials note:", e)
 try:
     bpy.ops.edm.export(filepath=OUT)
 except RuntimeError as e:                          # the add-on tries to open ModelViewer afterwards; that fails headless

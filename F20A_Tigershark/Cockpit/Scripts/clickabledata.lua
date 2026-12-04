@@ -2,6 +2,7 @@
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 dofile(LockOn_Options.script_path .. "devices.lua")
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
+dofile(LockOn_Options.script_path .. "clickable_defs.lua")   -- default_button / default_2_position_tumb / default_axis_limited
 
 local gettext = require("i_18n")
 _ = gettext.translate
@@ -40,3 +41,6 @@ for n = 1, 20 do
     elements[string.format("PNT_DDI_R_PB%02d", n)] =
         default_button(_("Right DDI PB-") .. n, devices.DDI, DDI_R_PB0 + n, DDI_PB_ARG0.R + n)
 end
+
+-- master arm toggle (SW_MASTER_ARM, arg 1700): up = ARM (value 1), down = SAFE
+elements["PNT_MASTER_ARM"] = default_2_position_tumb(_("Master Arm SAFE / ARM"), devices.WEAPONS, WPN_CMD.MASTER_ARM_SET, 1700)

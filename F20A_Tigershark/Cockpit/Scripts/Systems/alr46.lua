@@ -141,7 +141,7 @@ function SetCommand(command, value)
     elseif command == FEED_OBJ then feed.cur = {}; feed.building[#feed.building + 1] = feed.cur
     elseif command >= FEED_F0 and command < FEED_F0 + #FIELDS then
         if feed.cur then feed.cur[FIELDS[command - FEED_F0 + 1]] = value end
-    elseif command == FEED_END then feed.objs = feed.building
+    elseif command == FEED_END then feed.objs = feed.building; feed.t = st.clock
     elseif command == RWR_CMD.POWER then
         st.on = not st.on
         if st.on then st.test_t = 9.0; st.search = false; tracks = {} end
@@ -168,8 +168,73 @@ end
 
 function post_initialize() sound_init() end
 
+-- ================================================================ default source: DCS avSimpleRWR (Systems/rwr_src.lua)
+-- Used whenever the Export feed has not delivered a frame for 0.6 s (feed not installed, or a server that blocks
+-- export). DCS gives the emitter type, bearing, elevation, signal and a 0..1 power, but not the true range, so:
+--   * threat code from the unit type name (same patterns as Scripts/F20A_RadarExport.lua - keep in sync)
+--   * range from the power: 0 = at the receiver's sensitivity, 1 = 40 dB above it (ESTIMATE)
+-- The receiver model (antenna pattern, DF error, threat level) then runs exactly as with the feed.
+DCS_RWR_AZ_SIGN = 1      -- DCS RWR azimuth: + = left of the nose (A-4E-C draws it that way); set -1 if mirrored
+local NAME_CODES = {
+    { "1L13", 0 }, { "55G6", 0 }, { "P%-19", 0 }, { "p%-19", 0 }, { "FPS%-117", 0 },
+    { "SNR_75", 1 }, { "S%-75", 1 }, { "RD_75", 1 }, { "snr s%-125", 2 }, { "S%-125", 2 }, { "S%-200", 3 }, { "RPC_5N62", 3 },
+    { "Kub 1S91", 4 }, { "Kub", 4 }, { "HQ%-7_STR", 5 }, { "HQ%-7", 17 }, { "Osa", 6 },
+    { "S%-300PS 40B6M tr", 7 }, { "S%-300PS 30N6", 7 }, { "S%-300PS 40B6MD", 17 }, { "S%-300PS 64H6E", 17 },
+    { "SA%-11 Buk SR", 17 }, { "Buk", 8 }, { "Tor", 9 }, { "Tunguska", 10 }, { "ZSU%-23", 11 }, { "SON_9", 12 },
+    { "Gepard", 13 }, { "Hawk cwar", 17 }, { "Hawk sr", 17 }, { "Hawk tr", 14 }, { "Patriot str", 15 }, { "Pantsir", 15 },
+    { "Roland Radar", 17 }, { "Roland ADS", 16 }, { "Dog Ear", 17 }, { "NASAMS_Radar", 17 }, { "rapier", 17 },
+    { "E%-3", 18 }, { "A%-50", 18 }, { "KJ%-2000", 18 },
+    { "MiG%-29", 19 }, { "Su%-27", 19 }, { "Su%-30", 19 }, { "Su%-33", 19 }, { "J%-11", 19 }, { "Su%-34", 19 },
+    { "MiG%-31", 19 }, { "F%-14", 19 }, { "F%-15", 19 }, { "F%-16", 19 }, { "F/A%-18", 19 }, { "FA%-18", 19 },
+    { "JF%-17", 19 }, { "M%-2000", 19 }, { "Mirage%-F1", 20 }, { "AJS%-37", 20 }, { "F%-4", 20 }, { "MiG%-19", 20 },
+    { "MiG%-21", 20 }, { "MiG%-23", 20 }, { "MiG%-25", 20 }, { "F%-5", 20 }, { "Tornado", 20 }, { "F20A", 20 },
+    { "REZKY", 25 }, { "PIOTR", 25 }, { "ALBATROS", 25 }, { "NEUSTRASH", 25 }, { "KUZNECOW", 25 },
+    { "MOSCOW", 26 }, { "MOLNIYA", 26 }, { "VINSON", 27 }, { "Stennis", 27 }, { "CVN", 27 }, { "LHA", 27 },
+    { "Forrestal", 27 }, { "PERRY", 28 }, { "TICONDEROG", 15 }, { "USS_Arleigh", 15 },
+}
+function RWR_CODE_OF(name, general_type)
+    name = tostring(name or "")
+    for _, e in ipairs(NAME_CODES) do if string.find(name, e[1]) then return e[2] end end
+    if general_type == 1 then return 19 end                 -- unknown aircraft radar: fighter symbol
+    if general_type == 0 then return 17 end                 -- early warning / search
+    return 23                                               -- unknown (mid band)
+end
+local DCS = {}
+for i = 1, 16 do
+    local k = string.format("RWR_CONTACT_%02d_", i)
+    DCS[i] = { az = p(k .. "AZIMUTH"), el = p(k .. "ELEVATION"), pw = p(k .. "POWER"), ty = p(k .. "UNIT_TYPE"),
+               gt = p(k .. "GENERAL_TYPE"), sig = p(k .. "SIGNAL"), t = p(k .. "TIME"), src = p(k .. "SOURCE") }
+end
+local function num(h) local v = h:get(); return tonumber(v) or 0 end
+local function dcs_rwr_objs()
+    local list = {}
+    for i = 1, 16 do
+        local c = DCS[i]
+        local pw = num(c.pw)
+        if pw > 0 and num(c.t) < 3.0 then
+            local gt = math.floor(num(c.gt) + 0.5)
+            local code = RWR_CODE_OF(c.ty:get(), gt)
+            local th = THREATS[code]
+            if th then
+                -- received level the power stands for; +12 dB so a contact DCS already detected is never lost to
+                -- the antenna pattern (worst gain between two antennas is about -12 dB at the fin)
+                local rx = SENSITIVITY + 12 + 40 * math.min(1, pw)
+                local r = 1000 * 10 ^ ((th.erp - rx) / 20)
+                local s = math.floor(num(c.sig) + 0.5)                   -- 1 search, 2 lock, 3 launch
+                local id = math.floor(num(c.src) + 0.5)
+                if id == 0 then id = 900000 + i end
+                list[#list + 1] = { azb = -DCS_RWR_AZ_SIGN * num(c.az), elb = num(c.el), r = r,
+                                    sig = math.max(0, s - 1), code = code, id = id, power = pw }
+            end
+        end
+    end
+    return list
+end
+
 -- ================================================================ processing
 local function process_intercepts(own_alt_m)
+    -- Export feed when it is running (true geometry), else DCS's own RWR contacts
+    if st.clock - (feed.t or -1e9) > 0.6 then feed.objs = dcs_rwr_objs(); st.source = 2 else st.source = 1 end
     for _, e in ipairs(feed.objs) do
         local id = math.floor(e.id or 0)
         local code = math.floor(e.code or 0)
@@ -192,7 +257,10 @@ local function process_intercepts(own_alt_m)
             local lvl = th.lethal * (1 + 0.5 * sig) / math.max(0.2, rel)
             if not st.low_alt and th.max_alt and own_alt_m > th.max_alt then lvl = lvl * 0.15 end
             tr.level = lvl
-            tr.radius = math.max(0.12, math.min(0.86, 0.50 * rel))          -- middle ring = engagement range
+            -- middle ring (0.50) = engagement range; inside it 0.30..0.50, outside 0.50..0.86 (was 0.12..0.86 so
+            -- close / lethal threats collapsed onto the centre cross)
+            if rel <= 1 then tr.radius = 0.30 + 0.20 * math.max(0, rel)
+            else tr.radius = math.min(0.86, 0.50 + 0.18 * (rel - 1)) end
         end
     end
     feed.objs = {}
@@ -200,6 +268,24 @@ end
 
 function update()
     st.clock = st.clock + DT
+    -- diagnostics in dcs.log every 5 s (F20A.RWR): why the scope is empty
+    st.diag_t = (st.diag_t or 0) + DT
+    if st.diag_t >= 5 and log and log.write then
+        st.diag_t = 0
+        local ndcs, first = 0, ""
+        for i = 1, 16 do
+            local c = DCS[i]
+            if num(c.pw) > 0 then
+                ndcs = ndcs + 1
+                if first == "" then first = string.format(" first=%s az=%.2f pw=%.2f sig=%s t=%.1f", tostring(c.ty:get()), num(c.az), num(c.pw), tostring(c.sig:get()), num(c.t)) end
+            end
+        end
+        local ntr = 0; for _ in pairs(tracks) do ntr = ntr + 1 end
+        pcall(log.write, "F20A.RWR", log.INFO, string.format(
+            "on=%s powered=%s restart=%.0f selftest=%.1f source=%s feed_age=%.1fs | DCS contacts=%d%s | tracks=%d shown=%s",
+            tostring(st.on), tostring(POWER_OK({ "AC2", "ESS_DC" })), st.restart_t, st.test_t, tostring(st.source),
+            st.clock - (feed.t or -1e9), ndcs, first, ntr, tostring(P.n:get())))
+    end
     local powered = POWER_OK({ "AC2", "ESS_DC" }) and not SYS_FAILED("RWR_FAIL")   -- bus assignment ESTIMATE
     if not powered then
         st.was_powered = false; st.restart_t = 15.0
@@ -305,6 +391,7 @@ function update()
     P.unk:set(unknown_present and not st.unknown_shown and (blink and 1 or 0) or (st.unknown_shown and 1 or 0))
     P.n:set(#list); P.mode:set(st.mode_priority and 1 or 0); P.search:set(st.search and 1 or 0)
     P.lowalt:set(st.low_alt and 1 or 0); P.latched:set(st.latched and 1 or 0); P.file:set(st.file)
+    get_param_handle("RWR_SOURCE"):set(st.source or 0)       -- 1 Export feed, 2 DCS built-in RWR
 end
 
 need_to_be_closed = false

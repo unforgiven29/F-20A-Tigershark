@@ -5,6 +5,7 @@ join(res.axisCommands, {
     { action = iCommandRightWheelBrake, name = _('Wheel Brake Right'), category = _('Systems') },
 })
 join(res.keyCommands, {
+    { down = iCommandToggleCommandMenu,    name = _('Communication menu (radio menu: wingmen / ATC / F10 Other)'), category = _('Communications') },
     { down = iCommandPlaneRadarOnOff,      name = _('Radar Power On/Off'),               category = _('Radar (APG-67)') },
     { down = iCommandPlaneChangeLock,      name = _('Radar Lock / Unlock (STT)'),        category = _('Radar (APG-67)') },
     { down = iCommandPlaneChangeTarget,    name = _('Radar Step to Next Target'),        category = _('Radar (APG-67)') },

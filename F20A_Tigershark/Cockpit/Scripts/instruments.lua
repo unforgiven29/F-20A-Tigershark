@@ -149,7 +149,9 @@ function update()
     -- ---------------- HUD (angles in milliradians for the collimated display)
     local beta = safe(sensor.getAngleOfSlide, 0)
     P.hud_pitch:set(-pitch * 1000)
-    P.hud_roll:set(-roll)
+    -- +roll: a rotate_using_parameter fed sensor getRoll() with gain +1 is what the A-4E-C community HUD ladder uses
+    -- (works in game); -roll tilted the ladder / DDI horizon the wrong way in a bank
+    P.hud_roll:set(roll)
     P.hud_fpm_y:set(-aoa * 1000)
     P.hud_fpm_x:set(-beta * 1000)
     P.hud_ias:set(ias_kt)
@@ -166,7 +168,7 @@ function update()
 
     -- ---------------- MFDs (FOV units: 1 = half the display face)
     P.mfd_pitch:set(-math.deg(pitch) / 20.0)          -- 20 deg of pitch per half-screen
-    P.mfd_roll:set(-roll)
+    P.mfd_roll:set(roll)
     P.mfd_hdg_rot:set(math.rad(hdg_deg))              -- card turns so the heading sits under the lubber line
     P.mfd_rpm:set(rpm)
     P.mfd_egt:set(egt)

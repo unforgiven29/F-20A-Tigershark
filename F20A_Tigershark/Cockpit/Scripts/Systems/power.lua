@@ -12,9 +12,28 @@ local function arg(n)
     local ok, v = pcall(get_cockpit_draw_argument_value, n)
     return ok and v or nil
 end
+-- The EFM exports the bus state through ed_fm_set_fc3_cockpit_draw_args_v2, which only FC3-style cockpits receive: in this
+-- custom cockpit args 1600..1607 can stay 0 for ever. When none of them has ever been seen non-zero the state is
+-- "unpublished", and power is judged from the engine instead (generators come on above ~58 % rpm).
+local SENSOR = nil
+if get_base_data then local ok, s = pcall(get_base_data); if ok then SENSOR = s end end
+local function engine_running()
+    if not SENSOR or not SENSOR.getEngineLeftRPM then return true end
+    local ok, r = pcall(SENSOR.getEngineLeftRPM)
+    if not ok or r == nil then return true end
+    if r <= 1.5 then return r > 0.55 end                  -- reported as a fraction
+    return r > 55                                          -- reported in percent
+end
+local function published()
+    for _, k in ipairs({ "MAIN_GEN", "BACKUP_GEN", "AC1", "AC2", "AC3", "ESS_AC", "DC_MAIN", "ESS_DC" }) do
+        if (arg(ARG[k]) or 0) > 0.5 then return true end
+    end
+    return false
+end
 -- before the EFM has published anything (or in offline tests) everything counts as powered
 function POWER_OK(buses)
     if arg(ARG.ESS_DC) == nil then return true end
+    if not published() then return engine_running() end
     if (arg(ARG.MAIN_GEN) or 0) < 0.5 and (arg(ARG.BACKUP_GEN) or 0) < 0.5 and (arg(ARG.ESS_DC) or 0) < 0.5 then return false end
     for _, b in ipairs(buses) do if (arg(ARG[b]) or 1) < 0.5 then return false end end
     return true

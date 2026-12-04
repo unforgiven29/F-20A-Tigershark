@@ -169,6 +169,12 @@ function tdc_device()
     if pg == DDI_PAGE.MAV then return devices.MAV end
     return devices.RADAR_AG
 end
+-- DDI that shows the MAV page: 2 left, 3 right, nil none
+local function mav_ddi()
+    if (get_param_handle("DDI_L_PAGE"):get() or 0) == DDI_PAGE.MAV then return 2 end
+    if (get_param_handle("DDI_R_PAGE"):get() or 0) == DDI_PAGE.MAV then return 3 end
+    return nil
+end
 local P_FPM_X, P_FPM_Y = get_param_handle("HUD_FPM_X"), get_param_handle("HUD_FPM_Y")
 function P_fpm_x() return P_FPM_X:get() or 0 end
 function P_fpm_y() return P_FPM_Y:get() or 0 end
@@ -176,7 +182,7 @@ function P_fpm_y() return P_FPM_Y:get() or 0 end
 -- station priority orders (left/right alternating, outboard first for AIM-9, inboard first for AIM-7)
 local ORDER = {
     [1] = { 1, 7, 2, 6, 3, 5 },          -- AIM-9
-    [2] = { 3, 5, 2, 6, 4 },             -- AIM-7
+    [2] = { 2, 6, 3, 5, 1, 7, 4 },       -- radar missiles: AIM-7 (outboard, stores chart) / AIM-120 (outboard, tips)
     [3] = { 2, 6, 3, 5, 4 },             -- bombs
     [4] = { 2, 6, 3, 5, 4 },             -- rockets
     [7] = { 3, 5, 2, 6 },                -- AGM-65 Maverick (wing pylons)
@@ -244,9 +250,17 @@ local function sel_station(s)
     if s > 0 then dev:select_station(s - 1) end
 end
 
+-- GPU-5 30 mm gun pods (store kind 10) fire with the guns: their station is selected whenever GUN is (DCS fires the
+-- selected gun pod with the same fire command as the internal guns)
+local function select_gun_pods()
+    for i = 1, N_STATIONS do
+        if stations[i] and stations[i].type == 10 and stations[i].count > 0 then dev:select_station(i - 1); return i end
+    end
+    return 0
+end
 local function select_aa(kind)
     st.master = 1; st.code = 0; st.stores_t = 4.0
-    if kind == 1 then st.sel = 1; st.station = 0; request_radar(1)
+    if kind == 1 then st.sel = 1; st.station = 0; select_gun_pods(); request_radar(1)
     else
         local want = kind == 3 and 2 or 1
         if want == 2 and count_of(2) == 0 then want = 1 end   -- FORWARD with no AIM-7: AIM-9 (manual)
@@ -277,6 +291,7 @@ local function select_ag()
         st.master = 2; st.sel = 1; st.station = 0; st.code = 0      -- A/G guns if nothing else
         build_priority()
         for _, c in ipairs(priority) do if select_code(c) then break end end
+        if st.sel == 1 then select_gun_pods() end          -- A/G guns (nothing else loaded): gun pods too
         st.tdc = 3                                     -- designator assigned to the radar DDI on A/G entry
     end
 end
@@ -295,6 +310,9 @@ local function set_gun(on)
     dispatch_action(nil, on and iCommandPlaneFire or iCommandPlaneFireOff)
 end
 
+-- AIM-7 / AIM-120 launched: the radar keeps DCS's lock for the flight (WPN_SARH_N counts launches, RADAR/apg67_ctl.lua)
+local SARH_N = 0
+local function sarh_launched() SARH_N = SARH_N + 1; get_param_handle("WPN_SARH_N"):set(SARH_N) end
 local function launch_selected()
     if st.station <= 0 then return false end
     local d = stations[st.station]
@@ -455,7 +473,7 @@ function SetCommand(command, value)
                 if st.master ~= 2 then st.master = 2 end
                 select_code(priority[pb - 5])
             end
-        elseif pb == 10 then st.sel = 1; st.station = 0; st.code = 0
+        elseif pb == 10 then st.sel = 1; st.station = 0; st.code = 0; select_gun_pods()
         elseif pb == 11 then if st.code > 0 then prog_of(st.code); pgm_of[st.code] = (pgm_of[st.code] % 3) + 1 end
         elseif pb == 12 then command = WPN_CMD.WPN_STEP
         elseif pb == 13 then st.entry = not st.entry
@@ -464,7 +482,16 @@ function SetCommand(command, value)
         else return end
         if command ~= WPN_CMD.WPN_STEP then return end
     end
-    if command == WPN_CMD.MASTER_ARM_TOGGLE then st.arm = not st.arm
+    if command == WPN_CMD.TDC_AXIS_X or command == WPN_CMD.TDC_AXIS_Y then
+        local v = value or 0                                                          -- raw: each device shapes it (TDC_SHAPE)
+        local x = command == WPN_CMD.TDC_AXIS_X
+        if st.master == 2 and st.tdc ~= 1 then forward(tdc_device(), command, v)     -- designator on a DDI
+        elseif st.master == 2 then if x then st.tslew_x = TDC_SHAPE(v) else st.tslew_y = TDC_SHAPE(v) end    -- HUD designator
+        else forward(devices.RADAR_CTL, command, v) end                                -- A/A radar cursor
+        return
+    end
+    if command == WPN_CMD.MASTER_ARM_SET then st.arm = (value or 0) > 0.5
+    elseif command == WPN_CMD.MASTER_ARM_TOGGLE then st.arm = not st.arm
     elseif command == WPN_CMD.AA_GUN then select_aa(1)
     elseif command == WPN_CMD.AA_SRM or command == WPN_CMD.AA_SRM_LEFT then select_aa(2)
     elseif command == WPN_CMD.AA_MRM then select_aa(3)
@@ -484,6 +511,8 @@ function SetCommand(command, value)
         or command == WPN_CMD.TDC_DOWN or command == WPN_CMD.TDC_STOP then
         if st.master == 2 and st.tdc ~= 1 then
             forward(tdc_device(), command, value)                        -- designator on a DDI: radar cursor / MAV seeker
+        elseif st.master ~= 2 then
+            forward(devices.RADAR_CTL, command, value)                   -- A/A: slews the radar acquisition cursor
         elseif command == WPN_CMD.TDC_LEFT then st.tslew_x = -1
         elseif command == WPN_CMD.TDC_RIGHT then st.tslew_x = 1
         elseif command == WPN_CMD.TDC_UP then st.tslew_y = 1
@@ -499,17 +528,37 @@ function SetCommand(command, value)
         if tdc_device() == devices.MAV then forward(devices.MAV, MAV_CMD.UNDESIGNATE, 1)
         else forward(devices.RADAR_AG, AG_CMD.UNDESIGNATE, 1) end
     elseif command == WPN_CMD.CAGE_TOGGLE then
-        if st.master == 2 and st.sel == 6 then forward(devices.MAV, MAV_CMD.CAGE, 1) end      -- Maverick cage / uncage
+        if st.master == 2 and st.sel == 6 then
+            forward(devices.MAV, MAV_CMD.CAGE, 1)                                          -- Maverick cage / uncage
+            -- uncage hands the designator (TDC) to the MAV display so the TDC slews the seeker (F/A-18 logic). Before,
+            -- the designator stayed on the radar DDI and the TDC moved the A/G radar cursor instead.
+            local d = mav_ddi(); if d then st.tdc = d end
+        end
         st.caged = not st.caged
-        if st.master == 2 then st.stores_t = 4.0 end
+        -- (no automatic stores display on cage: it hijacked the left DDI)
     elseif command == WPN_CMD.EMER_JETTISON then dev:emergency_jettison()
     elseif command == WPN_CMD.TRIGGER_ON then
         st.trigger = true
-        st.stores_t = 4.0
+        -- (trigger no longer pops the stores page)
         if st.arm and st.master == 1 and (st.sel == 2 or st.sel == 3) then
-            -- AIM-7 (semi-active) needs a radar track; AIM-9 launches caged or uncaged
-            if st.sel == 3 and P.stt:get() < 0.5 then st.inhibit_t = 1.0
+            -- AIM-7 (semi-active) needs an STT track; AIM-120 also launches from TWS on the priority-1 track (the radar
+            -- locks DCS's radar onto it in the background, the launch follows in update()); AIM-9 caged or uncaged
+            local sd = stations[st.station]
+            if log and log.write then
+                pcall(log.write, "F20A.WPN", log.INFO, string.format("trigger AAM: sel=%d station=%d code=%s stt=%.0f RADAR_STT_RANGE=%.0f RDR_MODE=%s P1_V=%s",
+                    st.sel, st.station, tostring(sd and sd.code), P.stt:get() or 0, get_param_handle("RADAR_STT_RANGE"):get() or 0,
+                    tostring(get_param_handle("RDR_MODE"):get()), tostring(get_param_handle("RDR_P1_V"):get())))
+            end
+            local active = sd and STORE_BY_CODE[sd.code] and STORE_BY_CODE[sd.code].active
+            if st.sel == 3 and P.stt:get() < 0.5 then
+                if active and (get_param_handle("RDR_MODE"):get() or 0) == 4 and (get_param_handle("RDR_P1_V"):get() or 0) > 0.5 then
+                    if not st.tws_shot then
+                        st.tws_req = (st.tws_req or 0) + 1; get_param_handle("WPN_TWS_REQ"):set(st.tws_req)
+                        st.tws_shot = 2.0                                    -- wait up to 2 s for DCS's radar lock
+                    end
+                else st.inhibit_t = 1.0 end
             elseif launch_selected() then
+                if st.sel == 3 then sarh_launched() end
                 scan_stations()
                 local kind = st.sel == 3 and 2 or 1
                 sel_station(first_station(kind, st.station))
@@ -519,7 +568,7 @@ function SetCommand(command, value)
     elseif command == WPN_CMD.TRIGGER_OFF then st.trigger = false
     elseif command == WPN_CMD.RELEASE_ON then
         st.release = true
-        st.stores_t = 4.0
+        -- (release no longer pops the stores page)
         -- CCIP / MAN: program starts on the button; AUTO: armed, the release computer starts the program at
         -- zero time to go (p 1-124). Maverick / Harpoon: launched on the button (DCS seeker / own guidance).
         local kind = SEL_KIND[st.sel]
@@ -532,7 +581,29 @@ function SetCommand(command, value)
     end
 end
 
+-- ================================================================ AIM-9 seeker audio (Sounds/sdef/Aircrafts/F20A/aim9_*.sdef)
+-- AIM-9 selected in A/A: search growl; seeker locked on a heat source: high steady lock tone. Stops on deselect.
+local aim9 = { cur = nil }
+local function aim9_audio_init()
+    if not create_sound_host then return end
+    local ok, host = pcall(create_sound_host, "AIM9_HEADPHONES", "HEADPHONES", 0, 0, 0)
+    if not ok or not host then return end
+    aim9.growl = host:create_sound("Aircrafts/F20A/aim9_growl")
+    aim9.lock = host:create_sound("Aircrafts/F20A/aim9_lock")
+end
+AIM9_TONE = nil                                     -- offline tests: "growl" / "lock" / nil
+local function aim9_audio(want)
+    AIM9_TONE = want
+    if want == aim9.cur then return end
+    for _, k in ipairs({ "growl", "lock" }) do
+        local s = aim9[k]
+        if s then pcall(function() if k == want then s:play_continue() else s:stop() end end) end
+    end
+    aim9.cur = want
+end
+
 function post_initialize()
+    aim9_audio_init()
     scan_stations()
     build_priority()
     P.arm:set(0); P.master:set(0); P.cage:set(1)
@@ -580,6 +651,9 @@ function update()
     else
         P.tone:set(0)
     end
+    -- seeker audio: growl while an AIM-9 is selected in A/A, lock tone when the seeker has a target
+    local aim9_on = st.master == 1 and st.sel == 2 and st.station > 0
+    aim9_audio(aim9_on and (((P.ir_lock:get() or 0) > 0.5) and "lock" or "growl") or nil)
 
     -- shoot cue: AIM-7 with STT inside 1..20 nm; AIM-9 with seeker lock (range from radar when available)
     local shoot = 0
@@ -587,6 +661,23 @@ function update()
     if st.arm and st.sel == 3 and P.stt:get() > 0.5 and r > 1.0 and r < 20.0 then shoot = 1 end
     if st.arm and st.sel == 2 and P.ir_lock:get() > 0.5 and (P.stt:get() < 0.5 or (r > 0.3 and r < 8.0)) then shoot = 1 end
     P.shoot:set(shoot)
+    -- ---- AIM-120 TWS shot: launch once DCS's radar holds the priority-1 target, then let the radar release it
+    if st.tws_shot then
+        st.tws_shot = st.tws_shot - DT
+        -- the DCS lock may still be on an earlier shot's target (datalink): launch only once it sits on priority 1
+        local lock_nm = (get_param_handle("RADAR_STT_RANGE"):get() or 0) / 1852
+        if lock_nm > 0.001 and math.abs(lock_nm - (get_param_handle("RDR_P1_RNG"):get() or 0)) < 2 then
+            if st.arm and st.sel == 3 and launch_selected() then
+                sarh_launched()
+                scan_stations(); sel_station(first_station(2, st.station))
+            end
+            st.tws_shot = nil
+            st.tws_done = (st.tws_done or 0) + 1; get_param_handle("WPN_TWS_DONE"):set(st.tws_done)
+        elseif st.tws_shot <= 0 then
+            st.tws_shot = nil; st.inhibit_t = 1.0                         -- no DCS lock in time: NO TRK
+            st.tws_done = (st.tws_done or 0) + 1; get_param_handle("WPN_TWS_DONE"):set(st.tws_done)
+        end
+    end
     st.inhibit_t = math.max(0, st.inhibit_t - DT)
     P.inhibit:set(st.inhibit_t > 0 and 1 or 0)
 
@@ -609,7 +700,16 @@ function update()
     get_param_handle("WPN_RMIN_NM"):set(rmin); get_param_handle("WPN_RMAX_NM"):set(rmax)
     if st.sel == 2 or st.sel == 3 then
         local in_rng = stt and r >= rmin and r <= rmax
-        if st.sel == 3 then shoot = (st.arm and in_rng) and 1 or 0 end
+        if st.sel == 3 then
+            -- AIM-120 in TWS: SHOOT on the priority-1 track's range
+            local sd3 = stations[st.station]
+            local act = sd3 and STORE_BY_CODE[sd3.code] and STORE_BY_CODE[sd3.code].active
+            if not stt and act and (get_param_handle("RDR_MODE"):get() or 0) == 4 and (get_param_handle("RDR_P1_V"):get() or 0) > 0.5 then
+                local r1 = get_param_handle("RDR_P1_RNG"):get() or 0
+                in_rng = r1 >= rmin and r1 <= rmax
+            end
+            shoot = (st.arm and in_rng) and 1 or 0
+        end
         if st.sel == 2 then shoot = (st.arm and P.ir_lock:get() > 0.5 and (not stt or in_rng)) and 1 or 0 end
         P.shoot:set(shoot)
     end
@@ -634,11 +734,23 @@ function update()
     P.tgt_kts:set(P.stt_kts:get())
 
     P.arm:set(st.arm and 1 or 0)
+    -- keep the cockpit master arm switch (PNT_MASTER_ARM, arg 1700) on the real state when it is changed by a key /
+    -- HOTAS binding. performClickableAction is ED's way for a device to move its own clickable (A-4E-C uses it the
+    -- same way); devices have no set_argument_value. It re-sends MASTER_ARM_SET with the same value: harmless.
+    local arm_v = st.arm and 1 or 0
+    if arm_v ~= st.arm_arg then
+        st.arm_arg = arm_v
+        if dev.performClickableAction then pcall(function() dev:performClickableAction(WPN_CMD.MASTER_ARM_SET, arm_v, false) end) end
+    end
     P.master:set(st.master)
     P.sel:set(st.sel)
     P.station:set(st.station)
     P.cage:set(st.caged and 1 or 0)
     P.n_aim9:set(count_of(1)); P.n_aim7:set(count_of(2))
+    -- AIM-120 on the selected station: HUD shows "AM n" instead of "SP n"
+    local sd = stations[st.station]
+    local scat = sd and STORE_BY_CODE[sd.code]
+    get_param_handle("WPN_SEL_120"):set((st.sel == 3 and scat and scat.active) and 1 or 0)
     P.n_ag:set(count_of(3) + count_of(4) + count_of(7) + count_of(8) + count_of(9))
     P.n_mav:set(count_of(7)); P.n_bomb:set(count_of(3) + count_of(8)); P.n_rkt:set(count_of(4))
 

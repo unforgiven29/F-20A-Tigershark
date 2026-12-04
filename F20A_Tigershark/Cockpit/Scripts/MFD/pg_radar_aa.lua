@@ -83,8 +83,14 @@ mfd_lines("rdr_rc_caret", { { X1 - 0.075, 0.03 }, { X1 - 0.035, 0 }, { X1 - 0.07
 mfd_text("rdr_rc_vc", "%4.0f", "RDR_RC_VC", { X1 - 0.085, 0 }, "RightCenter", TSS, "rdr_rc")
 
 -- ================================================================ antenna azimuth (sweep) line
-mfd_group("rdr_scan", "rdr_search", { "RDR_SCAN_X" }, { { "move_left_right_using_parameter", 0, SX } })
-mfd_lines("rdr_scan_line", { { 0, Y0 }, { 0, Y1 } }, "MFD_GREEN", "rdr_scan", nil, nil, nil, 0.006)
+-- One fixed line per degree of azimuth, shown only while RDR_SCAN_X selects it. A moving line (move_left_right gain)
+-- left the scope box on the FOV-scaled DDI; fixed vertices use the same coordinates as the frame, so the bar can never
+-- leave the box (X0..X1, Y0..Y1).
+for a = -60, 60 do
+    local x = a / 60 * X1
+    mfd_lines("rdr_scan_" .. (a + 60), { { x, Y0 }, { x, Y1 } }, "MFD_GREEN", "rdr_search", { "RDR_SCAN_X" },
+              { { "parameter_in_range", 0, (a - 0.5) / 60, (a + 0.5) / 60 } }, nil, 0.006)
+end
 
 -- ================================================================ horizon line symbol + velocity vector (fixed), DCL removes
 mfd_group("rdr_dcl", "rdr_on", { "RDR_DCL" }, { vis(0, -0.5, 0.5) })
@@ -151,13 +157,22 @@ mfd_text("rdr_shoot_t", "SHOOT", nil, { 0, YM - 0.32 }, "CenterCenter", TS, "rdr
 mfd_group("rdr_gun_g", nil, { "WPN_SEL", "RDR_STT_V" }, { vis(0, 0.5, 1.5), vis(1, 0.5, 1.5) })
 mfd_text("rdr_gun_stt", "GUN", nil, { 0, YM - 0.20 }, "CenterCenter", TS, "rdr_gun_g")
 
--- ================================================================ acquisition cursor with beam coverage altitudes
-mfd_group("rdr_tdc", nil, { "RDR_TDC_X", "RDR_TDC_Y", "RDR_MODE" },
-          { { "move_left_right_using_parameter", 0, SX }, { "move_up_down_using_parameter", 1, SY }, vis(2, 1.5, 4.5) })
-mfd_group("rdr_tdc_o", "rdr_tdc", nil, nil, { 0, Y0, 0 })
-mfd_lines("rdr_tdc_bars", { { -0.022, -0.04 }, { -0.022, 0.04 }, { 0.022, -0.04 }, { 0.022, 0.04 } }, "MFD_WHITE", "rdr_tdc_o", nil, nil, nil, 0.012)
-mfd_text("rdr_tdc_top", "%2.0f", "RDR_CUR_TOP", { 0, 0.075 }, "CenterCenter", TSS, "rdr_tdc_o")
-mfd_text("rdr_tdc_bot", "%02.0f", "RDR_CUR_BOT", { 0, -0.075 }, "CenterCenter", TSS, "rdr_tdc_o")
+-- ================================================================ acquisition cursor
+-- One element moved continuously by RDR_TDC_X (-1..1 = +/-60 deg) and RDR_TDC_Y (0..1 = range scale), exactly like the
+-- target squares (scope_obj). On this FOV-scaled DDI move_* gains are in display units (checked against the Su-30
+-- community MFD: +/-0.4 wide horizon line moved with gain -0.53), so SX / SY put it on the scope. It replaces a grid of
+-- fixed copies that made the cursor jump from cell to cell.
+-- Shape: two short parallel vertical bars (acquisition cursor, fig 1-68), 0.048 apart and 0.07 tall.
+mfd_group("rdr_tdc", nil, { "RDR_MODE" }, { vis(0, 1.5, 4.5) })
+mfd_group("rdr_tdc_mv", "rdr_tdc", { "RDR_TDC_X", "RDR_TDC_Y" },
+          { { "move_left_right_using_parameter", 0, SX }, { "move_up_down_using_parameter", 1, SY } })
+mfd_group("rdr_tdc_o", "rdr_tdc_mv", nil, nil, { 0, Y0, 0 })
+local CW, CH = 0.024, 0.035
+mfd_lines("rdr_tdc_b", { { -CW, -CH }, { -CW, CH }, { CW, -CH }, { CW, CH } }, "MFD_WHITE", "rdr_tdc_o", nil, nil, nil, 0.012)
+-- cursor beam coverage altitudes (kft, top / bottom) at a fixed place on the right of the scope
+mfd_group("rdr_tdc_alt", "rdr_tdc", nil, nil)
+mfd_text("rdr_tdc_top", "%2.0f", "RDR_CUR_TOP", { X1 - 0.12, Y1 - 0.06 }, "CenterCenter", TSS, "rdr_tdc_alt")
+mfd_text("rdr_tdc_bot", "%02.0f", "RDR_CUR_BOT", { X1 - 0.12, Y0 + 0.06 }, "CenterCenter", TSS, "rdr_tdc_alt")
 
 -- ================================================================ pushbutton legends (fig 1-63)
 -- left column, PB-5 (top) .. PB-1 (bottom): channel, mode (boxed), MAP (NAV only), velocity reject, PRF

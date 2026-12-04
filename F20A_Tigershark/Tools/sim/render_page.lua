@@ -32,8 +32,12 @@ local function local_xf(e)
     for _, c in ipairs(e.controllers or {}) do
         local name, idx = c[1], c[2]
         local pv = e.element_params and e.element_params[idx + 1] and P(e.element_params[idx + 1]) or 0
-        if name == "move_left_right_using_parameter" then x = x + pv * c[3]
-        elseif name == "move_up_down_using_parameter" then y = y + pv * c[3]
+        -- DCS: on a SetScale(MILLYRADIANS) indicator vertices are in mrad but move_* controllers move in RADIANS
+        -- (F-104 / A-4E community HUDs feed radian parameters with gain 1); FOV indicators move in FOV units.
+        -- FOV (non-collimated) indicators move in metres: divide by the page's half-width in metres (MFD/common.lua)
+        local mu = (SCALE == MILLYRADIANS) and 1000 or (SCALE == FOV and MFD_M_PER_UNIT and 1 / MFD_M_PER_UNIT) or 1
+        if name == "move_left_right_using_parameter" then x = x + pv * c[3] * mu
+        elseif name == "move_up_down_using_parameter" then y = y + pv * c[3] * mu
         elseif name == "rotate_using_parameter" then rot = rot + pv * c[3]
         elseif name == "parameter_in_range" then if not (pv >= c[3] and pv <= c[4]) then vis = false end
         elseif name == "opacity_using_parameter" then e._alpha = pv
@@ -80,8 +84,8 @@ for _, e in ipairs(elements) do
     elseif vis and e.kind == "ceTexPoly" and e.sprite then
         local a = e._alpha or 1
         if a > 0.01 then
-            f:write(string.format("SPRITE %s %s %d %d %.4f %.4f %.4f %.4f %.3f\n", tostring(e.material), e.name or "?",
-                    e.h_clip_relation or 0, e.level or 0, x, y, e.sprite[1], e.sprite[2], a))
+            f:write(string.format("SPRITE %s %s %d %d %.4f %.4f %.4f %.4f %.3f %.5f\n", tostring(e.material), e.name or "?",
+                    e.h_clip_relation or 0, e.level or 0, x, y, e.sprite[1], e.sprite[2], a, e.sprite[3] or 0))
         end
         grow(x, y)
     elseif vis and e.kind == "ceStringPoly" then

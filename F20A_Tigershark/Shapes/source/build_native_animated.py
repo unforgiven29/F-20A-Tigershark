@@ -98,6 +98,34 @@ M = dict(
     shell=L.edm_material("f20a_shell", rgb=(1, 0, 1)),
 )
 
+# ============================================================ low-detail cockpit for the EXTERNAL model
+# The detailed cockpit lives in Cockpit/Shape/Cockpit_F20A.edm. From outside you only see through the canopy, so the
+# HUD, DDIs, gauges, label sheets, lamps and mirror are dropped and the seat is decimated.
+INTERIOR_DROP = ("002", "007", "010", "012", "013", "014", "015", "016", "018", "019", "020", "021", "022", "023", "024",
+                 "025", "026", "027", "028", "030", "032", "033")
+INTERIOR_DECIMATE = {"031": 0.12}                 # pilot seat: ratio of faces kept
+for _suffix in INTERIOR_DROP:
+    _ob = bpy.data.objects.get("f_20a_cockpit_0." + _suffix)
+    if _ob is not None:
+        _me = _ob.data
+        bpy.data.objects.remove(_ob, do_unlink=True)
+        if _me.users == 0:
+            bpy.data.meshes.remove(_me)
+for _suffix, _ratio in INTERIOR_DECIMATE.items():
+    _ob = bpy.data.objects.get("f_20a_cockpit_0." + _suffix)
+    if _ob is not None:
+        _before = len(_ob.data.vertices)
+        _mod = _ob.modifiers.new("lowdetail", "DECIMATE")
+        _mod.ratio = _ratio
+        _ev = _ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        _new = bpy.data.meshes.new_from_object(_ev)
+        _ob.modifiers.remove(_mod)
+        _old = _ob.data
+        _ob.data = _new
+        if _old.users == 0:
+            bpy.data.meshes.remove(_old)
+        print("COCKPIT LOW DETAIL", _ob.name, _before, "->", len(_new.vertices), "verts")
+
 # ============================================================ native meshes: bake + part analysis
 native = [o for o in bpy.data.objects if o.type == "MESH"]
 for ob in native:
@@ -639,6 +667,37 @@ shell("STABILIZER_L_IN", -4.3, -5.9, 0.70, 2.3, -0.38, -0.22)
 shell("STABILIZER_R_IN", -4.3, -5.9, -2.3, -0.70, -0.38, -0.22)
 L.make_connector("Pilot", (2.20, 0.0, 0.40), COL)
 L.make_connector("Engine_1", (-6.92, 0.0, 0.12), COL, rot=(0, 0, math.pi))
+
+# ============================================================ low-detail cockpit, part 2: drop tiny interior islands
+# f_20a_cockpit_0.001 is the cockpit tub and Canopy carries the frame; both are full of loose switch / knob / button
+# islands. Removing islands under N vertices keeps the tub, panels and frame shapes and drops ~85 % of the vertices.
+def cull_small_islands(ob, min_verts):
+    me = ob.data
+    n = len(me.vertices)
+    ed = np.empty(len(me.edges) * 2, dtype=np.int64); me.edges.foreach_get("vertices", ed)
+    ed = ed.reshape(-1, 2)
+    par = list(range(n))
+    def find(x):
+        while par[x] != x:
+            par[x] = par[par[x]]; x = par[x]
+        return x
+    for a, b in ed.tolist():
+        ra, rb = find(a), find(b)
+        if ra != rb: par[ra] = rb
+    root = [find(i) for i in range(n)]
+    size = {}
+    for r in root: size[r] = size.get(r, 0) + 1
+    kill = {i for i, r in enumerate(root) if size[r] < min_verts}
+    bm = bmesh.new(); bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in kill], context="VERTS")
+    bm.to_mesh(me); bm.free()
+    print("COCKPIT LOW DETAIL", ob.name, n, "->", len(me.vertices), "verts (islands <", min_verts, "removed)")
+
+for _name, _min in (("f_20a_cockpit_0.001", 300), ("Canopy", 100)):
+    _ob = bpy.data.objects.get(_name)
+    if _ob is not None and _ob.type == "MESH":
+        cull_small_islands(_ob, _min)
 
 # ============================================================ clean-up of stray geometry in the source
 for ob in list(bpy.data.objects):

@@ -34,7 +34,7 @@ local AZ_MAP = { 20, 60, 120 }
 local AZ_MTI = { 20, 60, 90 }
 local BEAM = 3.4 * DEG
 local SCAN_RATE = 50                       -- deg/s (ESTIMATE)
-NR, NA = 48, 64                            -- video cells: range bins x azimuth bins (PPI covers +/-60 deg), soft dots
+NR, NA = AGV_NR, AGV_NA                    -- video cells: range bins x azimuth bins (PPI covers +/-60 deg), soft dots
 local MOVERS = 16
 local MDV_KT = 5                           -- minimum detectable velocity (p 1-130)
 
@@ -64,7 +64,7 @@ local P = {
     exp_pend = p("AGR_EXP_PEND"),
 }
 local VID = {}
-for i = 1, NR do VID[i] = {}; for j = 1, NA do VID[i][j] = p(string.format("AGV_%02d_%02d", i, j)) end end
+for i = 1, NR do VID[i] = {}; for j = 1, NA do VID[i][j] = p(AGV_KEY(i, j)) end end
 -- (cells are published 0..1 as the dot opacity)
 local MV = {}
 for k = 1, MOVERS do MV[k] = { x = p(string.format("AGM%02d_X", k)), y = p(string.format("AGM%02d_Y", k)), v = p(string.format("AGM%02d_V", k)) } end
@@ -81,7 +81,8 @@ local st = {
 }
 local raw = {}                                -- [i][j] = point reflectivity (before the beam)
 local video = {}                              -- [i][j] = displayed intensity 0..1 (beam-smeared, log video)
-for i = 1, NR do raw[i] = {}; video[i] = {}; for j = 1, NA do raw[i][j] = 0; video[i][j] = 0 end end
+local pub = {}                             -- last value published per cell (only changes are sent)
+for i = 1, NR do raw[i] = {}; video[i] = {}; pub[i] = {}; for j = 1, NA do raw[i][j] = 0; video[i][j] = 0; pub[i][j] = -1 end end
 local feed = { building = {}, objs = {}, cur = nil, t = -1e9 }
 
 -- ---------------------------------------------------------------- helpers
@@ -129,17 +130,29 @@ end
 
 -- reflectivity of a ground cell (0..1+) seen from o; az relative to track
 local SURF = { land = 0.55, road = 0.35, runway = 0.08, lake = 0.04, sea = 0.30 }
+-- 4/3-earth radius (standard radio refraction) for the earth-curvature drop and the radar horizon
+local RE43 = 6371000 * 4 / 3
+local BEAM_EL = 5.4 * DEG                                   -- elevation beamwidth (APG-67 public figure, as apg67_ctl.lua)
 local function point_return(o, az, gr, res_az)
     local brg = o.trk + az
     local cb, sb = math.cos(brg), math.sin(brg)
     local x, z = o.x + cb * gr, o.z + sb * gr
-    local h = GEO_HEIGHT(x, z)
+    local h = GEO_HEIGHT(x, z) - gr * gr / (2 * RE43)        -- earth curvature: the ground falls away with range
     local slant = math.sqrt(gr * gr + (o.y - h) ^ 2)
     if slant > scale_m() * 1.5 + 1000 then return 0 end
     -- local slope along the line of sight (100 m baseline) -> incidence
-    local hb = GEO_HEIGHT(x - cb * 100, z - sb * 100)
+    local hb = GEO_HEIGHT(x - cb * 100, z - sb * 100) - (gr - 100) ^ 2 / (2 * RE43)
     local slope = (h - hb) / 100                                -- rising away from the radar = facing it
     local graze = math.atan2(o.y - h, math.max(gr, 1))
+    if graze <= 0 then return 0 end                             -- beyond the radar horizon
+    -- elevation beam. Above the beam centre (farther ranges) a two-way gaussian, 5.4 deg: the far edge of the map fades
+    -- as the beam leaves the ground. Below it (nearer, steeper) the ground-map beam is shaped cosecant-squared, so the
+    -- return falls only as (sin dep0 / sin graze)^2, floored at 0.5 (shaped / spoiled beam, ESTIMATE). Sidelobes 0.03.
+    local dep0 = st.ant_dep or graze
+    local off = graze - dep0
+    local beam_g
+    if off <= 0 then beam_g = math.max(0.03, math.exp(-5.55 * (off / BEAM_EL) ^ 2))
+    else beam_g = math.max(0.5, math.min(1, (math.sin(math.max(dep0, 0.005)) / math.sin(graze)) ^ 2 * 4)) end
     local inc = graze + math.atan(slope)                       -- angle between the beam and the local surface
     local surf = GEO_SURFACE(x, z)
     local refl = SURF[surf] or 0.5
@@ -147,7 +160,8 @@ local function point_return(o, az, gr, res_az)
     -- clutter ~ sin(incidence); sensitivity-time control normalises flat ground with range (divide by the
     -- flat-ground value sin(grazing)), so slopes facing the radar stand out and back slopes go dark
     local r = 0.5 * refl * (math.max(0, math.sin(inc)) / math.max(math.sin(math.max(graze, 0.005)), 0.02)) ^ 0.8
-    if not GEO_VISIBLE(o.x, o.y, o.z, x, h + 3, z) then r = 0 end     -- radar shadow
+    r = r * beam_g
+    if not GEO_VISIBLE(o.x, o.y, o.z, x, GEO_HEIGHT(x, z) + 3, z) then r = 0 end     -- radar shadow (terrain)
     -- discretes (vehicles, ships) inside the resolution cell
     local cell_r = math.max(res_az * gr, 150)
     for _, ob in pairs(feed.objs) do
@@ -249,6 +263,8 @@ local function pb(n, o)
 end
 
 function SetCommand(command, value)
+    if command == WPN_CMD.TDC_AXIS_X then st.slew_x = TDC_SHAPE(value); return
+    elseif command == WPN_CMD.TDC_AXIS_Y then st.slew_y = TDC_SHAPE(value); return end
     if feed_command(command, value) then return end
     local o = GEO_OWN()
     if command > RDR_PB0 and command <= RDR_PB0 + 20 then
@@ -312,7 +328,12 @@ function update()
         local m = st.mtt
         local ob = nil
         for _, x in pairs(feed.objs) do if x.id == m.id then ob = x end end
-        local spd = ob and math.sqrt((ob.vx or 0) ^ 2 + (ob.vz or 0) ^ 2) * 1.943844 or 0
+        local spd = 0                                          -- MTT keeps the track while the RADIAL speed is above the MDV
+        if ob then
+            local dn, de = ob.x - o.x, ob.z - o.z
+            local dd = math.max(1, math.sqrt(dn * dn + de * de))
+            spd = math.abs(((ob.vx or 0) * dn + (ob.vz or 0) * de) / dd) * 1.943844
+        end
         if ob and spd >= MDV_KT and ready then m.x, m.z, m.vx, m.vz, m.mem = ob.x, ob.z, ob.vx or 0, ob.vz or 0, 0
         else
             m.mem = m.mem + DT
@@ -334,6 +355,11 @@ function update()
     if st.agr and tdc ~= 1 then st.agr = false end
     st.view_t = math.max(0, st.view_t - DT)
 
+    -- ---- antenna elevation: the pilot's tilt (RDR_ELEV, shared with the A/A radar) or, while it is left at 0, automatic
+    -- tilt to the optimum (beam centre on the middle of the displayed range, p 1-102). Depression angle, + = down.
+    local opt_dep = math.atan2(math.max(o.agl, 0), 0.5 * scale_m())
+    local tilt = P_ELEV:get() or 0
+    st.ant_dep = (math.abs(tilt) < 0.5) and opt_dep or (-tilt * DEG + o.pitch)
     -- ---- antenna sweep and video
     local half = az_width() / 2
     local scan_c = 0
@@ -406,15 +432,30 @@ function update()
     elseif not ready then
         for i = 1, NR do for j = 1, NA do video[i][j] = 0 end end
     end
-    for i = 1, NR do for j = 1, NA do VID[i][j]:set((st.domain == 1 and not st.erased) and video[i][j] or 0) end end
+    -- AGV_GAIN: the 3x-overlapped dots add up brighter than the old 2.2x ones; scale so the picture keeps its brightness
+    -- only cells whose value changed are sent to DCS (the beam repaints a few columns per frame; 6912 parameter calls
+    -- every frame were most of the cost)
+    local on = st.domain == 1 and not st.erased
+    for i = 1, NR do
+        local pr, vr, VR = pub[i], video[i], VID[i]
+        for j = 1, NA do
+            local v = on and vr[j] * AGV_GAIN or 0
+            if v ~= pr[j] then pr[j] = v; VR[j]:set(v) end
+        end
+    end
 
     -- ---- moving targets (GMTI / SEA2): same-size symbols; MTT shows only the tracked target
     local k = 0
     if ready and st.domain == 1 and mti() and not st.frz then
         local want_sea = st.mode == "SEA2"
         for _, ob in pairs(feed.objs) do
-            local spd = math.sqrt((ob.vx or 0) ^ 2 + (ob.vz or 0) ^ 2) * 1.943844
-            if spd >= MDV_KT and ((ob.kind == 3) == want_sea) and k < MOVERS then
+            -- GMTI sees only the RADIAL (line-of-sight) ground speed: a target crossing the beam sits in the clutter notch.
+            -- Detection range ~ RCS^(1/4): 25 nm for a 15 m^2 vehicle (ESTIMATE), much further for ships.
+            local dn, de = ob.x - o.x, ob.z - o.z
+            local dist = math.max(1, math.sqrt(dn * dn + de * de))
+            local spd = math.abs(((ob.vx or 0) * dn + (ob.vz or 0) * de) / dist) * 1.943844
+            local r50 = 25 * NM * ((ob.rcs or 15) / 15) ^ 0.25
+            if spd >= MDV_KT and dist <= r50 and ((ob.kind == 3) == want_sea) and k < MOVERS then
                 local x, y, az, gr = to_ppi(o, ob.x, ob.z)
                 local in_scan = math.abs(az / DEG - scan_c) <= az_width() / 2 + 2 and gr <= 1
                 local los = GEO_VISIBLE(o.x, o.y, o.z, ob.x, (ob.y or GEO_HEIGHT(ob.x, ob.z)) + 3, ob.z)

@@ -3,6 +3,7 @@
 -- engagement range), 10-deg ticks round the edge (long every 30 deg), symbols at the measured bearing with
 -- radius = threat level, priority diamond, circle = ACTIVITY / MISSILE LAUNCH, three excess-noise strobes
 -- (9 / 12 / 3 o'clock = low / mid / high band). Driven by Systems/alr46.lua. Face -1..1 (PNT_RWR_*), green.
+MFD_M_PER_UNIT = 0.035                 -- RWR scope half-width in metres (PNT_RWR_*), see MFD/common.lua
 dofile(LockOn_Options.script_path .. "MFD/common.lua")
 dofile(LockOn_Options.script_path .. "Systems/alr46_symbols.lua")
 

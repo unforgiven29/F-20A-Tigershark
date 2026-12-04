@@ -14,6 +14,16 @@ local TANK260 = "{F20A_PTB_260}"
 local GBU12 = "{DB769D48-67D7-42ED-A2BE-108D566C8B1E}"
 local GBU10 = "{51F9AAE5-964F-4D21-83FB-502E3BFE5F8A}"
 local HPN = "{AGM_84D}"
+local AIM120B = "{C8E06185-7CD6-4C90-959F-044679E90751}"
+local AIM120C = "{40EF17B7-F508-45de-8566-6FFECC0C1AB8}"
+local AIM9L2 = "LAU-105_2*AIM-9L"
+local GBU24 = "{34759BBC-AF1E-4AEE-A581-498FF7A6EBCE}"
+local M117 = "{00F5DAC4-0466-4122-998F-B1A298E34113}"
+local GPU5 = "{GPU_5_POD}"
+-- outboard-pylon missiles on their launchers
+local AIM7M_P = "{LAU-115 - AIM-7M}"
+local AIM120B_P = "{LAU-115 - AIM-120B}"
+local AIM120C_P = "{LAU-115 - AIM-120C}"
 
 local function load(name, tasks, stations)
     local pylons = {}
@@ -39,9 +49,13 @@ local unitPayloads = {
         load("2x AIM-9P, CL 275 gal", AA, { [1] = AIM9P, [4] = TANK275, [7] = AIM9P }),
         -- Manual fig 1-12 maximum fuel: centreline 275 gal + 2 inboard 260 gal
         load("2x AIM-9P, 3 tanks (max fuel)", AA, { [1] = AIM9P, [3] = TANK260, [4] = TANK275, [5] = TANK260, [7] = AIM9P }),
-        -- Secondary sources: AIM-7 on underwing pylons
-        load("2x AIM-9L, 4x AIM-7M", AA, { [1] = AIM9L, [2] = AIM7M, [3] = AIM7M, [5] = AIM7M, [6] = AIM7M, [7] = AIM9L }),
-        load("2x AIM-9L, 2x AIM-7M, CL 275 gal", AA, { [1] = AIM9L, [3] = AIM7M, [4] = TANK275, [5] = AIM7M, [7] = AIM9L }),
+        -- Northrop F-20 stores chart: BVR missile (AIM-7) on the OUTBOARD pylons only
+        load("2x AIM-9L, 2x AIM-7M, 2x 275 gal", AA, { [1] = AIM9L, [2] = AIM7M_P, [3] = TANK275, [5] = TANK275, [6] = AIM7M_P, [7] = AIM9L }),
+        load("2x AIM-9L, 2x AIM-7M, CL 275 gal", AA, { [1] = AIM9L, [2] = AIM7M_P, [4] = TANK275, [6] = AIM7M_P, [7] = AIM9L }),
+        -- Stores chart "growth BVR missile" (AIM-120, option): tips and outboard
+        load("4x AIM-120C, CL 275 gal", AA, { [1] = AIM120C, [2] = AIM120C_P, [4] = TANK275, [6] = AIM120C_P, [7] = AIM120C }),
+        load("2x AIM-9L, 2x AIM-120B, 2x 275 gal", AA, { [1] = AIM9L, [2] = AIM120B_P, [3] = TANK275, [5] = TANK275, [6] = AIM120B_P, [7] = AIM9L }),
+        load("2x AIM-120C, 4x AIM-9L (twin rails), CL 275 gal", AA, { [1] = AIM120C, [2] = AIM9L2, [4] = TANK275, [6] = AIM9L2, [7] = AIM120C }),
         -- Manual fig 1-61 (A/G stores display): 82GP outboard, tanks inboard, 84GP centreline, AIM-9 tips
         load("2x AIM-9P, 2x Mk-82, Mk-84, 2x 260 gal", AG, { [1] = AIM9P, [2] = MK82, [3] = TANK260, [4] = MK84, [5] = TANK260, [6] = MK82, [7] = AIM9P }),
         load("2x AIM-9P, 4x Mk-82, CL 275 gal", AG, { [1] = AIM9P, [2] = MK82, [3] = MK82, [4] = TANK275, [5] = MK82, [6] = MK82, [7] = AIM9P }),
@@ -52,7 +66,11 @@ local unitPayloads = {
         load("2x AIM-9P, 4x LAU-68 M151, CL 275 gal", AG, { [1] = AIM9P, [2] = LAU68, [3] = LAU68, [4] = TANK275, [5] = LAU68, [6] = LAU68, [7] = AIM9P }),
         -- Laser-guided bombs (need a JTAC / buddy laser, code 1688)
         load("2x AIM-9P, 4x GBU-12, CL 275 gal", PIN, { [1] = AIM9P, [2] = GBU12, [3] = GBU12, [4] = TANK275, [5] = GBU12, [6] = GBU12, [7] = AIM9P }),
-        load("2x AIM-9P, 2x GBU-10, CL 275 gal", PIN, { [1] = AIM9P, [3] = GBU10, [4] = TANK275, [5] = GBU10, [7] = AIM9P }),
+        -- stores chart: large LGBs (GBU-10 / -24) on the centreline only
+        load("2x AIM-9P, CL GBU-10, 2x 275 gal", PIN, { [1] = AIM9P, [3] = TANK275, [4] = GBU10, [5] = TANK275, [7] = AIM9P }),
+        load("2x AIM-9P, CL GBU-24, 2x 275 gal", PIN, { [1] = AIM9P, [3] = TANK275, [4] = GBU24, [5] = TANK275, [7] = AIM9P }),
+        load("2x AIM-9P, 6x M-117", AG, { [1] = AIM9P, [2] = M117, [3] = M117, [4] = M117, [5] = M117, [6] = M117, [7] = AIM9P }),
+        load("2x AIM-9P, 3x GPU-5 30 mm pod, 2x Mk-82", AG, { [1] = AIM9P, [2] = MK82, [3] = GPU5, [4] = GPU5, [5] = GPU5, [6] = MK82, [7] = AIM9P }),
         -- WHAT-IF: AGM-84D Harpoon (not an F-20 store)
         load("2x AIM-9P, 2x AGM-84D, CL 275 gal (what-if)", ASH, { [1] = AIM9P, [3] = HPN, [4] = TANK275, [5] = HPN, [7] = AIM9P }),
     },

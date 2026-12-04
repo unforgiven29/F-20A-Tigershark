@@ -1,6 +1,6 @@
 -- F-20A Dynamic Spawn Range (mission script, loaded by a MISSION START -> DO SCRIPT trigger).
 -- Source of truth: Missions/src/F20A_DynamicSpawns.lua; Tools/build_missions.py writes it into the .miz files.
--- F10 > Other > F-20A Dynamic Spawns: F-20A wingmen and armed red fighters that engage the player's side.
+-- Radio menu (\) > F10 Other > F-20A Dynamic Spawns (no map markers needed): F-20A wingmen and armed red fighters that engage the player's side.
 -- coalition.addGroup is used only for AI groups (never for the client slot).
 -- Group data follow the DCS mission format: x = north, y = east, heading radians clockwise from north,
 -- frequency in MHz, western callsigns as { [1] = name index, [2] = flight, [3] = element, name = "Enfield11" },
@@ -15,7 +15,7 @@ local FALLBACK = { x = -350000, y = 590000, alt = 6000 }
 local CALLSIGNS = { "Enfield", "Springfield", "Uzi", "Colt", "Dodge", "Ford", "Chevy", "Pontiac" }
 
 -- loadouts (DCS CLSIDs). If a red loadout is refused the group is spawned again with guns only.
-local AIM9P = "{9BFD8C90-F7AE-4e90-833B-BFD0CED0E536}"
+local AIM9P = "{AIM-9L}"
 local R73 = "{FC23864E-3B80-48E3-9C03-4DA8B1D7497B}"
 local R27R = "{9B25D316-0434-4954-868F-D51DB1A38DF0}"
 local TYPES = {
@@ -29,7 +29,8 @@ local TYPES = {
                              [7] = { CLSID = R27R }, [8] = { CLSID = R27R }, [9] = { CLSID = R73 }, [10] = { CLSID = R73 } } },
 }
 
-math.randomseed(math.floor(timer.getTime() * 1000) + 37)
+-- DCS's mission scripting sandbox has no math.randomseed (it is already seeded by the sim): only call it when it exists
+if math.randomseed then math.randomseed(math.floor(timer.getTime() * 1000) + 37) end
 
 local function message(text, duration)
     trigger.action.outTextForCoalition(coalition.side.BLUE, "[F-20A] " .. text, duration or 8)
@@ -199,13 +200,25 @@ local function automaticSpawnTick()
 end
 timer.scheduleFunction(automaticSpawnTick, nil, timer.getTime() + 60)
 
-local menu = missionCommands.addSubMenuForCoalition(coalition.side.BLUE, "F-20A Dynamic Spawns")
-missionCommands.addCommandForCoalition(coalition.side.BLUE, "Spawn F-20A wingman", menu, F20A_spawnF20One)
-missionCommands.addCommandForCoalition(coalition.side.BLUE, "Spawn F-20A two-ship", menu, spawnF20Pair)
-missionCommands.addCommandForCoalition(coalition.side.BLUE, "Spawn MiG-29S pair (BVR, ~30 nm)", menu, spawnMigPair)
-missionCommands.addCommandForCoalition(coalition.side.BLUE, "Spawn Su-27 pair (BVR, ~35 nm)", menu, spawnFlankerPair)
-missionCommands.addCommandForCoalition(coalition.side.BLUE, "Spawn single MiG-29S close (BFM, ~6 nm)", menu, spawnMigSingleClose)
-missionCommands.addCommandForCoalition(coalition.side.BLUE, "Toggle automatic red waves", menu, toggleAutomaticRed)
-missionCommands.addCommandForCoalition(coalition.side.BLUE, "Despawn all AI groups", menu, despawnAll)
-
-message("Ready. F10 > Other > F-20A Dynamic Spawns. Red fighters are armed and will engage.", 15)
+-- Menu for every player (not per coalition), created after a short delay so the player slot exists. Logged to dcs.log.
+local MENU_ITEMS = {
+    { "Spawn F-20A wingman", F20A_spawnF20One },
+    { "Spawn F-20A two-ship", spawnF20Pair },
+    { "Spawn MiG-29S pair (BVR, ~30 nm)", spawnMigPair },
+    { "Spawn Su-27 pair (BVR, ~35 nm)", spawnFlankerPair },
+    { "Spawn single MiG-29S close (BFM, ~6 nm)", spawnMigSingleClose },
+    { "Toggle automatic red waves", toggleAutomaticRed },
+    { "Despawn all AI groups", despawnAll },
+}
+local function wrap(fn) return function() local ok, err = pcall(fn); if not ok then env.info("F20A spawn error: " .. tostring(err)); message("Spawn failed: " .. tostring(err), 10) end end end
+local function buildMenu()
+    local ok, err = pcall(function()
+        local menu = missionCommands.addSubMenu("F-20A Dynamic Spawns")
+        for _, it in ipairs(MENU_ITEMS) do missionCommands.addCommand(it[1], menu, wrap(it[2])) end
+    end)
+    env.info("F20A dynamic spawn menu: " .. (ok and "created" or ("FAILED " .. tostring(err))))
+    if ok then message("Ready. Radio menu (\) > F10 Other > F-20A Dynamic Spawns. Red fighters are armed and will engage.", 15) end
+    return nil
+end
+env.info("F20A dynamic spawn script loaded")
+timer.scheduleFunction(buildMenu, nil, timer.getTime() + 2)

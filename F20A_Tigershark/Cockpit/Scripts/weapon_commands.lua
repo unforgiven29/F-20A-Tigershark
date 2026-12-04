@@ -2,6 +2,7 @@
 -- Plain Lua: loaded by the cockpit devices and by the Input profiles.
 WPN_CMD = {
     MASTER_ARM_TOGGLE = 4001,    -- ACP master arm SAFE <-> ARM
+    MASTER_ARM_SET = 4040,       -- cockpit master arm switch: value > 0.5 = ARM, else SAFE
     AA_GUN = 4002,               -- A/A weapon select switch AFT: guns, radar AUTO ACQ
     AA_SRM = 4003,               -- A/A weapon select switch DOWN: AIM-9, radar RWS 20 nm
     AA_MRM = 4004,               -- A/A weapon select switch FORWARD: missile, radar RWS 40 nm
@@ -22,6 +23,7 @@ WPN_CMD = {
     TDC_DEPRESS = 4018,          -- throttle TDC depress: A/G designate (A/A lock is iCommandPlaneChangeLock)
     CAS_RESET = 4019,            -- stick CAS reset paddle (cosmetic: CAS failures are not simulated)
     AA_SRM_LEFT = 4025,          -- weapon select hat LEFT (F/A-18 Sidewinder position): same as DOWN (own id: DCS rejects duplicate bindings)
+    TDC_AXIS_X = 4026, TDC_AXIS_Y = 4027,   -- analog TDC slew axes (-1..1, bound to a joystick axis)
     TDC_LEFT = 4020, TDC_RIGHT = 4021, TDC_UP = 4022, TDC_DOWN = 4023, TDC_STOP = 4024,   -- HUD designator slew
 }
 RDR_CMD = {
@@ -50,6 +52,11 @@ RDR_PB0 = 5000        -- radar display PB-n (A/A: devices.RADAR_CTL, A/G: device
 STR_PB0 = 5040        -- stores display PB-n (devices.WEAPONS)
 -- DDI page codes (params DDI_L_PAGE / DDI_R_PAGE)
 DDI_PAGE = { IDX = 1, RDR = 2, HSD = 3, STRS = 4, BIT = 5, INS = 6, MAV = 7 }
+MAV_VIDEO_N = 32      -- Maverick seeker video resolution (MAV_VIDEO_N x MAV_VIDEO_N dots; Systems/maverick.lua + MFD/pg_mav.lua)
+-- Maverick seeker TV = real DCS camera image (MAVCAM/init.lua, engine class ccGunCamera -> render_target_1), windowed on the
+-- MAV display to where the seeker looks. Set MAV_USE_CAMERA = false to fall back to the synthesised video.
+MAV_USE_CAMERA = true
+MAV_CAM = { x = 7.0, y = -0.9, z = 0.0, el = math.rad(-8), fov = math.rad(20) }   -- body-fixed camera (m / rad)
 MAV_PB0 = 5060        -- MAV display PB-n (devices.MAV, Systems/maverick.lua)
 MAV_CMD = { CAGE = 5111, UNDESIGNATE = 5112 }
 -- A/G radar (RADAR/apg67_ag.lua) commands; weapons.lua forwards the HOTAS TDC / designation to it
@@ -69,3 +76,20 @@ CMS_CMD = {
     SINGLE_CHAFF = 4506,         -- manual single chaff cartridge
     SINGLE_FLARE = 4507,         -- manual single flare
 }
+
+-- TDC slew axis shaping: dead zone DZ, then speed rising LINEARLY from 0 at the dead-zone edge to 1 at full deflection
+-- (a plain cut-off jumped straight to DZ speed, which made small slews feel stepped)
+function TDC_SHAPE(v)
+    local DZ = 0.10
+    v = tonumber(v) or 0
+    local a = math.abs(v)
+    if a <= DZ then return 0 end
+    return (v > 0 and 1 or -1) * math.min(1, (a - DZ) / (1 - DZ))
+end
+
+-- A/G radar video grid (RADAR/apg67_ag.lua computes it, MFD/pg_radar_ag.lua draws it): range bins x azimuth bins.
+-- 72 x 96 soft dots, 3x overlapped and turned along their radial: continuous video, no visible lattice.
+AGV_NR, AGV_NA = 72, 96
+AGV_OVERLAP = 3.0                                   -- dot size / cell pitch (gaussian ripple ~0.3 %)
+AGV_GAIN = (2.2 / AGV_OVERLAP) ^ 2                  -- keeps the overall brightness of the old 2.2x overlap
+function AGV_KEY(i, j) return string.format("AGV_%03d_%03d", i, j) end

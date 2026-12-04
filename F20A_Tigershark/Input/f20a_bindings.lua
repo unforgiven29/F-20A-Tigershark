@@ -38,6 +38,11 @@ local function F20A_BIND(res, keys, folder, tr)
         { k('C', { 'LShift' }), down = WPN_CMD.CAGE_TOGGLE, dev = W, name = _('Missile Cage / Uncage (AIM-9)'), cat = cat_h },
         { k('S', { 'LShift' }), down = WPN_CMD.WPN_STEP, dev = W, name = _('Weapons Step (STP)'), cat = cat_w },
         { k('A', { 'LAlt' }), down = WPN_CMD.MASTER_ARM_TOGGLE, dev = W, name = _('Master Arm SAFE / ARM'), cat = cat_w },
+        -- for a 2-position throttle / panel switch: switch ON = ARM, switch OFF = SAFE (the toggle above gets out of step
+        -- with a maintained switch, because flipping it OFF sends nothing)
+        { nil, down = WPN_CMD.MASTER_ARM_SET, up = WPN_CMD.MASTER_ARM_SET, dev = W, name = _('Master Arm switch (ON = ARM, OFF = SAFE)'), cat = cat_w },
+        { nil, down = WPN_CMD.MASTER_ARM_SET, dev = W, name = _('Master Arm ARM'), cat = cat_w },
+        { nil, down = WPN_CMD.MASTER_ARM_SET, vd = 0, dev = W, name = _('Master Arm SAFE'), cat = cat_w },
         { k('J', { 'LShift' }), down = WPN_CMD.EMER_JETTISON, dev = W, name = _('Emergency Jettison'), cat = cat_w },
         { k('Up', { 'RCtrl' }), down = WPN_CMD.SCS_FWD, dev = W, name = _('Sensor Control Switch FWD (A/A BST / A/G HUD)'), cat = cat_h },
         { k('Down', { 'RCtrl' }), down = WPN_CMD.SCS_AFT, dev = W, name = _('Sensor Control Switch AFT (A/A VACQ)'), cat = cat_h },
@@ -73,6 +78,11 @@ local function F20A_BIND(res, keys, folder, tr)
         { k('PageUp', { 'LShift' }), pressed = RDR_CMD.ELEV_UP, up = RDR_CMD.ELEV_STOP, dev = R, name = _('Antenna Elevation Up'), cat = cat_h },
         { k('PageDown', { 'LShift' }), pressed = RDR_CMD.ELEV_DOWN, up = RDR_CMD.ELEV_STOP, dev = R, name = _('Antenna Elevation Down'), cat = cat_h },
     }
+    -- TDC slew as analog axes (throttle-mounted thumb controller): HUD designator, A/A radar cursor or DDI designator
+    if not keys and res.axisCommands then
+        res.axisCommands[#res.axisCommands + 1] = { action = WPN_CMD.TDC_AXIS_X, cockpit_device_id = W, name = _('TDC Slew Horizontal (axis)'), category = cat_h }
+        res.axisCommands[#res.axisCommands + 1] = { action = WPN_CMD.TDC_AXIS_Y, cockpit_device_id = W, name = _('TDC Slew Vertical (axis)'), category = cat_h }
+    end
     -- AN/ALR-46 control panel (Heatblur F-4E ALR-46 documentation)
     local RW, cat_rwr = devices.RWR, _('RWR (ALR-46)')
     for _i, r in ipairs({ { 4760, 'POWER' }, { 4761, 'MODE OPEN / PRIORITY' }, { 4762, 'SEARCH' }, { 4765, 'LAUNCH (audio test)' },
@@ -92,7 +102,7 @@ local function F20A_BIND(res, keys, folder, tr)
     end
     for _k, b in ipairs(list) do
         local e = { down = b.down, up = b.up, pressed = b.pressed, cockpit_device_id = b.dev,   -- nil dev = flight model command
-                    value_down = 1, value_up = 0, value_pressed = 1, name = b.name, category = b.cat }
+                    value_down = b.vd or 1, value_up = 0, value_pressed = 1, name = b.name, category = b.cat }
         if keys then e.combos = b[1] end
         res.keyCommands[#res.keyCommands + 1] = e
     end

@@ -40,12 +40,40 @@ local function rcs_of(name)
     return 5
 end
 
+local function diag(msg)
+    local t = LoGetModelTime and LoGetModelTime() or 0
+    if t - (F20.diag_t or -1e9) < 10 then return end
+    F20.diag_t = t
+    if log and log.write then log.write("F20A.FEED", log.INFO, msg) end
+end
 local function feed()
     local me = LoGetSelfData and LoGetSelfData()
-    if not me or me.Name ~= "F20A" then return end
+    if not me then diag("no LoGetSelfData (not in a cockpit?)"); return end
+    if me.Name ~= "F20A" then diag("own aircraft is '" .. tostring(me.Name) .. "', not F20A: feed idle"); return end
     local dev = GetDevice and GetDevice(F20.RADAR_DEV)
     local objs = LoGetWorldObjects and LoGetWorldObjects()
-    if not dev or not objs then return end
+    if not dev or not objs then
+        diag("GetDevice=" .. tostring(GetDevice ~= nil) .. " dev=" .. tostring(dev) .. " LoGetWorldObjects=" .. tostring(objs ~= nil) ..
+             " (nil world objects = export of world objects disabled)")
+        return
+    end
+    do  -- every 10 s: each airborne object and whether it passes the filters below
+        local t0 = LoGetModelTime and LoGetModelTime() or 0
+        if t0 - (F20.diag_t or -1e9) >= 10 then
+            local parts, MP = {}, me.Position or {}
+            for id, o in pairs(objs) do
+                if o.Type and o.Type.level1 == 1 then
+                    local r = -1
+                    if o.Position and MP.x then
+                        r = math.sqrt((o.Position.x - MP.x) ^ 2 + (o.Position.y - MP.y) ^ 2 + (o.Position.z - MP.z) ^ 2)
+                    end
+                    parts[#parts + 1] = string.format("[id=%s %s unit=%s own=%s pos=%s r=%.0f]", tostring(id), tostring(o.Name),
+                        tostring(o.UnitName), tostring(o.UnitName == me.UnitName), tostring(o.Position ~= nil), r)
+                end
+            end
+            diag("me unit=" .. tostring(me.UnitName) .. " pos=" .. tostring(me.Position ~= nil) .. " airborne: " .. table.concat(parts, " "))
+        end
+    end
     local t = LoGetModelTime()
     local dt = t - F20.t_last
     if dt < F20.RATE then return end
@@ -64,6 +92,7 @@ local function feed()
     end
     table.sort(list, function(a, b) return a.r < b.r end)
     local n = math.min(#list, F20.MAX_OBJ)
+    F20.last_n = n
     dev:SetCommand(F20.CMD_BEGIN, n)
     local seen = {}
     for k = 1, n do
@@ -154,6 +183,11 @@ end
 local function rwr_feed(me, t)
     local dev = GetDevice and GetDevice(F20.RWR_DEV)
     local tws = LoGetTWSInfo and LoGetTWSInfo()
+    if t - (F20.rwr_diag_t or -1e9) >= 10 then
+        F20.rwr_diag_t = t
+        if log and log.write then log.write("F20A.FEED", log.INFO, string.format("RWR: dev=%s LoGetTWSInfo=%s emitters=%s",
+            tostring(dev ~= nil), tostring(tws ~= nil), tostring(tws and tws.Emitters and #tws.Emitters))) end
+    end
     if not dev or not tws or not tws.Emitters then return end
     local P = me.Position
     local psi, th, ph = me.Heading or 0, me.Pitch or 0, me.Bank or 0
@@ -237,7 +271,7 @@ local prev_after = LuaExportAfterNextFrame
 LuaExportAfterNextFrame = function()
     if prev_after then prev_after() end
     local ok, err = pcall(feed)
-    pcall(function()
+    local ok2, err2 = pcall(function()
         local me = LoGetSelfData and LoGetSelfData()
         if not me or me.Name ~= "F20A" then return end
         local t = LoGetModelTime()
@@ -247,4 +281,7 @@ LuaExportAfterNextFrame = function()
         if t - (F20.ag_t or -1) >= 0.5 then F20.ag_t = t; ag_feed(me, t) end
     end)
     if not ok and log and log.write then log.write("F20A_RADAR", log.ERROR, tostring(err)) end
+    if not ok2 and log and log.write and (F20.err2_n or 0) < 5 then
+        F20.err2_n = (F20.err2_n or 0) + 1; log.write("F20A_RADAR", log.ERROR, "RWR/AG feed: " .. tostring(err2))
+    end
 end

@@ -5,12 +5,28 @@ if MFD_COMMON_LOADED then return end           -- loaded once per indicator (eve
 MFD_COMMON_LOADED = true
 dofile(LockOn_Options.common_script_path .. "elements_defs.lua")
 SetScale(FOV)
--- DCS draws ceStringPoly text ~5x larger than stringdefs suggest (calibrated from the HUD in game, 2026-12):
--- every DDI / RWR text size is scaled by this. Sizes in the page scripts stay in display units.
-MFD_TEXT_CAL = 0.2
+-- DCS draws ceStringPoly text much larger than stringdefs suggest: ~5x on the HUD (0.2), but on the FOV-scaled DDI
+-- faces ~12x (measured in game 2026-12-02: size 0.046 rendered 0.116 display units tall with 0.2 -> 0.2/2.5).
+-- Every DDI / RWR text size is scaled by this. Sizes in the page scripts stay in display units.
+MFD_TEXT_CAL = 0.08
 MFD_ROOT = nil                                   -- page root: elements created without a parent attach here
 
 MFD_LEVEL = 8
+-- DCS moves non-collimated elements in METRES on the display plane, while SetScale(FOV) vertices are in display
+-- half-widths. A move gain written in display units must be multiplied by the display's half-width in metres, or the
+-- symbol is thrown ~10x off the screen (why the radar cursor and target squares never appeared).
+-- Half-widths: PNT_MFD_L/R_* 0.068 m, PNT_RWR_* 0.035 m (Shapes/source/build_native_cockpit.py plane()).
+MFD_M_PER_UNIT = MFD_M_PER_UNIT or 0.068
+local function move_units(ctrls)
+    if type(ctrls) ~= "table" then return ctrls end
+    local out = {}
+    for i, c in ipairs(ctrls) do
+        if c[1] == "move_left_right_using_parameter" or c[1] == "move_up_down_using_parameter" then
+            out[i] = { c[1], c[2], c[3] * MFD_M_PER_UNIT }
+        else out[i] = c end
+    end
+    return out
+end
 local LINE_W = 0.012
 
 -- full-screen background; also defines the clip area for everything else
@@ -41,7 +57,7 @@ local function finish(e, parent, params, ctrls, pos)
     parent = parent or MFD_ROOT
     if parent then e.parent_element = parent end
     if params then e.element_params = params end
-    if ctrls then e.controllers = ctrls end
+    if ctrls then e.controllers = move_units(ctrls) end
     Add(e)
     return e
 end
@@ -104,7 +120,7 @@ function mfd_group(name, parent, params, ctrls, pos)
     parent = parent or MFD_ROOT
     if parent then e.parent_element = parent end
     if params then e.element_params = params end
-    if ctrls then e.controllers = ctrls end
+    if ctrls then e.controllers = move_units(ctrls) end
     Add(e)
     return e
 end
@@ -185,15 +201,25 @@ end
 
 -- video dot: soft gaussian sprite (texture MFD_VIDEO) whose opacity follows a parameter 0..1. Dots are sized to
 -- overlap their neighbours so the picture is continuous (sensor video, not blocks).
-function mfd_dot(name, cx, cy, w, h, param, parent)
+-- rot (optional): turn the dot clockwise from "up" by rot radians (PPI dots lie along their radial: h = range extent,
+-- w = azimuth extent). Rotated dots carry explicit texture coordinates instead of tex_params.
+function mfd_dot(name, cx, cy, w, h, param, parent, rot)
     local e = CreateElement "ceTexPoly"
     e.name = name
-    e.vertices = { { -w / 2, -h / 2 }, { w / 2, -h / 2 }, { w / 2, h / 2 }, { -w / 2, h / 2 } }
+    local hw, hh = w / 2, h / 2
+    if rot and rot ~= 0 then
+        local c, s = math.cos(rot), math.sin(rot)
+        local function v(u, t) return { u * c + t * s, -u * s + t * c } end
+        e.vertices = { v(-hw, -hh), v(hw, -hh), v(hw, hh), v(-hw, hh) }
+        e.tex_coords = { { 0, 1 }, { 1, 1 }, { 1, 0 }, { 0, 0 } }
+    else
+        e.vertices = { { -hw, -hh }, { hw, -hh }, { hw, hh }, { -hw, hh } }
+        e.tex_params = { 0.5, 0.5, 1 / w, 1 / h }
+    end
     e.indices = { 0, 1, 2, 0, 2, 3 }
     e.material = "MFD_VIDEO"
-    e.tex_params = { 0.5, 0.5, 1 / w, 1 / h }
     e.additive_alpha = true
     local el = finish_tex(e, parent, { param }, { { "opacity_using_parameter", 0 } }, { cx, cy, 0 })
-    el.sprite = { w, h }
+    el.sprite = { w, h, rot or 0 }
     return el
 end

@@ -42,11 +42,49 @@ def animate_push(o, arg):
         for kp in f.keyframe_points:
             kp.interpolation = "LINEAR"
 
+def add_connector(cap, pnt_name):
+    """DCS clickables are EDM *connectors* (Empty objects of type CONNECTOR), never plain meshes. The connector is a child
+    of the cap so it follows the push-in animation; its scale is the half extent of the hit box (cube display size 1)."""
+    vs = [v.co for v in cap.data.vertices]
+    mn = Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs)))
+    mx = Vector((max(v.x for v in vs), max(v.y for v in vs), max(v.z for v in vs)))
+    c, half = (mn + mx) / 2, (mx - mn) / 2
+    e = bpy.data.objects.new(pnt_name, None)
+    e.empty_display_type = "CUBE"
+    e.empty_display_size = 1.0
+    for col in cap.users_collection:
+        col.objects.link(e)
+    e.parent = cap
+    e.location = c
+    e.scale = (max(half.x, 0.005), max(half.y, 0.004) * 1.25, max(half.z, 0.004) * 1.25)   # a little generous: easier to hit
+    e.EDMProps.SPECIAL_TYPE = "CONNECTOR"
+    return e
+
+
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[-2:]
 src, out = (args[0], args[1]) if len(args) >= 2 else (None, args[0])
 if src:
     bpy.ops.wm.open_mainfile(filepath=src)
 objs = bpy.data.objects
+
+# ---- remove exact duplicate meshes (same vertices, faces, materials at the same place): they z-fight
+import numpy as np
+_seen, _dead = {}, []
+for _o in list(objs):
+    if _o.type != "MESH" or len(_o.data.vertices) == 0 or _o.name.startswith(("MFDButton", "UFCButton", "MasterArm", "Stick", "Throttle", "LeftMFD", "RightMFD", "RWR")):
+        continue
+    _n = len(_o.data.vertices)
+    _co = np.empty(_n * 3); _o.data.vertices.foreach_get("co", _co); _co = _co.reshape(-1, 3)
+    _M = np.array(_o.matrix_world); _co = _co @ _M[:3, :3].T + _M[:3, 3]
+    _key = (_n, len(_o.data.polygons), tuple(_co.min(0).round(4)), tuple(_co.max(0).round(4)), round(float(_co.sum()), 2),
+            tuple(m.name if m else "" for m in _o.data.materials))
+    if _key in _seen:
+        _dead.append(_o)
+    else:
+        _seen[_key] = _o
+for _o in _dead:
+    bpy.data.objects.remove(_o, do_unlink=True)
+print("removed %d duplicate (z-fighting) meshes" % len(_dead))
 
 
 def bbox(o):
@@ -70,7 +108,8 @@ for side, screen in (("L", "LeftMFD"), ("R", "RightMFD")):
     # buttons around this screen
     btn = []
     for o in objs:
-        if o.type == "MESH" and (o.name.startswith("MFDButton") or o.name.startswith("PNT_DDI_%s_" % side)):
+        if o.type == "MESH" and (o.name.startswith("MFDButton") or o.name.startswith("PNT_DDI_%s_" % side)
+                                 or o.name.startswith("BTN_DDI_%s_" % side)):
             a, b = bbox(o)
             c = (a + b) / 2
             if abs(c.y - cy) < 0.12 and abs(c.z - cz) < 0.12:
@@ -82,18 +121,19 @@ for side, screen in (("L", "LeftMFD"), ("R", "RightMFD")):
     bottom = sorted([b for b in btn if b[2] < -half * 0.9 and abs(b[1]) <= half * 0.9], key=lambda b: b[1])  # right -> left
     assert [len(left), len(top), len(right), len(bottom)] == [5, 5, 5, 5], (side, len(left), len(top), len(right), len(bottom))
     for n, b in enumerate(left + top + right + bottom, start=1):
-        name = "PNT_DDI_%s_PB%02d" % (side, n)
+        name = "BTN_DDI_%s_PB%02d" % (side, n)          # the visible cap mesh; the clickable connector is PNT_DDI_*
         b[0].name = name
         b[0].data.name = name
         origin_to_front(b[0])
         animate_push(b[0], DDI_PB_ARG0[side] + n)
-    report.append("%s DDI: 20 buttons named PNT_DDI_%s_PB01..20" % (side, side))
+        add_connector(b[0], "PNT_DDI_%s_PB%02d" % (side, n))
+    report.append("%s DDI: 20 caps BTN_DDI_%s_PB01..20 + connectors PNT_DDI_%s_PB01..20" % (side, side, side))
 
 # RWR scope connectors (azimuth indicator face)
 if "PNT_RWR_CENTER" not in objs and "RWR" in objs:
     mn, mx = bbox(objs["RWR"])
     cy, cz = (mn.y + mx.y) / 2, (mn.z + mx.z) / 2
-    half = min(mx.y - mn.y, mx.z - mn.z) / 2 * 0.80          # the CRT is inside the bezel
+    half = min(mx.y - mn.y, mx.z - mn.z) / 2 * 0.97          # the CRT is inside the bezel
     fx = mn.x - 0.0005
     for suffix, loc in (("CENTER", (fx, cy, cz)), ("DOWN", (fx, cy, cz - half)), ("RIGHT", (fx, cy - half, cz))):
         e = objs["PNT_MFD_L_CENTER"].copy()                  # keeps the EDM connector type
@@ -103,6 +143,31 @@ if "PNT_RWR_CENTER" not in objs and "RWR" in objs:
             col.objects.link(e)
     report.append("PNT_RWR centre (%.4f, %.4f, %.4f) half %.4f (RWR mesh %s..%s)" % (fx, cy, cz, half,
                   [round(v, 3) for v in mn], [round(v, 3) for v in mx]))
+
+# ---- master arm toggle (arg 1700: 0 = SAFE, 1 = ARM; PNT_MASTER_ARM -> devices.WEAPONS MASTER_ARM_SET)
+import math
+MASTER_ARM_ARG = 1700
+if "MasterArm" in objs:
+    ma = objs["MasterArm"]
+    ma.data.transform(ma.matrix_world); ma.matrix_world.identity()
+    vs = [v.co.copy() for v in ma.data.vertices]
+    pivot = Vector((max(v.x for v in vs), (min(v.y for v in vs) + max(v.y for v in vs)) / 2, (min(v.z for v in vs) + max(v.z for v in vs)) / 2))
+    ma.data.transform(Matrix.Translation(-pivot)); ma.location = pivot      # origin at the base of the lever
+    ma.name = "SW_MASTER_ARM"; ma.data.name = "SW_MASTER_ARM"
+    ma.rotation_mode = "XYZ"
+    ma.animation_data_clear(); ma.animation_data_create()
+    for av, ang in ((0, -25.0), (1, 25.0)):          # lever tips about the lateral (Y) axis: down = SAFE, up = ARM
+        ma.rotation_euler = (0.0, math.radians(ang), 0.0)
+        ma.keyframe_insert("rotation_euler", frame=100 + av * 100)     # all three channels: the EDM exporter needs a complete rotation
+    ma.rotation_euler = (0.0, math.radians(-25.0), 0.0)
+    ma.animation_data.action.name = "%d_sw_master_arm_tumb" % MASTER_ARM_ARG
+    fcs = ma.animation_data.action.fcurves if hasattr(ma.animation_data.action, "fcurves") else [f for l in ma.animation_data.action.layers for st in l.strips for ch in st.channelbags for f in ch.fcurves]
+    for f in fcs:
+        for kp in f.keyframe_points:
+            kp.interpolation = "LINEAR"
+    _c = add_connector(ma, "PNT_MASTER_ARM")
+    _c.scale = (max(_c.scale.x, 0.015), max(_c.scale.y, 0.015), max(_c.scale.z, 0.015))   # easy to hit: a 1 cm lever
+    report.append("master arm switch wired: SW_MASTER_ARM arg %d + PNT_MASTER_ARM" % MASTER_ARM_ARG)
 
 bpy.context.scene.frame_set(100)
 bpy.ops.wm.save_as_mainfile(filepath=out)

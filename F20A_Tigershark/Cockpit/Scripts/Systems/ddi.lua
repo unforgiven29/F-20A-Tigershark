@@ -23,7 +23,8 @@ local function p(n) return get_param_handle(n) end
 local PAGE = { L = p("DDI_L_PAGE"), R = p("DDI_R_PAGE") }
 local P_DOMAIN, P_MASTER, P_STORES_AUTO = p("RDR_DOMAIN"), p("WPN_MASTER"), p("WPN_STORES_AUTO")
 local st = { page = { L = DDI_PAGE.HSD, R = DDI_PAGE.RDR }, manual_strs = { L = false, R = false },
-             hsd_rng_i = 3, hm = nil, wp = 1, prev_master = 0 }
+             hsd_rng_i = 3, hm = nil, wp = 1, prev_master = 0, down = {} }
+DDI_AUTO_STORES = false
 local HSD_RANGES = { 10, 20, 40, 80, 160 }
 
 local function forward(dev_id, command, value)
@@ -49,7 +50,7 @@ end
 
 local function hsd_pb(n)
     if n == 2 then                                         -- HDG: marker to own heading (no scratchpad / DEP)
-        st.hm = st.hm and nil or math.deg(GEO_HDG())
+        if st.hm then st.hm = nil else st.hm = math.deg(GEO_HDG()) end   -- ("x and nil or y" never yields nil)
     elseif n == 11 then st.hsd_rng_i = math.min(#HSD_RANGES, st.hsd_rng_i + 1)
     elseif n == 12 then st.hsd_rng_i = math.max(1, st.hsd_rng_i - 1)
     elseif n == 14 then
@@ -70,6 +71,16 @@ function SetCommand(command, value)
     if command > DDI_L_PB0 and command <= DDI_L_PB0 + 20 then side, n = "L", command - DDI_L_PB0
     elseif command > DDI_R_PB0 and command <= DDI_R_PB0 + 20 then side, n = "R", command - DDI_R_PB0
     else return end
+    -- The clickable sends one message on press and one on release, and the release does not reliably carry value 0, so
+    -- the second message was handled as another press. Track the button state: first message = press, next = release.
+    -- Press / release by VALUE: ~0 = release, anything else = press (keyboard / HOTAS bindings send only presses, with
+    -- odd values; the old "every 2nd message is a release" rule ignored every other key press). A second press within
+    -- 0.25 s with no release in between is taken as a mouse click's release that came without a 0 value.
+    local now = get_model_time and get_model_time() or st.clock or 0
+    local v = tonumber(value)
+    if v ~= nil and math.abs(v) < 0.01 then st.down[command] = nil; value = 0
+    elseif st.down[command] and now - st.down[command] < 0.25 then st.down[command] = nil; value = 0
+    else st.down[command] = now; value = 1 end
     local pg = st.page[side]
     -- the automatic stores display counts as the stores page while it is up
     if side == "L" and st.auto_strs then pg = DDI_PAGE.STRS end
@@ -118,16 +129,21 @@ local P_INS = { lat_d = p("INS_LAT_D"), lat_m = p("INS_LAT_M"), lat_h = p("INS_L
 local home = nil
 
 function update()
+    st.clock = (st.clock or 0) + DT
     -- ---- automatic stores display on the left DDI (p 1-96)
     local master = P_MASTER:get() or 0
     -- Maverick selected in A/G: the left DDI's display becomes MAV (as the F/A-18A); deselected -> HSD
     local mav = (get_param_handle("WPN_SEL"):get() or 0) == 6 and master > 1.5
-    if mav and not st.mav_was and st.page.L == DDI_PAGE.HSD then st.page.L = DDI_PAGE.MAV end
+    -- (from whatever page the left DDI shows, except the index menu: it used to switch only from HSD, so with the radar,
+    -- stores or INS page up the MAV display never appeared)
+    if mav and not st.mav_was and st.page.L ~= DDI_PAGE.IDX then st.page.L = DDI_PAGE.MAV; st.auto_strs = false end
     if not mav and st.page.L == DDI_PAGE.MAV then st.page.L = DDI_PAGE.HSD end
     if not mav and st.page.R == DDI_PAGE.MAV then st.page.R = DDI_PAGE.RDR end
     st.mav_was = mav
     -- WPN_STORES_AUTO is held by weapons.lua for 4 s after the last mode select / switch actuation / release
-    st.auto_strs = (P_STORES_AUTO:get() or 0) > 0.5 and st.page.L ~= DDI_PAGE.STRS and st.page.L ~= DDI_PAGE.IDX
+    -- automatic stores display (p 1-96) DISABLED: it took over the left DDI for 4 s on every weapon select / step /
+    -- trigger / release. Set DDI_AUTO_STORES = true to restore the manual's behaviour.
+    st.auto_strs = DDI_AUTO_STORES and (P_STORES_AUTO:get() or 0) > 0.5 and st.page.L ~= DDI_PAGE.STRS and st.page.L ~= DDI_PAGE.IDX
     PAGE.L:set(st.auto_strs and DDI_PAGE.STRS or st.page.L)
     PAGE.R:set(st.page.R)
 

@@ -4,7 +4,10 @@ ViewSettings = {
     Cockpit = {
         [1] = {
             CameraViewAngleLimits = {20.0, 140.0},
-            CockpitLocalPoint = {2.62, 0.86, 0.0},   -- pilot eye in the native model (seat S-III headrest at x 2.3, HUD at x 3.3)
+            -- pilot eye in the native model (seat S-III headrest at x 2.3, HUD at x 3.3). Y was 0.86 before the cockpit was
+            -- raised 0.0643 m inside Cockpit_F20A.edm (Shapes/source/fix_hud_eye.py: HUD glass centre on the line of sight),
+            -- so the cockpit itself stays where it was relative to the airframe and only the eye is 0.0643 m lower.
+            CockpitLocalPoint = {2.62, 0.7957, 0.0},
             CameraAngleRestriction = {false, 90.0, 0.4},
             CameraAngleLimits = {200.0, -90.0, 90.0},
             EyePoint = {0.0, 0.0, 0.0},

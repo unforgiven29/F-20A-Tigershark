@@ -12,9 +12,10 @@ geom, out, kind = sys.argv[1], sys.argv[2], sys.argv[3]
 title = sys.argv[4] if len(sys.argv) > 4 else ""
 if kind == "mfd":
     kind = "ddi"
-FONT_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
-UI_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-UI_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+import os
+FONT_PATH = next((p for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", "C:/Windows/Fonts/consolab.ttf", "C:/Windows/Fonts/courbd.ttf") if os.path.exists(p)), "DejaVuSansMono-Bold.ttf")
+UI_FONT = next((p for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/arial.ttf") if os.path.exists(p)), "DejaVuSans.ttf")
+UI_BOLD = next((p for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/arialbd.ttf") if os.path.exists(p)), "DejaVuSans-Bold.ttf")
 GREEN = (70, 255, 130)
 if kind == "hud":
     FX0, FX1, FY0, FY1 = -82, 82, -82, 82              # HUD glass (mrad): PERIPH 0.38 x the +/-212 layout
@@ -98,14 +99,18 @@ for line in open(geom):
     elif tok[0] == "SPRITE":
         lvl, rel = int(tok[4]), int(tok[3])
         x, y, w, h, a = map(float, tok[5:10])
+        rot = float(tok[10]) if len(tok) > 10 else 0.0          # clockwise from "up" (PPI dots lie along their radial)
         cx, cy = tp(x, y)
         rx, ry = w / 2 * sx, h / 2 * sx
-        x0, x1 = max(0, int(cx - rx)), min(W, int(cx + rx) + 1)
-        y0, y1 = max(0, int(cy - ry)), min(H, int(cy + ry) + 1)
+        rb = max(rx, ry)
+        x0, x1 = max(0, int(cx - rb)), min(W, int(cx + rb) + 1)
+        y0, y1 = max(0, int(cy - rb)), min(H, int(cy + rb) + 1)
         if x1 <= x0 or y1 <= y0:
             continue
         yy, xx = np.mgrid[y0:y1, x0:x1]
-        dx, dy = (xx + 0.5 - cx) / rx, (yy + 0.5 - cy) / ry
+        pX, pY = xx + 0.5 - cx, -(yy + 0.5 - cy)                # display axes (y up), pixels
+        c, s = np.cos(rot), np.sin(rot)
+        dx, dy = (pX * c - pY * s) / rx, (pX * s + pY * c) / ry
         r2 = dx * dx + dy * dy
         g = np.exp(-r2 / (2 * 0.38 ** 2)) * (r2 <= 1) * a
         if rel == 2:

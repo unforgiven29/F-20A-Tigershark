@@ -145,15 +145,16 @@ F20A = {
     -- Store positions (X fwd, Y up, Z right, m) follow the F-5E wing stations, which the F-20 shares,
     -- shifted to this model's wing; check in game and adjust if a store floats or clips.
     Pylons = {
-        pylon(1, 0, -1.55, -0.25, -4.06, { use_full_connector_position = false, DisplayName = "1" }, {
+        pylon(1, 0, -1.35, -0.22, -3.98, { use_full_connector_position = false, DisplayName = "1" }, {
             { CLSID = "{AIM-9L}" },
             { CLSID = "{9BFD8C90-F7AE-4e90-833B-BFD0CED0E536}" },   -- AIM-9P
             { CLSID = "{AIM-9P5}" },
             { CLSID = "{AIM-9P3}" },
             { CLSID = "{AIM-9J}" },
             { CLSID = "{AIM-9B}" },
-            { CLSID = "CATM-9M" },
             { CLSID = "{AIS_ASQ_T50}" },
+            { CLSID = "{C8E06185-7CD6-4C90-959F-044679E90751}" },   -- AIM-120B (brochure "growth BVR missile", option)
+            { CLSID = "{40EF17B7-F508-45de-8566-6FFECC0C1AB8}" },   -- AIM-120C
         }),
         pylon(2, 0, -1.40, -0.80, -3.13, { use_full_connector_position = false, DisplayName = "2" }, {
             { CLSID = "LAU_117_AGM_65A" },                         -- AGM-65A (TV) on LAU-117 (secondary source)
@@ -165,8 +166,8 @@ F20A = {
             { CLSID = "LAU3_HE151" },
             { CLSID = "LAU3_HE5" },
             { CLSID = "LAU3_WP156" },
-            { CLSID = "{8D399DDA-FF81-4F14-904D-099B34FE7918}" },   -- AIM-7M (secondary source)
-            { CLSID = "{AIM-7F}" },                                 -- AIM-7F (secondary source)
+            { CLSID = "{LAU-115 - AIM-7M}" },   -- on its launcher (LAU-7 rail / LAU-115 pylon adapter)
+            { CLSID = "{LAU-115 - AIM-7F}" },   -- on its launcher (LAU-7 rail / LAU-115 pylon adapter)
             { CLSID = "{BCE4E030-38E9-423E-98ED-24BE3DA87C32}" },   -- Mk-82
             { CLSID = "{Mk82SNAKEYE}" },
             { CLSID = "{CBU-52B}" },
@@ -186,6 +187,15 @@ F20A = {
             { CLSID = "{LAU3_FFAR_WP156}" },
             { CLSID = "{BDU-33}" },
             { CLSID = "{DB769D48-67D7-42ED-A2BE-108D566C8B1E}" },   -- GBU-12 (LGB, F-5E-qualified class; needs off-board laser designation)
+            { CLSID = "{LAU-7 - AIM-9L}" },   -- on its launcher (LAU-7 rail / LAU-115 pylon adapter)
+            { CLSID = "{LAU-7 - AIM-9P}" },   -- on its launcher (LAU-7 rail / LAU-115 pylon adapter)
+            { CLSID = "LAU-105_2*AIM-9L" },                         -- twin AIM-9 (brochure "or" two dots, option)
+            { CLSID = "LAU-105_2*AIM-9P5" },
+            { CLSID = "{LAU-115 - AIM-120B}" },   -- on its launcher (LAU-7 rail / LAU-115 pylon adapter)
+            { CLSID = "{LAU-115 - AIM-120C}" },   -- on its launcher (LAU-7 rail / LAU-115 pylon adapter)
+            { CLSID = "{00F5DAC4-0466-4122-998F-B1A298E34113}" },   -- M-117
+            { CLSID = "{CAE48299-A294-4bad-8EE6-89EFC5DCDF00}" },   -- SUU-25 flare dispenser
+            { CLSID = "{AGM_84D}" },                                -- antiship missile (brochure outboard; WHAT-IF in DCS)
         }),
         pylon(3, 0, -1.40, -0.86, -2.33, { use_full_connector_position = false, DisplayName = "3" }, {
             { CLSID = "LAU_117_AGM_65A" },                         -- AGM-65A (TV) on LAU-117 (secondary source)
@@ -198,8 +208,6 @@ F20A = {
             { CLSID = "LAU3_HE5" },
             { CLSID = "LAU3_WP156" },
             { CLSID = "{F20A_PTB_260}" },                           -- 260 gal (manual fig 1-12)
-            { CLSID = "{8D399DDA-FF81-4F14-904D-099B34FE7918}" },   -- AIM-7M (secondary source)
-            { CLSID = "{AIM-7F}" },
             { CLSID = "{BCE4E030-38E9-423E-98ED-24BE3DA87C32}" },   -- Mk-82
             { CLSID = "{Mk82SNAKEYE}" },
             { CLSID = "{7A44FF09-527C-4B7E-B42B-3F111CFE50FB}" },   -- Mk-83
@@ -217,8 +225,12 @@ F20A = {
             { CLSID = "{LAU3_FFAR_MK1HE}" },
             { CLSID = "{BDU-33}" },
             { CLSID = "{DB769D48-67D7-42ED-A2BE-108D566C8B1E}" },   -- GBU-12 (LGB, F-5E-qualified class; needs off-board laser designation)
-            { CLSID = "{51F9AAE5-964F-4D21-83FB-502E3BFE5F8A}" },   -- GBU-10 (LGB)
             { CLSID = "{AGM_84D}" },                                  -- AGM-84D Harpoon (WHAT-IF: not in the 1984 manual or any F-20 integration record)
+            { CLSID = "{AB8B8299-F1CC-4359-89B5-2172E0CF4A5A}" },   -- Mk-84 (brochure inboard)
+            { CLSID = "{00F5DAC4-0466-4122-998F-B1A298E34113}" },   -- M-117
+            { CLSID = "{PTB-150GAL}" },                             -- 150 gal tank
+            { CLSID = "{0395076D-2F77-4420-9D33-087A4398130B}" },   -- 275 gal tank
+            { CLSID = "{GPU_5_POD}" },                              -- 30 mm gun pod (option)
         }),
         pylon(4, 0, -0.30, -0.95, 0.0, { use_full_connector_position = false, DisplayName = "4" }, {
             { CLSID = "{90321C8E-7ED1-47D4-A160-E074D5ABD902}" },   -- Mk-81
@@ -237,6 +249,9 @@ F20A = {
             { CLSID = "{CBU-52B}" },
             { CLSID = "{BDU-33}" },
             { CLSID = "{AGM_84D}" },                                  -- AGM-84D Harpoon (WHAT-IF: not in the 1984 manual or any F-20 integration record)
+            { CLSID = "{PTB-150GAL}" },                             -- 150 gal tank
+            { CLSID = "{34759BBC-AF1E-4AEE-A581-498FF7A6EBCE}" },   -- GBU-24 (LGB "FF large": centreline only)
+            { CLSID = "{GPU_5_POD}" },                              -- 30 mm gun pod (option)
         }),
         pylon(5, 0, -1.40, -0.86, 2.33, { use_full_connector_position = false, DisplayName = "5" }, {
             { CLSID = "LAU_117_AGM_65A" },                         -- AGM-65A (TV) on LAU-117 (secondary source)
@@ -249,8 +264,6 @@ F20A = {
             { CLSID = "LAU3_HE5" },
             { CLSID = "LAU3_WP156" },
             { CLSID = "{F20A_PTB_260}" },                           -- 260 gal (manual fig 1-12)
-            { CLSID = "{8D399DDA-FF81-4F14-904D-099B34FE7918}" },   -- AIM-7M (secondary source)
-            { CLSID = "{AIM-7F}" },
             { CLSID = "{BCE4E030-38E9-423E-98ED-24BE3DA87C32}" },   -- Mk-82
             { CLSID = "{Mk82SNAKEYE}" },
             { CLSID = "{7A44FF09-527C-4B7E-B42B-3F111CFE50FB}" },   -- Mk-83
@@ -268,8 +281,12 @@ F20A = {
             { CLSID = "{LAU3_FFAR_MK1HE}" },
             { CLSID = "{BDU-33}" },
             { CLSID = "{DB769D48-67D7-42ED-A2BE-108D566C8B1E}" },   -- GBU-12 (LGB, F-5E-qualified class; needs off-board laser designation)
-            { CLSID = "{51F9AAE5-964F-4D21-83FB-502E3BFE5F8A}" },   -- GBU-10 (LGB)
             { CLSID = "{AGM_84D}" },                                  -- AGM-84D Harpoon (WHAT-IF: not in the 1984 manual or any F-20 integration record)
+            { CLSID = "{AB8B8299-F1CC-4359-89B5-2172E0CF4A5A}" },   -- Mk-84 (brochure inboard)
+            { CLSID = "{00F5DAC4-0466-4122-998F-B1A298E34113}" },   -- M-117
+            { CLSID = "{PTB-150GAL}" },                             -- 150 gal tank
+            { CLSID = "{0395076D-2F77-4420-9D33-087A4398130B}" },   -- 275 gal tank
+            { CLSID = "{GPU_5_POD}" },                              -- 30 mm gun pod (option)
         }),
         pylon(6, 0, -1.40, -0.80, 3.13, { use_full_connector_position = false, DisplayName = "6" }, {
             { CLSID = "LAU_117_AGM_65A" },                         -- AGM-65A (TV) on LAU-117 (secondary source)
@@ -281,8 +298,8 @@ F20A = {
             { CLSID = "LAU3_HE151" },
             { CLSID = "LAU3_HE5" },
             { CLSID = "LAU3_WP156" },
-            { CLSID = "{8D399DDA-FF81-4F14-904D-099B34FE7918}" },   -- AIM-7M (secondary source)
-            { CLSID = "{AIM-7F}" },                                 -- AIM-7F (secondary source)
+            { CLSID = "{LAU-115 - AIM-7M}" },   -- on its launcher (LAU-7 rail / LAU-115 pylon adapter)
+            { CLSID = "{LAU-115 - AIM-7F}" },   -- on its launcher (LAU-7 rail / LAU-115 pylon adapter)
             { CLSID = "{BCE4E030-38E9-423E-98ED-24BE3DA87C32}" },   -- Mk-82
             { CLSID = "{Mk82SNAKEYE}" },
             { CLSID = "{CBU-52B}" },
@@ -302,16 +319,26 @@ F20A = {
             { CLSID = "{LAU3_FFAR_WP156}" },
             { CLSID = "{BDU-33}" },
             { CLSID = "{DB769D48-67D7-42ED-A2BE-108D566C8B1E}" },   -- GBU-12 (LGB, F-5E-qualified class; needs off-board laser designation)
+            { CLSID = "{LAU-7 - AIM-9L}" },   -- on its launcher (LAU-7 rail / LAU-115 pylon adapter)
+            { CLSID = "{LAU-7 - AIM-9P}" },   -- on its launcher (LAU-7 rail / LAU-115 pylon adapter)
+            { CLSID = "LAU-105_2*AIM-9L" },                         -- twin AIM-9 (brochure "or" two dots, option)
+            { CLSID = "LAU-105_2*AIM-9P5" },
+            { CLSID = "{LAU-115 - AIM-120B}" },   -- on its launcher (LAU-7 rail / LAU-115 pylon adapter)
+            { CLSID = "{LAU-115 - AIM-120C}" },   -- on its launcher (LAU-7 rail / LAU-115 pylon adapter)
+            { CLSID = "{00F5DAC4-0466-4122-998F-B1A298E34113}" },   -- M-117
+            { CLSID = "{CAE48299-A294-4bad-8EE6-89EFC5DCDF00}" },   -- SUU-25 flare dispenser
+            { CLSID = "{AGM_84D}" },                                -- antiship missile (brochure outboard; WHAT-IF in DCS)
         }),
-        pylon(7, 0, -1.55, -0.25, 4.06, { use_full_connector_position = false, DisplayName = "7" }, {
+        pylon(7, 0, -1.35, -0.22, 3.98, { use_full_connector_position = false, DisplayName = "7" }, {
             { CLSID = "{AIM-9L}" },
             { CLSID = "{9BFD8C90-F7AE-4e90-833B-BFD0CED0E536}" },   -- AIM-9P
             { CLSID = "{AIM-9P5}" },
             { CLSID = "{AIM-9P3}" },
             { CLSID = "{AIM-9J}" },
             { CLSID = "{AIM-9B}" },
-            { CLSID = "CATM-9M" },
             { CLSID = "{AIS_ASQ_T50}" },
+            { CLSID = "{C8E06185-7CD6-4C90-959F-044679E90751}" },   -- AIM-120B (brochure "growth BVR missile", option)
+            { CLSID = "{40EF17B7-F508-45de-8566-6FFECC0C1AB8}" },   -- AIM-120C
         }),
     },
     -- Two 20 mm M39 cannon in the nose, 280 rounds per gun (reference works; the manual's stores display

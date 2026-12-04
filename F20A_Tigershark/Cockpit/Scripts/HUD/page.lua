@@ -14,28 +14,46 @@ SetScale(MILLYRADIANS)
 --   target / designator boxes, CCIP, pipper, ACM coverage, seeker / Maverick cues, ASL) stay at true angle so they
 --   overlay the world; everything else (data boxes, heading tape, legends, glass outline) is drawn at PERIPH scale.
 local TEXT_CAL = 0.2
-local PERIPH = 0.38
+local PERIPH = 0.43
 local CONF = { roll_grp = true, fpm_y = true, td_grp = true, seek_g = true, gun_ret = true, acm_ss = true, acm_va = true,
                acm_bst = true, ccip_g = true, agtd_g = true, man_g = true, pull_g = true, asl_g = true, mav_los_g = true,
                aim9_fov_g = true }
 local IS_CONF = {}
 local function conformal(name, parent) local c = CONF[name] or (parent and IS_CONF[parent]) or false; IS_CONF[name] = c; return c end
-local function periph_scale(e)
-    if conformal(e.name, e.parent_element) then return end
-    if e.init_pos then e.init_pos = { e.init_pos[1] * PERIPH, e.init_pos[2] * PERIPH, e.init_pos[3] or 0 } end
-    if e.vertices then
-        for i, v in ipairs(e.vertices) do e.vertices[i] = { v[1] * PERIPH, v[2] * PERIPH } end
+-- DCS moves collimated MILLYRADIANS elements in RADIANS (vertices are in mrad): every HUD parameter here is in mrad,
+-- so each move_* gain is multiplied by MOVE_UNIT. Without it every moving symbol (pitch ladder, FPV, target box, pipper,
+-- CCIP ...) moved 1000x too far. Evidence: the F-104 / A-4E community HUDs feed radian params with gain 1.
+local MOVE_UNIT = 0.001
+local function move_units(ctrls)
+    if type(ctrls) ~= "table" then return end
+    for _, c in ipairs(ctrls) do
+        if c[1] == "move_left_right_using_parameter" or c[1] == "move_up_down_using_parameter" then c[3] = c[3] * MOVE_UNIT end
     end
-    for _, c in ipairs(e.controllers or {}) do
-        if c[1] == "move_left_right_using_parameter" or c[1] == "move_up_down_using_parameter" then c[3] = c[3] * PERIPH end
+end
+-- Works on the values handed in (position, vertex list, controller list) and returns the scaled pos / vertices.
+-- Never read e.controllers / e.vertices back from an engine element: in DCS the getter returns a string / a copy.
+local function periph_scale(e, pos, verts, ctrls)
+    move_units(ctrls)
+    if conformal(e.name, e.parent_element) then return pos, verts end
+    if pos then pos = { pos[1] * PERIPH, pos[2] * PERIPH, pos[3] or 0 } end
+    if verts then
+        local nv = {}
+        for i, v in ipairs(verts) do nv[i] = { v[1] * PERIPH, v[2] * PERIPH } end
+        verts = nv
     end
+    if type(ctrls) == "table" then
+        for _, c in ipairs(ctrls) do
+            if c[1] == "move_left_right_using_parameter" or c[1] == "move_up_down_using_parameter" then c[3] = c[3] * PERIPH end
+        end
+    end
+    return pos, verts
 end
 
 local MOVE_GAIN = 1.0
 local ROLL_GAIN = 1.0
 local COLOR = "HUD_GREEN"
 local DEG = 17.4533      -- mrad per degree
-local LINE_W = 1.2       -- stroke width, mrad
+local LINE_W = 1.6       -- stroke width, mrad
 local LEVEL = 9          -- clip level of the glass mask
 local TXT = 0.0085       -- text height (stringdefs, ~8.5 mrad glyphs)
 
@@ -60,12 +78,12 @@ do
     m.level = LEVEL
     m.collimated = true
     m.isvisible = true
-    periph_scale(m)
+    local _, sv = periph_scale(m, nil, v, nil)
+    m.vertices = sv
     Add(m)
 end
 
-local function finish(e, parent, params, ctrls, pos)
-    e.init_pos = pos or { 0, 0, 0 }
+local function finish(e, parent, params, ctrls, pos, verts)
     e.collimated = true
     e.isvisible = true
     e.use_mipfilter = true
@@ -73,9 +91,11 @@ local function finish(e, parent, params, ctrls, pos)
     e.h_clip_relation = h_clip_relations.COMPARE
     e.level = LEVEL
     if parent then e.parent_element = parent end
+    local p, v = periph_scale(e, pos or { 0, 0, 0 }, verts, ctrls)
+    e.init_pos = p
+    if v then e.vertices = v end
     if params then e.element_params = params end
     if ctrls then e.controllers = ctrls end
-    periph_scale(e)
     Add(e)
     return e
 end
@@ -102,18 +122,17 @@ local function lines(name, verts, parent, params, ctrls, pos, width)
     e.vertices = v
     e.indices = idx
     e.material = COLOR
-    return finish(e, parent, params, ctrls, pos)
+    return finish(e, parent, params, ctrls, pos, v)
 end
 
 local function group(name, parent, params, ctrls, pos)
     local e = CreateElement "ceSimple"
     e.name = name
-    e.init_pos = pos or { 0, 0, 0 }
     e.collimated = true
     if parent then e.parent_element = parent end
+    e.init_pos = (periph_scale(e, pos or { 0, 0, 0 }, nil, ctrls))
     if params then e.element_params = params end
     if ctrls then e.controllers = ctrls end
-    periph_scale(e)
     Add(e)
     return e
 end
@@ -144,7 +163,7 @@ local function text(name, fmt, param, pos, align, parent, size)
     t.name = name
     t.material = FONT
     t.alignment = align or "CenterCenter"
-    local s = (size or TXT) * TEXT_CAL * ((parent and IS_CONF[parent]) and 1 or 0.6)
+    local s = (size or TXT) * TEXT_CAL * ((parent and IS_CONF[parent]) and 1 or 0.72)
     t.stringdefs = { s, s * 0.75, 0, 0 }
     if param then
         t.formats = { fmt }
@@ -162,24 +181,28 @@ end
 group("roll_grp", nil, { "HUD_ROLL" }, { { "rotate_using_parameter", 0, ROLL_GAIN } })
 group("pitch_grp", "roll_grp", { "HUD_PITCH" }, { { "move_up_down_using_parameter", 0, MOVE_GAIN } })
 lines("horizon", { { -190, 0 }, { -30, 0 }, { 30, 0 }, { 190, 0 } }, "pitch_grp")   -- horizon bar (fig 1-30 item 7)
+-- The combiner (PNT_HUD_* plane) only shows about +/-73 mrad, so the bars, their end brackets and the
+-- numbers must all sit inside +/-68 mrad or DCS clips the brackets and labels off (they used to be at
+-- +/-75 / +/-82 mrad). Bars: gap +/-LG, ends +/-LE, brackets LT long toward the horizon, labels at +/-LX.
+local LG, LE, LT, LX = 10, 34, 5, 37
 for d = -85, 85, 5 do
     if d ~= 0 then
         local y = d * DEG
-        local tick = (d > 0) and -8 or 8
-        local v
+        local tick = (d > 0) and -LT or LT
+        local v = { { -LE, y }, { -LE, y + tick }, { LE, y }, { LE, y + tick } }      -- end brackets
         if d > 0 then
-            v = { { -75, y }, { -25, y }, { 25, y }, { 75, y }, { -75, y }, { -75, y + tick }, { 75, y }, { 75, y + tick } }
-        else
-            v = { { -75, y }, { -62, y }, { -50, y }, { -37, y }, { -25, y }, { -25, y }, { 25, y }, { 37, y }, { 50, y }, { 62, y },
-                  { 75, y }, { 75, y }, { -75, y }, { -75, y + tick }, { 75, y }, { 75, y + tick } }
-            -- remove zero-length pairs
-            local w = {}
-            for i = 1, #v - 1, 2 do if v[i][1] ~= v[i + 1][1] or v[i][2] ~= v[i + 1][2] then w[#w + 1] = v[i]; w[#w + 1] = v[i + 1] end end
-            v = w
+            v[#v + 1] = { -LE, y }; v[#v + 1] = { -LG, y }; v[#v + 1] = { LG, y }; v[#v + 1] = { LE, y }
+        else                                                                       -- dashed below the horizon
+            local n, seg = 3, (LE - LG) / 5
+            for k = 0, n - 1 do
+                local a, b = LG + 2 * k * seg, LG + (2 * k + 1) * seg
+                v[#v + 1] = { -b, y }; v[#v + 1] = { -a, y }; v[#v + 1] = { a, y }; v[#v + 1] = { b, y }
+            end
         end
         lines("ladder_" .. d, v, "pitch_grp")
-        text("ladder_l_" .. d, tostring(math.abs(d)), nil, { -82, y + (d > 0 and -4 or 4) }, "RightCenter", "pitch_grp")
-        text("ladder_r_" .. d, tostring(math.abs(d)), nil, { 82, y + (d > 0 and -4 or 4) }, "LeftCenter", "pitch_grp")
+        local ly = y + (d > 0 and -LT / 2 or LT / 2)
+        text("ladder_l_" .. d, tostring(math.abs(d)), nil, { -LX, ly }, "RightCenter", "pitch_grp")
+        text("ladder_r_" .. d, tostring(math.abs(d)), nil, { LX, ly }, "LeftCenter", "pitch_grp")
     end
 end
 
@@ -187,8 +210,8 @@ end
 group("fpm_y", nil, { "HUD_FPM_Y" }, { { "move_up_down_using_parameter", 0, MOVE_GAIN } })
 group("fpm_x", "fpm_y", { "HUD_FPM_X" }, { { "move_left_right_using_parameter", 0, MOVE_GAIN } })
 do
-    local s = circle_segs(7, 16)
-    for _, q in ipairs({ { -7, 0, -19, 0 }, { 7, 0, 19, 0 }, { 0, 7, 0, 15 } }) do
+    local s = circle_segs(4.5, 16)
+    for _, q in ipairs({ { -4.5, 0, -12, 0 }, { 4.5, 0, 12, 0 }, { 0, 4.5, 0, 9.5 } }) do
         s[#s + 1] = { q[1], q[2] }; s[#s + 1] = { q[3], q[4] }
     end
     lines("fpm", s, "fpm_x")
@@ -201,15 +224,17 @@ do
     mask.name = "hdg_tape_mask"
     mask.primitivetype = "triangles"
     mask.vertices = { { -HALF_W, TAPE_Y - 1 }, { HALF_W, TAPE_Y - 1 }, { HALF_W, TAPE_Y + 22 }, { -HALF_W, TAPE_Y + 22 } }
+    local _, mask_v = periph_scale(mask, nil, mask.vertices, nil)
     mask.indices = { 0, 1, 2, 0, 2, 3 }
     mask.material = "HUD_CLEAR"
     mask.h_clip_relation = h_clip_relations.INCREASE_IF_LEVEL
     mask.level = LEVEL
     mask.collimated = true
-    periph_scale(mask)
+    mask.vertices = mask_v
     Add(mask)
     -- HUD_HDG_TAPE = -heading * 4 (instruments.lua); gain 1.5 -> 6 mrad per degree
-    group("hdg_tape", nil, { "HUD_HDG_TAPE" }, { { "move_left_right_using_parameter", 0, 1.5 } })
+    -- hidden at declutter level 2 (instruments.lua: "boxes / heading scale removed")
+    group("hdg_tape", nil, { "HUD_HDG_TAPE", "HUD_DCL" }, { { "move_left_right_using_parameter", 0, 1.5 }, { "parameter_in_range", 1, -0.5, 1.5 } })
     local segs = {}
     for deg = -30, 390, 5 do
         local x = deg * 6
@@ -223,7 +248,8 @@ do
         if t then t.level = LEVEL + 1 end
     end
     -- heading pointer (fig 1-30 item 15) under the scale
-    lines("hdg_ptr", { { 0, TAPE_Y - 2 }, { -5, TAPE_Y - 11 }, { 0, TAPE_Y - 2 }, { 5, TAPE_Y - 11 } })
+    group("dcl_hdg", nil, { "HUD_DCL" }, { vis(-0.5, 1.5) })
+    lines("hdg_ptr", { { 0, TAPE_Y - 2 }, { -5, TAPE_Y - 11 }, { 0, TAPE_Y - 2 }, { 5, TAPE_Y - 11 } }, "dcl_hdg")
 end
 
 -- ================================================================ airspeed / altitude boxes (fig 1-30 items 13, 3)
@@ -251,17 +277,17 @@ text("gmax_txt", "%3.1f", "HUD_GMAX", { -168, -57 }, "LeftCenter", "gmax_g")
 group("nav_grp", nil, { "WPN_MASTER" }, { vis(-0.5, 0.5) })
 text("wpt_txt", "WPT %4.1f", "MFD_HOME_DIST", { 120, -40 }, "LeftCenter", "nav_grp")
 do
-    local cy, r = -100, 95                      -- bank scale arc centre / radius (marks 0, 10, 20, 30 deg)
+    local cy, r = -100, 60                      -- bank scale arc centre / radius (marks 0, 10, 20, 30 deg)
     local s = {}
     for _, a in ipairs({ -30, -20, -10, 0, 10, 20, 30 }) do
         local t = math.rad(-90 + a)
-        local l = (a % 30 == 0) and 11 or 7
+        local l = (a % 30 == 0) and 7 or 4.5
         s[#s + 1] = { r * math.cos(t), cy + r * math.sin(t) }
         s[#s + 1] = { (r + l) * math.cos(t), cy + (r + l) * math.sin(t) }
     end
     lines("bank_scale", s, "nav_grp")
-    group("bank_ptr_g", "nav_grp", { "HUD_ROLL" }, { { "rotate_using_parameter", 0, -ROLL_GAIN } }, { 0, cy, 0 })
-    lines("bank_ptr", { { 0, -r + 2 }, { -5, -r + 10 }, { -5, -r + 10 }, { 5, -r + 10 }, { 5, -r + 10 }, { 0, -r + 2 } }, "bank_ptr_g")
+    group("bank_ptr_g", "nav_grp", { "HUD_ROLL" }, { { "rotate_using_parameter", 0, ROLL_GAIN } }, { 0, cy, 0 })   -- ground pointer: turns with the horizon
+    lines("bank_ptr", { { 0, -r + 1.5 }, { -3.5, -r + 7 }, { -3.5, -r + 7 }, { 3.5, -r + 7 }, { 3.5, -r + 7 }, { 0, -r + 1.5 } }, "bank_ptr_g")
 end
 
 -- ================================================================ A/A: target locator box, ASE circle, steering dot, range bar
@@ -298,8 +324,10 @@ text("rng_txt", "%4.1f", "HUD_TGT_RNG", { 145, -26 }, "LeftCenter", "td_data")
 -- selected missile and quantity (fig 1-69 "SW2"); SP = Sparrow
 group("sw_g", nil, { "WPN_SEL" }, { vis(1.5, 2.5) })
 text("sw_txt", "SW%1.0f", "WPN_N_AIM9", { -6, -99 }, "CenterCenter", "sw_g")
-group("sp_g", nil, { "WPN_SEL" }, { vis(2.5, 3.5) })
+group("sp_g", nil, { "WPN_SEL", "WPN_SEL_120" }, { vis(2.5, 3.5), { "parameter_in_range", 1, -0.5, 0.5 } })
 text("sp_txt", "SP%1.0f", "WPN_N_AIM7", { -6, -99 }, "CenterCenter", "sp_g")
+group("am_g", nil, { "WPN_SEL", "WPN_SEL_120" }, { vis(2.5, 3.5), { "parameter_in_range", 1, 0.5, 1.5 } })   -- AIM-120
+text("am_txt", "AM%1.0f", "WPN_N_AIM7", { -6, -99 }, "CenterCenter", "am_g")
 -- AIM-9 seeker (uncaged and tracking: small diamond on the seeker line of sight)
 group("seek_g", nil, { "WPN_AIM9_LOCK", "HUD_SEEK_X", "HUD_SEEK_Y" },
       { vis(0.5, 1.5), { "move_left_right_using_parameter", 1, 1.0 }, { "move_up_down_using_parameter", 2, 1.0 } })
@@ -462,6 +490,9 @@ group("wnr_gun", nil, { "WPN_ARM", "WPN_SEL" }, { vis(-0.5, 0.5), { "parameter_i
 lines("wnr_gun_x", { { -16, -118 }, { 16, -132 }, { -16, -132 }, { 16, -118 } }, "wnr_gun")
 
 -- Maverick seeker line of sight (Systems/maverick.lua): circle where the seeker looks
-group("mav_los_g", nil, { "HUD_MAV_V", "HUD_MAV_X", "HUD_MAV_Y" },
+group("mav_los_g", nil, { "HUD_MAV_V", "HUD_MAV_DX", "HUD_MAV_DY" },    -- DX / DY = the angles pinned to the glass
       { vis(0.5, 1.5), { "move_left_right_using_parameter", 1, 1.0 }, { "move_up_down_using_parameter", 2, 1.0 } })
 lines("mav_los_c", circle_segs(14, 20), "mav_los_g")
+-- MAV seeker marker: circle with four ticks and a centre dot, so it reads as a seeker pointer, not a generic circle
+lines("mav_los_t", { { -24, 0 }, { -14, 0 }, { 14, 0 }, { 24, 0 }, { 0, 24 }, { 0, 14 }, { 0, -14 }, { 0, -24 },
+                     { -2, 0 }, { 2, 0 } }, "mav_los_g")

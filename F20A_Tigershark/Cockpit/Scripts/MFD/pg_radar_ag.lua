@@ -20,24 +20,26 @@ mfd_group("agr_ppi", "agr_on", { "AGR_VIEW" }, { vis(0, -0.5, 0.5) })
 mfd_group("agr_rect", "agr_on", { "AGR_VIEW" }, { vis(0, 0.5, 2.5) })
 
 -- ---- radar video: soft dots (one per range / azimuth cell, opacity = video level), sized to overlap so the
--- picture is continuous. PPI dots (view 0) and rectangle dots (EXP / DBS).
-local NRC, NAC = 48, 64
+-- picture is continuous. PPI dots (view 0) and rectangle dots (EXP / DBS). Grid: weapon_commands.lua AGV_*.
+local NRC, NAC, OV = AGV_NR, AGV_NA, AGV_OVERLAP
 for i = 1, NRC do
     for j = 1, NAC do
-        local key = string.format("AGV_%02d_%02d", i, j)
+        local key = AGV_KEY(i, j)
         local rm, am = (i - 0.5) / NRC, ((j - 0.5) / NAC * 2 - 1) * math.pi / 3
         local c = ppi(rm, am)
-        -- azimuth extent grows with range; near the apex only every k-th column is drawn (wider) so the dots
-        -- do not pile up
+        -- azimuth extent grows with range; near the apex only every k-th column is drawn (wider) so the dots do not pile
+        -- up. Each PPI dot is turned along its radial (h = range extent, w = azimuth extent) so the overlapped dots
+        -- blend into continuous video instead of leaving an upright-rectangle lattice across the fan.
         local nat = rm * R * (2 * math.pi / 3) / NAC
-        local k = math.max(1, math.ceil(0.018 / nat))
+        local k = math.max(1, math.ceil(0.012 / nat))
         if inside(c[1], c[2]) and (j - 1) % k == 0 then
-            local cc = ppi(rm, ((j - 1 + k / 2) / NAC * 2 - 1) * math.pi / 3)
-            mfd_dot("agv_p" .. i .. "_" .. j, cc[1], cc[2], nat * k * 2.2, R / NRC * 2.2, key, "agr_ppi")
+            local ac = ((j - 1 + k / 2) / NAC * 2 - 1) * math.pi / 3
+            local cc = ppi(rm, ac)
+            mfd_dot("agv_p" .. i .. "_" .. j, cc[1], cc[2], nat * k * OV, R / NRC * OV, key, "agr_ppi", ac)
         end
         local x = -RH + (j - 0.5) / NAC * 2 * RH
         local y = -RH + (i - 0.5) / NRC * 2 * RH
-        mfd_dot("agv_r" .. i .. "_" .. j, x, y, 2 * RH / NAC * 2.2, 2 * RH / NRC * 2.2, key, "agr_rect")
+        mfd_dot("agv_r" .. i .. "_" .. j, x, y, 2 * RH / NAC * OV, 2 * RH / NRC * OV, key, "agr_rect")
     end
 end
 

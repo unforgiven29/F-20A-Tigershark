@@ -29,6 +29,7 @@ local NM = 1852.0
 local MS_TO_KT = 1.943844
 local DEG = math.pi / 180
 local MAX_CONTACTS = 15
+local GIMBAL_AZ, GIMBAL_EL = 60 * DEG, 60 * DEG   -- antenna gimbal limits
 local WARMUP_S = 150                      -- "approximately 2-1/2 minutes" (p 1-101)
 local RANGES = { 5, 10, 20, 40, 80 }
 local AZ_STD = { 20, 60, 120 }            -- RWS / VS scan widths
@@ -176,7 +177,62 @@ local function set_mode(m)
     if m == "AACQ" then st.range_i = 2 end   -- 10 nm presentation
 end
 
+-- ---- DCS radar lock for missile guidance. DCS guides AIM-7 / AIM-120 only from its own avSimpleRadar (devices.RADAR)
+-- track, never from this Lua track: every Lua lock is mirrored there by pointing its TDC at the target and sending it
+-- the lock command (directly to that device, so this device does not see it as a second LOCK press).
+local function native_locked() return (P.nat_stt_rng:get() or 0) > 1 end
+local function native_cmd()
+    -- the lock command toggles and DCS's track parameters lag a frame: at most one command per 0.5 s
+    if not GetDevice or (st.native_cd or 0) > 0 then return end
+    st.native_cd = 0.5
+    local ok, d = pcall(GetDevice, devices.RADAR)
+    if ok and d then pcall(function() d:SetCommand(CMD.LOCK, 1) end) end
+end
+-- RADAR_TDC_AZIMUTH / RADAR_TDC_RANGE are OUTPUTS of DCS's radar (its cursor position); writing them from Lua does nothing
+-- (the C++ device overwrites them), so the lock command always hit an empty cursor and DCS never locked: no mid-course.
+-- The cursor must be slewed with DCS's own radar commands (left / right = azimuth, up / down = range, stop) until it sits on
+-- the Lua track, and only then is the lock command sent. native_want() sets where the cursor has to go; native_servo() (every
+-- frame) moves it and sends the lock when it is there.
+local NAT = { az = nil, r = nil, pending = false, relock = false, dx = 0, dy = 0 }
+local function native_dev() if not GetDevice then return nil end local ok, d = pcall(GetDevice, devices.RADAR); return ok and d or nil end
+local function native_send(c) local d = native_dev(); if d then pcall(function() d:SetCommand(c, 1) end) end end
+local function native_want(az, r) NAT.az, NAT.r = az, r end
+local function native_lock(az, r)
+    NAT.az, NAT.r = az, r
+    NAT.pending = true
+    NAT.relock = native_locked()                                 -- locked on another target: drop it first, then re-lock
+end
+local function native_servo()
+    local dx, dy = 0, 0
+    local a, r = P.tdc_azi:get() or 0, P.tdc_range:get() or 0
+    local aligned = false
+    if NAT.az and not native_locked() then
+        local ea, er = NAT.az - a, NAT.r - r
+        local ta, tr = 3.0 * DEG, math.max(2500, 0.10 * NAT.r)   -- the cursor lags a moving target: lock inside this window (DCS picks the track nearest the cursor)
+        dx = (math.abs(ea) > ta) and (ea > 0 and 1 or -1) or 0
+        dy = (math.abs(er) > tr) and (er > 0 and 1 or -1) or 0
+        aligned = dx == 0 and dy == 0
+    end
+    if dx ~= NAT.dx or dy ~= NAT.dy then
+        if dx == 0 and dy == 0 then native_send(CMD.STOP)
+        else
+            if dx ~= 0 then native_send(dx > 0 and CMD.RIGHT or CMD.LEFT) end
+            if dy ~= 0 then native_send(dy > 0 and CMD.UP or CMD.DOWN) end
+        end
+        NAT.dx, NAT.dy = dx, dy
+    end
+    if NAT.pending then
+        if NAT.relock and native_locked() then native_cmd(); NAT.relock = false           -- release the old track
+        elseif aligned and (st.native_cd or 0) <= 0 then native_cmd(); NAT.pending = false; st.native_t = 0 end
+    end
+    NAT.aligned = aligned
+end
+-- a radar missile in flight (WPN_SARH_N, Systems/weapons.lua) needs DCS's lock for mid-course / illumination: never release it
+-- while st.sarh_hold runs (a lost Lua track, gimbal break or mode change used to drop the lock and the missile flew ballistic)
+local function native_unlock() if native_locked() and (st.sarh_hold or 0) <= 0 then native_cmd() end end
+
 local function break_lock()
+    native_unlock()
     for k in pairs(det) do det[k] = nil end
     st.lock = nil; st.coast = 0; st.reacq = 0
     st.mode = st.prev or "RWS"
@@ -187,6 +243,10 @@ end
 local PB_MAP = { [1] = RDR_CMD.PRF, [2] = RDR_CMD.VEL_REJECT, [5] = RDR_CMD.CHANNEL, [6] = RDR_CMD.BARS,
                  [10] = RDR_CMD.HISTORY, [11] = 104, [12] = 103, [17] = RDR_CMD.DECLUTTER, [19] = RDR_CMD.AZ_SCAN }
 function SetCommand(command, value)
+    -- dead zone 0.15: with 0.06 a slightly off-centre thumb stick crept the cursor (and, in TWS / narrow RWS, the scan
+    -- centre that follows it) steadily to one side
+    if command == WPN_CMD.TDC_AXIS_X then st.slew_x = TDC_SHAPE(value); return
+    elseif command == WPN_CMD.TDC_AXIS_Y then st.slew_y = TDC_SHAPE(value); return end
     if command >= FEED_BEGIN and command <= FEED_END then feed_command(command, value); return end
     if command == RDR_CMD.UNDESIGNATE and ag_mode() then forward(devices.RADAR_AG, AG_CMD.UNDESIGNATE, 1); return end
     if ag_mode() then                                     -- A/G radar display: the A/A radar ignores the HOTAS cursor / range
@@ -211,6 +271,11 @@ function SetCommand(command, value)
         if st.power == "OFF" then st.power = "STBY"; st.warm = 0
         elseif st.power == "STBY" then st.power = "OPR"
         else st.power = "OFF"; st.lock = nil end
+    elseif command == WPN_CMD.TDC_LEFT then st.slew_x = -1
+    elseif command == WPN_CMD.TDC_RIGHT then st.slew_x = 1
+    elseif command == WPN_CMD.TDC_UP then st.slew_y = 1
+    elseif command == WPN_CMD.TDC_DOWN then st.slew_y = -1
+    elseif command == WPN_CMD.TDC_STOP then st.slew_x, st.slew_y = 0, 0
     elseif command == CMD.LEFT then st.slew_x = -1
     elseif command == CMD.RIGHT then st.slew_x = 1
     elseif command == CMD.UP then st.slew_y = 1
@@ -364,7 +429,10 @@ local function detectable(c, own_alt_m, pitch)
         if c.vc < 150 then return false end
     end
     if prf == "HI" and c.vc <= 0 then return false end              -- VS: closing targets only
-    if (st.mode == "RWS") and c.gs < VREJ[st.vr_i] then return false end
+    -- velocity reject needs a known target ground speed. The avSimpleRadar fallback (no Export feed) often reports
+    -- VX/VZ = 0, which made every contact look stationary and rejected ALL of them in RWS.
+    local gs_known = c.rad ~= nil or (c.vx or 0) ~= 0 or (c.vz or 0) ~= 0
+    if (st.mode == "RWS") and gs_known and (c.gs or 0) < VREJ[st.vr_i] then return false end
     return true
 end
 
@@ -382,6 +450,7 @@ local function acquire(c, from)
     st.coast = 0; st.reacq = 0
     if st.mode ~= "STT" then st.prev = st.mode end
     st.mode = "STT"
+    native_lock(c.az, c.r)
 end
 
 local function tti(c)   -- time to intercept used for TWS priority (closing targets first)
@@ -391,12 +460,82 @@ end
 
 -- ---------------------------------------------------------------- update
 local req_seen = 0
+local P_TWS_REQ, P_TWS_DONE = get_param_handle("WPN_TWS_REQ"), get_param_handle("WPN_TWS_DONE")
+local P_DL = get_param_handle("RDR_DATALINK")
+local DATALINK_ACTIVE_NM, DATALINK_MAX_S, DATALINK_MAX = 10, 40, 8       -- AIM-120 goes active ~10 nm out (ESTIMATE); datalink cap
 function update()
     st.t = st.t + DT
+    st.native_cd = math.max(0, (st.native_cd or 0) - DT)
+    st.sarh_hold = math.max(0, (st.sarh_hold or 0) - DT)
+    local sn = get_param_handle("WPN_SARH_N"):get() or 0
+    if sn ~= st.sarh_seen then
+        if st.sarh_seen then st.sarh_hold = 60 end            -- AIM-7 / AIM-120 time of flight (ESTIMATE, long shots)
+        st.sarh_seen = sn
+    end
+    -- ---- TWS shot (AIM-120 from TWS, Systems/weapons.lua): DCS guides the missile only from its own radar track, so for
+    -- the launch DCS's radar is locked onto the priority-1 TWS target in the background, while this radar stays in TWS.
+    -- WPN_TWS_REQ counts requests; WPN_TWS_DONE counts launches done (release DCS's radar again).
+    local treq, tdone = P_TWS_REQ:get() or 0, P_TWS_DONE:get() or 0
+    st.links = st.links or {}; st.trk = st.trk or {}
+    if treq ~= st.tws_req_seen then
+        st.tws_req_seen = treq
+        if st.mode == "TWS" and st.p1 then
+            st.tws_shot = { t = 2.5, az = st.p1.az, r = st.p1.r, vc = st.p1.vc, i = st.p1.i }
+            if st.dl_i ~= st.p1.i then st.dl_i = nil end              -- DCS lock is on another target: re-lock below
+        end
+    end
+    -- mid-course datalink, several missiles at once. DCS's AIM-120 is only updated from DCS's own radar track, which
+    -- can hold ONE target, so every missile in flight is kept in st.links (target + estimated time to active) and the
+    -- lock is time-shared: it always sits on the target whose missile goes active first, then moves to the next one.
+    -- Time to active is ESTIMATED from the launch range: missile ~850 m/s plus target closure, active ~10 nm out.
+    if tdone ~= st.tws_done_seen then
+        st.tws_done_seen = tdone
+        local s = st.tws_shot
+        if s and native_locked() then                                    -- (no DCS lock = NO TRK, nothing was launched)
+            local dl = (s.r / NM - DATALINK_ACTIVE_NM) * NM / (850 + math.max(s.vc or 0, 0))
+            dl = clamp(dl, 1.0, DATALINK_MAX_S)
+            local found
+            for _, l in ipairs(st.links) do if l.i == s.i then l.t = math.max(l.t, dl); found = true end end
+            if not found and #st.links < DATALINK_MAX then st.links[#st.links + 1] = { i = s.i, t = dl, az = s.az, r = s.r } end
+        end
+        st.tws_shot = nil
+    end
+    for k = #st.links, 1, -1 do
+        local l = st.links[k]
+        l.t = l.t - DT
+        local tr = st.trk[l.i]
+        if l.t <= 0 or st.mode ~= "TWS" or not tr then table.remove(st.links, k)   -- timed out / left TWS / target lost
+        else l.az, l.r = tr.az, tr.r end
+    end
+    local want                                                           -- target the DCS lock must sit on right now
+    if st.tws_shot then
+        st.tws_shot.t = st.tws_shot.t - DT
+        if st.tws_shot.t <= 0 or st.mode ~= "TWS" then st.tws_shot = nil
+        else want = st.tws_shot; if st.p1 and st.p1.i == want.i then want.az, want.r = st.p1.az, st.p1.r end end
+    end
+    if not want then
+        for _, l in ipairs(st.links) do if not want or l.t < want.t then want = l end end   -- earliest pitbull first
+    end
+    st.dl_cur = want
+    if want then
+        if st.dl_i ~= want.i then
+            if (st.native_cd or 0) <= 0 then native_lock(want.az, want.r); st.dl_i = want.i end
+        elseif not native_locked() then native_want(want.az, want.r); NAT.pending = true end   -- a lock command can be skipped
+    else st.dl_i = nil end
+    P_DL:set(#st.links)                                                  -- HUD / DDI "LINK n" cue (missiles being supported)
     feed.clock = st.t
     local wow = sensor.getWOW_LeftMainLandingGear and sensor.getWOW_LeftMainLandingGear() or 0
     st.on_ground = (wow or 0) > 0
-    if st.power ~= "OFF" and powered() then st.warm = math.min(WARMUP_S, st.warm + DT) else st.warm = 0 end   -- power loss: re-timeout
+    if not st.init_done then
+        st.init_done = true
+        -- fallback when birth_place is not reported: spawning airborne is always a hot start
+        if not st.on_ground and st.power == "OFF" then st.power = "OPR"; st.warm = WARMUP_S; st.grace = 20 end
+    end
+    if st.grace and st.grace > 0 then
+        -- the EFM publishes bus power only after its first frames: do not count that as a power loss at an air-hot spawn
+        st.grace = st.grace - DT
+        if st.power ~= "OFF" then st.warm = math.min(WARMUP_S, st.warm + (powered() and DT or 0)) end   -- hold, never reset
+    elseif st.power ~= "OFF" and powered() then st.warm = math.min(WARMUP_S, st.warm + DT) else st.warm = 0 end   -- power loss: re-timeout
     local ready = radiating()
     P.power:set(ready and 1 or 0)
     P.warm:set(st.power ~= "OFF" and (WARMUP_S - st.warm) or 0)
@@ -417,8 +556,9 @@ function update()
     st.elev = clamp(st.elev + st.elev_rate * 30 * DEG * DT, -60 * DEG, 60 * DEG)
 
     -- cursor slew (about one display width per 2 s)
-    st.tdc_x = clamp(st.tdc_x + st.slew_x * DT, -1, 1)
-    st.tdc_y = clamp(st.tdc_y + st.slew_y * DT, 0, 1)
+    -- x spans -1..1 but y only 0..1, so the same rate made vertical slew twice as fast on screen: y at half rate
+    st.tdc_x = clamp(st.tdc_x + st.slew_x * 0.6 * DT, -1, 1)
+    st.tdc_y = clamp(st.tdc_y + st.slew_y * 0.3 * DT, 0, 1)
     -- 20 and 60 deg scans: the scan centre follows the cursor (p 1-102)
     local w = az_width()
     if w <= 60 and st.mode ~= "TWS" or (st.mode == "TWS" and w <= 40) then
@@ -444,11 +584,34 @@ function update()
     P.scan:set(clamp((scan_c_deg + st.sweep) / 60, -1, 1))
     P.scan_l:set(clamp((scan_c_deg - half) / 60, -1, 1)); P.scan_r:set(clamp((scan_c_deg + half) / 60, -1, 1))
     P.tdc_x:set(st.tdc_x); P.tdc_y:set(st.tdc_y)
-    P.tdc_azi:set(st.tdc_x * 60 * DEG); P.tdc_range:set(st.tdc_y * scale_m())
+    if st.mode == "STT" and st.lock then
+        -- keep DCS's radar cursor on the Lua track and re-send its lock every 2 s until it holds (missile guidance)
+        native_want(st.lock.az, st.lock.r)
+        st.native_t = (st.native_t or 0) + DT
+        if not native_locked() and not NAT.pending and st.native_t >= 1 then NAT.pending = true; NAT.relock = false end
+    else
+        if st.dl_cur then native_want(st.dl_cur.az, st.dl_cur.r)   -- TWS shot / datalink: DCS cursor on it
+        else NAT.az = nil; NAT.pending = false end
+    end
+    native_servo()
     P.sz_az:set(st.scan_center); P.sz_el:set(st.elev)
     P.sz_vol_az:set(120 * DEG); P.sz_vol_el:set(120 * DEG)   -- raw source at full gimbal volume
 
     local list = ready and read_contacts() or {}
+    -- diagnostics in dcs.log every 5 s (F20A.RADAR): why the scope is empty
+    st.diag_t = (st.diag_t or 0) + DT
+    if st.diag_t >= 5 and log and log.write then
+        st.diag_t = 0
+        local nfeed = 0; if feed.objs then for _ in pairs(feed.objs) do nfeed = nfeed + 1 end end
+        local nfb = 0; for i = 1, MAX_CONTACTS do if (C[i].rng:get() or 0) > 1 then nfb = nfb + 1 end end
+        local ndet = 0; for _ in pairs(det) do ndet = ndet + 1 end
+        pcall(log.write, "F20A.RADAR", log.INFO, string.format(
+            "power=%s warm=%.0f powered=%s on_ground=%s ready=%s mode=%s range=%d | feed objs=%d age=%.1fs | fallback contacts=%d | list=%d detected=%d elev=%.1f | DCS radar: stt_rng=%.0f az=%.1f tdc_rng=%.0f tdc_az=%.1f native_t=%.1f want_az=%.1f want_r=%.0f aligned=%s pending=%s",
+            tostring(st.power), st.warm, tostring(powered()), tostring(st.on_ground), tostring(ready), tostring(st.mode),
+            scale_nm(), nfeed, (feed.clock or 0) - (feed.t or -1e9), nfb, #list, ndet, st.elev / DEG,
+            P.nat_stt_rng:get() or 0, (P.nat_stt_az:get() or 0) / DEG, P.tdc_range:get() or 0, (P.tdc_azi:get() or 0) / DEG, st.native_t or 0,
+            (NAT.az or 0) / DEG, NAT.r or 0, tostring(NAT.aligned), tostring(NAT.pending)))
+    end
     local pitch = sensor.getPitch and sensor.getPitch() or 0
     local own_alt_m = sensor.getBarometricAltitude and sensor.getBarometricAltitude() or 0
     local own_hdg = sensor.getHeading and sensor.getHeading() or 0
@@ -493,6 +656,8 @@ function update()
         end
     end
 
+    st.trk = {}; for _, c in ipairs(vis) do st.trk[c.i] = c end         -- current tracks by contact id (datalink)
+
     -- ---- TWS priority (time to intercept), designated target forced to priority 1
     if st.mode == "TWS" then
         table.sort(vis, function(a, b) return tti(a) < tti(b) end)
@@ -532,7 +697,15 @@ function update()
             local d = math.abs(c.r - L.r) / 500 + math.abs(wrap_pi(c.az - L.az)) / (3 * DEG) + math.abs(c.el - L.el) / (3 * DEG)
             if d < bd then best, bd = c, d end
         end
-        if best and bd < 6 then
+        -- antenna gimbal limit (+/-60 deg az / el): the antenna cannot follow a target beyond it, so the track is lost
+        -- (previously STT kept the lock at any angle because it tracked the full contact list, not the antenna view)
+        if best and (math.abs(best.az) > GIMBAL_AZ or math.abs(best.el) > GIMBAL_EL) then
+            break_lock()
+            best = nil
+        end
+        if st.mode ~= "STT" or not st.lock then
+            -- lock was just broken at the gimbal limit
+        elseif best and bd < 6 then
             L.vc = L.vc + ((best.vc or 0) - L.vc) * 0.2
             L.az, L.el, L.r, L.t_seen, L.vx, L.vz = best.az, best.el, best.r, st.t, best.vx, best.vz
             L.hrel, L.gs, L.azb, L.elb, L.talt = best.hrel, best.gs, best.azb, best.elb, best.talt
@@ -558,6 +731,7 @@ function update()
     st.next_target = false
     if not ready then st.lock = nil; if st.mode == "STT" then st.mode = st.prev or "RWS" end end
     if st.mode == "STT" and not st.lock then st.mode = st.prev or "RWS" end
+    if st.mode ~= "STT" and native_locked() and not st.tws_shot and #(st.links or {}) == 0 then native_unlock() end   -- no Lua track: release DCS's radar
 
     -- ---- mode id: 0 OFF, 1 warm-up/STBY, 2 RWS, 3 VS, 4 TWS, 5 STT, 6 AACQ SS, 7 AACQ VA, 8 AACQ BST
     local mode_id = 0
@@ -592,6 +766,7 @@ function update()
         for h = 1, 3 do OUT[i].h[h].v:set(0) end
     end
     P.p1_v:set(0); get_param_handle("RDR_P2_V"):set(0); get_param_handle("RDR_RC_V"):set(0); get_param_handle("RDR_DALT_V"):set(0)
+    st.p1 = nil                                                            -- set again below while TWS has a priority-1 track
     local show_search = ready and is_search(st.mode)
     if show_search then
         local n = 0
@@ -613,6 +788,8 @@ function update()
                         get_param_handle("RDR_P2_TREND"):set(o.trend:get()); o.v:set(0)   -- drawn as the P2 symbol
                     end
                     if rank == 1 then
+                        st.p1 = { az = c.az, r = c.r, vc = c.vc or 0, i = c.i }
+                        get_param_handle("RDR_P1_RNG"):set(c.r / NM)                 -- AIM-120 TWS shot range (weapons.lua)
                         o.v:set(0)                                                       -- drawn as the P1 symbol
                         get_param_handle("RDR_P1_TREND"):set(o.trend:get())
                         get_param_handle("RDR_RC_V"):set(1); get_param_handle("RDR_RC_Y"):set(clamp(c.r / scale_m(), 0, 1))
@@ -689,6 +866,24 @@ function update()
         P.hud_vc:set(L.vc * MS_TO_KT)
     else
         P.stt_v:set(0); P.stt_mem:set(0); P.hud_td_v:set(0)
+    end
+end
+
+-- hot starts: the radar selector is already in OPR.
+--   AIR_HOT:    warm-up already finished, the radar is ready immediately.
+--   GROUND_HOT: OPR, but the normal 150 s warm-up runs first (RF is also inhibited while weight is on wheels).
+-- A cold start still begins OFF.
+function post_initialize()
+    local ic = LockOn_Options.init_conditions
+    local birth = ic and ic.birth_place
+    if log and log.write then pcall(log.write, "F20A.RADAR", log.INFO, "birth_place=" .. tostring(birth)) end   -- visible in dcs.log
+    if birth == "AIR_HOT" then
+        st.power = "OPR"
+        st.warm = WARMUP_S
+        st.grace = 20
+    elseif birth == "GROUND_HOT" then
+        st.power = "OPR"
+        st.warm = 0
     end
 end
 

@@ -21,6 +21,8 @@ creators[devices.RWR]         = { "avLuaDevice", LockOn_Options.script_path .. "
 creators[devices.RADAR_AG]    = { "avLuaDevice", LockOn_Options.script_path .. "RADAR/apg67_ag.lua" }
 creators[devices.DDI]         = { "avLuaDevice", LockOn_Options.script_path .. "Systems/ddi.lua" }
 creators[devices.MAV]         = { "avLuaDevice", LockOn_Options.script_path .. "Systems/maverick.lua" }
+creators[devices.RWR_SRC]     = { "avSimpleRWR", LockOn_Options.script_path .. "Systems/rwr_src.lua" }   -- ALR-46 default source
+creators[devices.ELEC_ED]     = { "avSimpleElectricSystem", LockOn_Options.script_path .. "Systems/elec_ed.lua" }   -- power for ED devices
 
 -- HUD symbology is drawn on the combiner using the PNT_HUD_* connectors in Cockpit_F20A.edm
 materials = {}
@@ -63,5 +65,12 @@ indicators[#indicators + 1] = { "ccIndicator", LockOn_Options.script_path .. "PA
 -- Cockpit_F20A.edm (Shapes/source/build_native_cockpit.py plane("RWR", ...)); until then nothing is drawn.
 indicators[#indicators + 1] = { "ccIndicator", LockOn_Options.script_path .. "RWR/init.lua", nil,
     { { "PNT_RWR_CENTER", "PNT_RWR_DOWN", "PNT_RWR_RIGHT" } } }
+
+-- Maverick seeker camera (DCS's generic camera-to-texture indicator, as used by the F-86F gun camera): renders the world
+-- from the nose into render_target_1; MFD/pg_mav.lua shows it on the MAV display.
+dofile(LockOn_Options.script_path .. "weapon_commands.lua")
+if MAV_USE_CAMERA then
+    indicators[#indicators + 1] = { "ccGunCamera", LockOn_Options.script_path .. "MAVCAM/init.lua", { {} } }
+end
 
 attributes = {}

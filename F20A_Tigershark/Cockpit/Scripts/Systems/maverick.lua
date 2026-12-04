@@ -23,7 +23,7 @@ local dev = GetSelf()
 local DT = 0.05
 make_default_activity(DT)
 local DEG = math.pi / 180
-MAV_N = 24                                  -- synthetic video: MAV_N x MAV_N soft dots
+MAV_N = MAV_VIDEO_N                                  -- synthetic video: MAV_N x MAV_N soft dots
 local GIMBAL_AZ, GIMBAL_UP, GIMBAL_DN = 30 * DEG, 5 * DEG, 45 * DEG
 local SLEW = 4 * DEG                        -- seeker slew rate, rad/s
 local GYRO_S = 3.0                          -- seeker ready after selection (gyro run-up), s
@@ -46,7 +46,9 @@ local P = {
     v = p("MAV_V"), ready = p("MAV_READY"), mode = p("MAV_MODE"), track = p("MAV_TRACK"), fov = p("MAV_FOV"),
     narrow = p("MAV_NARROW"), iir = p("MAV_IIR"), bhot = p("MAV_BHOT"), los_x = p("MAV_LOS_X"), los_y = p("MAV_LOS_Y"),
     rng = p("MAV_RNG"), rng_v = p("MAV_RNG_V"), inrng = p("MAV_INRNG"), gate = p("MAV_GATE"),
-    hud_v = p("HUD_MAV_V"), hud_x = p("HUD_MAV_X"), hud_y = p("HUD_MAV_Y"), timer = p("MAV_TIMER"),
+    hud_v = p("HUD_MAV_V"), hud_x = p("HUD_MAV_X"), hud_y = p("HUD_MAV_Y"),
+    cam_x = p("MAV_CAM_X"), cam_y = p("MAV_CAM_Y"),
+    hud_dx = p("HUD_MAV_DX"), hud_dy = p("HUD_MAV_DY"), timer = p("MAV_TIMER"),
 }
 local PX = {}
 for i = 1, MAV_N do PX[i] = {}; for j = 1, MAV_N do PX[i][j] = p(string.format("MAVV_%02d_%02d", i, j)) end end
@@ -96,6 +98,8 @@ local function try_lock(o)
 end
 
 function SetCommand(command, value)
+    if command == WPN_CMD.TDC_AXIS_X then st.sx = TDC_SHAPE(value); return
+    elseif command == WPN_CMD.TDC_AXIS_Y then st.sy = TDC_SHAPE(value); return end
     if feed_command(command, value) then return end
     local o = GEO_OWN()
     if command > MAV_PB0 and command <= MAV_PB0 + 20 then
@@ -170,6 +174,7 @@ local function render_rows(o, n_rows)
                     end
                 end
             end
+            v = (v - 0.12) / 0.62                                                        -- contrast stretch: use the full grey range
             if iir and st.bhot then v = 1 - v end
             v = v + (math.random() - 0.5) * 0.05                                         -- sensor noise
             PX[i][j]:set(math.max(0, math.min(1, v)))
@@ -212,7 +217,7 @@ function update()
         st.az = math.max(-GIMBAL_AZ, math.min(GIMBAL_AZ, st.az))
         st.el = math.max(-GIMBAL_DN, math.min(GIMBAL_UP, st.el))
     end
-    if selected and ready then render_rows(o, 3) end
+    if selected and ready then render_rows(o, 4) end
     -- outputs
     P.v:set(selected and 1 or 0); P.ready:set(ready and 1 or 0); P.timer:set(GYRO_S - st.on_t)
     P.mode:set(mode); P.track:set(mode == 3 and 1 or 0); P.fov:set(fov_deg())
@@ -225,9 +230,25 @@ function update()
         P.rng:set(d); P.rng_v:set(1); P.inrng:set((mode == 3 and d > 0.5 and d < 12) and 1 or 0)
     else P.rng_v:set(0); P.inrng:set(0) end
     P.gate:set(mode == 3 and 1 or 0)
+    -- camera picture window (MFD/pg_mav.lua): shift = seeker direction relative to the body-fixed camera, in video-frame
+    -- units (frame half size 0.72 = seeker fov / 2); the camera looks along MAV_CAM.el
+    local view = fov_deg() * DEG
+    P.cam_x:set(-(st.az) / view * 2 * 0.72); P.cam_y:set(-(st.el - MAV_CAM.el) / view * 2 * 0.72)
+    st.diag_t = (st.diag_t or 0) + DT
+    if st.diag_t >= 3 and selected and log and log.write then
+        st.diag_t = 0
+        pcall(log.write, "F20A.MAV", log.INFO, string.format("selected=%s ready=%s ddi_L_page=%s mode=%d fov=%.1f az=%.1f el=%.1f cam_x=%.2f cam_y=%.2f",
+            tostring(selected), tostring(ready), tostring(get_param_handle("DDI_L_PAGE"):get()), mode, fov_deg(), st.az / DEG, st.el / DEG,
+            P.cam_x:get() or 0, P.cam_y:get() or 0))
+    end
     -- HUD seeker LOS cue
-    P.hud_v:set((selected and ready) and 1 or 0)
+    P.hud_v:set(selected and 1 or 0)   -- marker shows as soon as MAV is selected
+    -- the combiner only shows about +/-73 mrad: pin the cue to the glass edge when the seeker looks further off
+    -- (it used to be clamped to +/-200 mrad, so a slaved / slewed seeker drew the cue outside the glass = invisible)
     P.hud_x:set(math.max(-200, math.min(200, st.az * 1000))); P.hud_y:set(math.max(-210, math.min(200, st.el * 1000)))
+    -- the combiner only shows about +/-73 mrad: the drawn cue (HUD_MAV_DX/DY) is pinned to the glass edge, so a seeker
+    -- slewed / slaved far off boresight still shows a cue (HUD_MAV_X/Y stay the true angles)
+    P.hud_dx:set(math.max(-62, math.min(62, st.az * 1000))); P.hud_dy:set(math.max(-62, math.min(62, st.el * 1000)))
 end
 
 need_to_be_closed = false

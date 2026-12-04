@@ -8,16 +8,64 @@ dofile(LockOn_Options.script_path .. "weapon_commands.lua")
 mfd_background("ddi_bg")
 mfd_page("pg_mav", DDI_PAGE.MAV)
 local function vis(i, lo, hi) return { "parameter_in_range", i, lo, hi } end
-local N, VH = 24, 0.72                                     -- video dots, video half size
+local N, VH = MAV_VIDEO_N, 0.72                                     -- video dots, video half size
 local TS = 0.048
 
+if MAV_USE_CAMERA then
+    -- REAL DCS CAMERA PICTURE (MAVCAM/init.lua -> render_target_1). The camera is fixed to the airframe (MAV_CAM); the
+    -- picture is shifted by the seeker az / el (params MAV_CAM_X / MAV_CAM_Y, display units, set by Systems/maverick.lua)
+    -- and enlarged by camera fov / seeker fov (one quad per seeker FOV: 2.5, 5 and 6 deg), clipped to the video frame.
+    mfd_group("mav_vid", nil, { "MAV_READY" }, { vis(0, 0.5, 1.5) })
+    local box = { { -VH, VH }, { VH, VH }, { VH, -VH }, { -VH, -VH } }
+    local function clip(name, rel, lvl)
+        local m = CreateElement "ceMeshPoly"
+        m.name = name
+        m.primitivetype = "triangles"
+        m.vertices = box
+        m.indices = { 0, 1, 2, 0, 2, 3 }
+        m.material = "HUD_CLEAR"
+        m.init_pos = { 0, 0, 0 }
+        m.h_clip_relation = rel
+        m.level = lvl
+        m.collimated = false
+        m.isvisible = true
+        m.parent_element = "mav_vid"
+        Add(m)
+    end
+    clip("mav_clip_in", h_clip_relations.INCREASE_IF_LEVEL, MFD_LEVEL)
+    local cam_fov = math.deg(MAV_CAM.fov)
+    for k, v in ipairs({ { 2.5, 2.0, 3.0 }, { 5.0, 4.5, 5.5 }, { 6.0, 5.5, 6.5 } }) do
+        local s = cam_fov / v[1]
+        mfd_group("mav_cam_g" .. k, "mav_vid", { "MAV_FOV", "MAV_CAM_X", "MAV_CAM_Y" },
+                  { vis(0, v[2], v[3]), { "move_left_right_using_parameter", 1, 1.0 }, { "move_up_down_using_parameter", 2, 1.0 } })
+        local e = CreateElement "ceTexPoly"
+        e.name = "mav_cam_img" .. k
+        local h = VH * s
+        e.vertices = { { -h, h }, { h, h }, { h, -h }, { -h, -h } }
+        e.indices = { 0, 1, 2, 0, 2, 3 }
+        e.tex_coords = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } }
+        e.material = "render_target_1"
+        e.additive_alpha = true
+        e.init_pos = { 0, 0, 0 }
+        e.h_clip_relation = h_clip_relations.COMPARE
+        e.level = MFD_LEVEL + 1
+        e.collimated = false
+        e.isvisible = true
+        e.parent_element = "mav_cam_g" .. k
+        Add(e)
+    end
+    clip("mav_clip_out", h_clip_relations.DECREASE_IF_LEVEL, MFD_LEVEL + 1)
+end
+-- synthesised video (always drawn for now: it shows if the camera texture stays empty)
+do
 mfd_group("mav_vid", nil, { "MAV_READY" }, { vis(0, 0.5, 1.5) })
 for i = 1, N do
     for j = 1, N do
         local x = -VH + (j - 0.5) / N * 2 * VH
         local y = VH - (i - 0.5) / N * 2 * VH
-        mfd_dot(string.format("mav_px%02d_%02d", i, j), x, y, 2 * VH / N * 2.2, 2 * VH / N * 2.2, string.format("MAVV_%02d_%02d", i, j), "mav_vid")
+        mfd_dot(string.format("mav_px%02d_%02d", i, j), x, y, 2 * VH / N * 2.0, 2 * VH / N * 2.0, string.format("MAVV_%02d_%02d", i, j), "mav_vid")
     end
+end
 end
 -- crosshairs with a centre gap (fixed), video frame
 mfd_lines("mav_xh", { { -VH, 0 }, { -0.08, 0 }, { 0.08, 0 }, { VH, 0 }, { 0, -VH }, { 0, -0.08 }, { 0, 0.08 }, { 0, VH } }, "MFD_GREEN", nil, nil, nil, nil, 0.008)

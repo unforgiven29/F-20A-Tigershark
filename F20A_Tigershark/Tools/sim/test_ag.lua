@@ -65,8 +65,9 @@ local function tick(n, fly)
         feed(); W.update(); AG.update(); D.update(); MV.update()
     end
 end
-local function ddi(side, pb) D.SetCommand((side == "L" and DDI_L_PB0 or DDI_R_PB0) + pb, 1) end
-local function cell(i, j) return P(string.format("AGV_%02d_%02d", i, j)) end
+-- a DDI button press as a clickable sends it: press (1) then release (0)
+local function ddi(side, pb) local c = (side == "L" and DDI_L_PB0 or DDI_R_PB0) + pb; D.SetCommand(c, 1); D.SetCommand(c, 0) end
+local function cell(i, j) return P(AGV_KEY(i, j)) / AGV_GAIN end   -- undo the display brightness scale
 local NRV, NAV = AG.NR, AG.NA
 -- strongest / mean video over a ground-range interval (m) and azimuth interval (deg) of the PPI
 local function area(r0, r1, a0, a1)
@@ -106,12 +107,14 @@ tick(5)
 check("default pages: left HSD, right radar", P("DDI_L_PAGE") == DDI_PAGE.HSD and P("DDI_R_PAGE") == DDI_PAGE.RDR)
 W.SetCommand(WPN_CMD.AG_MODE, 1); tick(2)
 check("A/G mode: radar display to A/G (MAP)", P("RDR_DOMAIN") == 1 and P("AGR_MODE") == 1)
-check("A/G mode: stores display appears on the left DDI", P("DDI_L_PAGE") == DDI_PAGE.STRS)
+-- the automatic stores display is disabled (Systems/ddi.lua DDI_AUTO_STORES): select it from the index display
+check("A/G mode: left DDI does NOT switch by itself", P("DDI_L_PAGE") == DDI_PAGE.HSD)
+ddi("L", 18); tick(); ddi("L", 4); tick()
 check("A/G priorities: 82GP and GB12 at PB-6 / PB-7", (P("WPN_PRI1") == 5 and P("WPN_PRI2") == 14) or (P("WPN_PRI1") == 14 and P("WPN_PRI2") == 5))
 ddi("L", P("WPN_PRI1") == 5 and 6 or 7); tick()                         -- select 82GP on the stores display
 check("stores display PB selects the Mk-82 (82GP)", P("WPN_CODE") == 5 and P("WPN_SEL") == 4)
 tick(90)
-check("HSD replaces the automatic stores display 4 s after the last actuation", P("DDI_L_PAGE") == DDI_PAGE.HSD)
+check("stores display selected from the index stays up", P("DDI_L_PAGE") == DDI_PAGE.STRS)
 ddi("L", 18); tick()
 check("PB-18 IDX -> index display", P("DDI_L_PAGE") == DDI_PAGE.IDX)
 ddi("L", 7); tick()
@@ -138,7 +141,8 @@ local sea_map = 0
 ddi("R", 11); tick(140)                                                -- 40 nm: sea beyond 30 km = bins 7..16
 sea_map = select(2, area(33000, 60000, -5, 5))
 -- ================================================================ SEA: sea clutter filtered, ships remain
-objs = { { x = 21000, z = 2000, vx = 0, vz = 9, id = 1, kind = 2, rcs = 15 },          -- truck, 17.5 kt east
+-- truck 17.5 kt heading south-east, i.e. with a closing (radial) component: GMTI sees only line-of-sight speed
+objs = { { x = 21000, z = 2000, vx = -8, vz = 4, id = 1, kind = 2, rcs = 15 },
          { x = 42000, z = -6000, vx = 6, vz = 0, id = 2, kind = 3, rcs = 2000 },       -- ship, 11.7 kt north
          { x = 9000, z = -3000, vx = 0, vz = 0, id = 3, kind = 2, rcs = 15 } }         -- parked vehicle
 ddi("R", 3); ddi("R", 3); tick(120)                                    -- MAP -> GMTI -> SEA
@@ -179,9 +183,10 @@ end
 W.SetCommand(WPN_CMD.TDC_STOP, 1)
 W.SetCommand(WPN_CMD.TDC_DEPRESS, 1); tick(2)
 check("designating the mover with TRK enters MTT", P("AGR_MTT") == 1 and P("AGR_VIEW") == 3)
-local tx0 = P("AG_TGT_Z")
+local tx0, tn0 = P("AG_TGT_Z"), P("AG_TGT_X")
 tick(40)
-check(string.format("MTT follows the target (%.0f m east)", P("AG_TGT_Z") - tx0), P("AG_TGT_Z") - tx0 > 12)
+local moved = math.sqrt((P("AG_TGT_Z") - tx0) ^ 2 + (P("AG_TGT_X") - tn0) ^ 2)
+check(string.format("MTT follows the target (%.0f m)", moved), moved > 12)
 objs[1].vx, objs[1].vz = 0, 0; tick(200)                               -- truck stops: 4 s memory, 4 s re-acquisition, back
 check("lost MTT returns to GMTI after memory + re-acquisition", P("AGR_MTT") == 0 and P("AGR_MODE") == 2)
 -- ================================================================ EXP / DBS / FRZ
@@ -314,8 +319,8 @@ check("TDC depress: contrast lock on the truck (TRACK)", P("MAV_MODE") == 3 and 
 local a0 = P("HUD_MAV_X")
 tick(60)
 check(string.format("seeker follows the moving truck (%.1f mrad)", P("HUD_MAV_X") - a0), P("HUD_MAV_X") - a0 > 2)
-local c = P("MAVV_12_12") + P("MAVV_13_13") + P("MAVV_12_13") + P("MAVV_13_12")
-local e = P("MAVV_03_03") + P("MAVV_03_22") + P("MAVV_22_03") + P("MAVV_22_22")
+local c = P("MAVV_16_16") + P("MAVV_17_17") + P("MAVV_16_17") + P("MAVV_17_16")
+local e = P("MAVV_03_03") + P("MAVV_03_30") + P("MAVV_30_03") + P("MAVV_30_30")
 check(string.format("TV video: tracked vehicle dark against the ground (centre %.2f, edges %.2f)", c / 4, e / 4), c < e)
 check(string.format("range to the track %.1f nm, IN RNG", P("MAV_RNG")), P("MAV_INRNG") == 1 and math.abs(P("MAV_RNG") - 4.4) < 0.4)
 W.SetCommand(WPN_CMD.MASTER_ARM_TOGGLE, 1); tick()

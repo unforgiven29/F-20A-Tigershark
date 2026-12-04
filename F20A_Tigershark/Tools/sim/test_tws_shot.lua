@@ -1,0 +1,61 @@
+-- Offline test: AIM-120 launched from TWS (Systems/weapons.lua + RADAR/apg67_ctl.lua). DCS guides an AIM-120 only from
+-- its own radar (devices.RADAR) track, so the TWS shot locks that radar onto the priority-1 target in the background,
+-- launches, then keeps the lock as a mid-course datalink until the missile goes active (~10 nm out, 40 s cap) and
+-- releases it - while the APG-67 display stays in TWS.
+-- run from the module root:  lua5.1 Tools/sim/test_tws_shot.lua
+STUB_SCRIPT_PATH = "Cockpit/Scripts/"
+dofile("Tools/sim/dcs_stub.lua")
+local AAM = { level1 = 4, level2 = 4, level3 = 7, level4 = 0 }
+STUB.stations[1] = { count = 1, CLSID = "{LAU-115 - AIM-120C}", weapon = AAM }    -- st 2 AIM-120C
+STUB.stations[5] = { count = 1, CLSID = "{LAU-115 - AIM-7M}", weapon = AAM }      -- st 6 AIM-7M
+STUB.sensor = { getPitch = function() return 0 end, getHeading = function() return 0 end, getRoll = function() return 0 end,
+    getBarometricAltitude = function() return 6000 end, getTrueAirSpeed = function() return 250 end,
+    getMachNumber = function() return 0.8 end, getWOW_LeftMainLandingGear = function() return 0 end }
+local RC = STUB_LOAD_DEVICE(4, "Cockpit/Scripts/RADAR/apg67_ctl.lua")
+local W = STUB_LOAD_DEVICE(6, "Cockpit/Scripts/Systems/weapons.lua")
+-- fake DCS avSimpleRadar (devices.RADAR = 3): its lock command toggles a track at the TDC range
+local native_cmds = 0
+STUB.devices[3] = { SetCommand = function(c, v)
+    if c == 100 then
+        native_cmds = native_cmds + 1
+        local h = get_param_handle("RADAR_STT_RANGE")
+        if (h:get() or 0) > 1 then h:set(0) else h:set(get_param_handle("RADAR_TDC_RANGE"):get() or 0) end
+    end
+end }
+local function P(n) return get_param_handle(n):get() or 0 end
+local fails = 0
+local function check(what, cond) print((cond and "ok   " or "FAIL ") .. what); if not cond then fails = fails + 1 end end
+local function tick(n) for _ = 1, (n or 1) do RC.update(); W.update() end end
+-- one fighter 15 nm ahead, closing (avSimpleRadar contact slot 1; fallback contact path)
+local function contact(r) get_param_handle("RADAR_CONTACT_01_RANGE"):set(r); get_param_handle("RADAR_CONTACT_01_AZIMUTH"):set(0.02)
+    get_param_handle("RADAR_CONTACT_01_ELEVATION"):set(0); get_param_handle("RADAR_CONTACT_01_FRIENDLY"):set(0) end
+W.post_initialize(); RC.post_initialize()
+RC.SetCommand(RDR_CMD.POWER_CYCLE, 1); RC.SetCommand(RDR_CMD.POWER_CYCLE, 1)
+local r = 15 * 1852
+for _ = 1, 3100 do r = r - 10; contact(r); tick() end                 -- 155 s warm-up, target closing at 200 m/s
+RC.SetCommand(RDR_CMD.MODE_TWS, 1)
+for _ = 1, 400 do r = r - 10; contact(r); tick() end                  -- TWS frames build the track file
+check("TWS with a priority-1 track", P("RDR_MODE") == 4 and P("RDR_P1_V") == 1)
+W.SetCommand(WPN_CMD.MASTER_ARM_SET, 1); W.SetCommand(WPN_CMD.AA_MRM, 1); tick()
+check("FORWARD: AIM-120 selected (HUD AM)", P("WPN_SEL") == 3 and P("WPN_SEL_120") == 1 and P("WPN_STATION") == 2)
+RC.SetCommand(RDR_CMD.MODE_TWS, 1); for _ = 1, 200 do r = r - 10; contact(r); tick() end   -- (weapon select asked for RWS 40)
+check("back in TWS before the shot", P("RDR_MODE") == 4 and P("RDR_P1_V") == 1)
+local launched0 = #STUB.launched
+W.SetCommand(WPN_CMD.TRIGGER_ON, 1); W.SetCommand(WPN_CMD.TRIGGER_OFF, 0)
+local fired_at = nil
+for k = 1, 60 do r = r - 10; contact(r); tick(); if not fired_at and #STUB.launched > launched0 then fired_at = k end end
+check(string.format("AIM-120 launched from TWS (after %s frames)", tostring(fired_at)), fired_at ~= nil and STUB.launched[launched0 + 1] == 1)
+check("DCS radar was locked for the launch", native_cmds >= 1)
+check("APG-67 display stays in TWS (no STT)", P("RDR_MODE") == 4)
+-- mid-course datalink: the lock on P1 is held until the missile goes active (or the 40 s cap), then released
+check("datalink flag follows the held DCS lock", (P("RDR_DATALINK") > 0.5) == (P("RADAR_STT_RANGE") > 1))
+for _ = 1, 1000 do r = r - 10; contact(r); tick() end                  -- 50 s later (> DATALINK_MAX_S)
+check("DCS radar released after the datalink ends", P("RADAR_STT_RANGE") <= 1 and P("RDR_DATALINK") == 0)
+check("no NO TRK cue on a good shot", P("WPN_INHIBIT") == 0)
+-- AIM-7 in TWS: still needs STT
+W.SetCommand(WPN_CMD.WPN_STEP, 1); tick()
+check("step to the AIM-7 (st 6)", P("WPN_STATION") == 6 and P("WPN_SEL_120") == 0)
+local l1 = #STUB.launched
+W.SetCommand(WPN_CMD.TRIGGER_ON, 1); W.SetCommand(WPN_CMD.TRIGGER_OFF, 0); for _ = 1, 40 do r = r - 10; contact(r); tick() end
+check("AIM-7 is NOT launched from TWS (semi-active: needs STT)", #STUB.launched == l1)
+print(fails .. " failure(s)")
