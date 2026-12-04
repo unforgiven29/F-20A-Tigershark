@@ -545,8 +545,9 @@ function SetCommand(command, value)
             -- locks DCS's radar onto it in the background, the launch follows in update()); AIM-9 caged or uncaged
             local sd = stations[st.station]
             if log and log.write then
-                pcall(log.write, "F20A.WPN", log.INFO, string.format("trigger AAM: sel=%d station=%d code=%s stt=%.0f RADAR_STT_RANGE=%.0f RDR_MODE=%s P1_V=%s",
+                pcall(log.write, "F20A.WPN", log.INFO, string.format("trigger AAM: sel=%d station=%d code=%s stt=%.0f RADAR_STT_RANGE=%.0f RADAR_MODE=%s RDR_MODE=%s P1_V=%s",
                     st.sel, st.station, tostring(sd and sd.code), P.stt:get() or 0, get_param_handle("RADAR_STT_RANGE"):get() or 0,
+                    tostring(get_param_handle("RADAR_MODE"):get()),
                     tostring(get_param_handle("RDR_MODE"):get()), tostring(get_param_handle("RDR_P1_V"):get())))
             end
             local active = sd and STORE_BY_CODE[sd.code] and STORE_BY_CODE[sd.code].active
@@ -557,9 +558,9 @@ function SetCommand(command, value)
                         st.tws_shot = 2.0                                    -- wait up to 2 s for DCS's radar lock
                     end
                 else st.inhibit_t = 1.0 end
-            elseif st.sel == 3 and (get_param_handle("RADAR_STT_RANGE"):get() or 0) <= 1 then
+            elseif st.sel == 3 and (get_param_handle("RADAR_MODE"):get() or 0) ~= 3 and (get_param_handle("RADAR_STT_RANGE"):get() or 0) <= 1 then
                 -- no DCS radar lock: DCS guides a Sparrow / AMRAAM only from its own radar track, so an unlocked shot
-                -- flies unguided (dcs.log 01:26:28: STT with RADAR_STT_RANGE=0). NO TRK instead of launching.
+                -- flies unguided. DCS's STT is RADAR_MODE == 3 (avSimpleRadar; third-party guide), RADAR_STT_RANGE as fallback.
                 st.inhibit_t = 1.0
             elseif launch_selected() then
                 if st.sel == 3 then sarh_launched() end
