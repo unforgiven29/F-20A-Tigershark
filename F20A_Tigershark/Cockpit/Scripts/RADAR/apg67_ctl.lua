@@ -181,12 +181,18 @@ end
 -- track, never from this Lua track: every Lua lock is mirrored there by pointing its TDC at the target and sending it
 -- the lock command (directly to that device, so this device does not see it as a second LOCK press).
 local function native_locked() return (P.nat_stt_rng:get() or 0) > 1 end
+-- DCS's avSimpleRadar takes the Target Lock as a press and a release: iCommandPlane_LockOn_start (509) and
+-- iCommandPlane_LockOn_finish (510) (stock radar example: "Target Lock" = Enter). The old single LOCK (100) did nothing.
+local function native_pulse(c, v)
+    local ok, d = pcall(GetDevice, devices.RADAR)
+    if ok and d then pcall(function() d:SetCommand(c, v) end) end
+end
 local function native_cmd()
     -- the lock command toggles and DCS's track parameters lag a frame: at most one command per 0.5 s
     if not GetDevice or (st.native_cd or 0) > 0 then return end
     st.native_cd = 0.5
-    local ok, d = pcall(GetDevice, devices.RADAR)
-    if ok and d then pcall(function() d:SetCommand(CMD.LOCK, 1) end) end
+    native_pulse(509, 1)
+    st.lock_release = 0.1       -- release (510) after 0.1 s
 end
 -- RADAR_TDC_AZIMUTH / RADAR_TDC_RANGE are OUTPUTS of DCS's radar (its cursor position); writing them from Lua does nothing
 -- (the C++ device overwrites them), so the lock command always hit an empty cursor and DCS never locked: no mid-course.
@@ -474,6 +480,10 @@ local DATALINK_ACTIVE_NM, DATALINK_MAX_S, DATALINK_MAX = 10, 40, 8       -- AIM-
 function update()
     st.t = st.t + DT
     st.native_cd = math.max(0, (st.native_cd or 0) - DT)
+    if st.lock_release then
+        st.lock_release = st.lock_release - DT
+        if st.lock_release <= 0 then native_pulse(510, 0); st.lock_release = nil end
+    end
     st.sarh_hold = math.max(0, (st.sarh_hold or 0) - DT)
     local sn = get_param_handle("WPN_SARH_N"):get() or 0
     if sn ~= st.sarh_seen then
