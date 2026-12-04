@@ -295,7 +295,12 @@ end
 group("td_grp", nil, { "HUD_TD_X", "HUD_TD_Y", "HUD_TD_V" },
       { { "move_left_right_using_parameter", 0, MOVE_GAIN }, { "move_up_down_using_parameter", 1, MOVE_GAIN },
         { "parameter_in_range", 2, 0.5, 1.5 } })
-lines("td_box", box(0, 0, 14, 14), "td_grp")
+-- closed box in STT only (RDR_MODE 5); open corners in TWS (RDR_MODE 4): a TWS track is not a locked target
+group("tdclosed_g", "td_grp", { "RDR_MODE" }, { { "parameter_in_range", 0, 4.5, 5.5 } })
+lines("td_box", box(0, 0, 14, 14), "tdclosed_g")
+group("tdopen_g", "td_grp", { "RDR_MODE" }, { { "parameter_in_range", 0, 3.5, 4.5 } })
+lines("tdopen_corners", { { -16, 16 }, { -9, 16 }, { -16, 16 }, { -16, 9 }, { 16, 16 }, { 9, 16 }, { 16, 16 }, { 16, 9 },
+                          { -16, -16 }, { -9, -16 }, { -16, -16 }, { -16, -9 }, { 16, -16 }, { 9, -16 }, { 16, -16 }, { 16, -9 } }, "tdopen_g")
 -- missile ASE circle with steering dot (AIM-7 / AIM-9 selected and STT)
 group("ase_g", nil, { "WPN_ASE" }, { vis(0.5, 1.5) }, { 0, 56, 0 })
 lines("ase_circle", circle_segs(49, 40), "ase_g")

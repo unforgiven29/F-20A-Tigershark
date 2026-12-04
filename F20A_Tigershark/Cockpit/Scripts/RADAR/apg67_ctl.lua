@@ -628,10 +628,25 @@ function update()
             tostring(st.power), st.warm, tostring(powered()), tostring(st.on_ground), tostring(ready), tostring(st.mode),
             scale_nm(), nfeed, (feed.clock or 0) - (feed.t or -1e9), nfb, #list, ndet, st.elev / DEG,
             P.nat_stt_rng:get() or 0, (P.nat_stt_az:get() or 0) / DEG, P.tdc_range:get() or 0, (P.tdc_azi:get() or 0) / DEG, st.native_t or 0,
-            (NAT.az or 0) / DEG, NAT.r or 0, tostring(NAT.aligned), tostring(NAT.pending)))
+            (NAT.az or 0) / DEG, NAT.r or 0, tostring(NAT.aligned), tostring(NAT.pending)) ..
+            string.format(" | HUDBOX x=%.0f y=%.0f lockaz=%s lockazb=%s lockel=%s lockelb=%s",
+            P.hud_td_x:get() or -999, P.hud_td_y:get() or -999,
+            st.lock and string.format("%.2f", (st.lock.az or 0) / DEG) or "nolock",
+            st.lock and tostring(st.lock.azb and string.format("%.2f", st.lock.azb / DEG)) or "nolock",
+            st.lock and string.format("%.2f", (st.lock.el or 0) / DEG) or "nolock",
+            st.lock and tostring(st.lock.elb and string.format("%.2f", st.lock.elb / DEG)) or "nolock"))
     end
     local pitch = sensor.getPitch and sensor.getPitch() or 0
     local own_alt_m = sensor.getBarometricAltitude and sensor.getBarometricAltitude() or 0
+    -- DCS's avSimpleRadar only forms a track when the cursor sits inside its elevation-at-range band. The stock radar
+    -- example sets these two every frame (band = scan zone elevation +/- half its volume, at the cursor range); without
+    -- them the band was undefined, which matched "no range to get a track". Band here: scan elevation +/- 20 deg (ESTIMATE).
+    do
+        local c = clamp(st.elev, -60 * DEG, 60 * DEG)
+        local rng = math.max(P.tdc_range:get() or 0, 1)
+        get_param_handle("RADAR_TDC_ELEVATION_AT_RANGE_UPPER"):set(own_alt_m + math.tan(c + 20 * DEG) * rng)
+        get_param_handle("RADAR_TDC_ELEVATION_AT_RANGE_LOWER"):set(own_alt_m + math.tan(c - 20 * DEG) * rng)
+    end
     local own_hdg = sensor.getHeading and sensor.getHeading() or 0
     own_tas = sensor.getTrueAirSpeed and sensor.getTrueAirSpeed() or own_tas
     -- ---- scan-based detection: a contact is tested only when the beam passes over it; the B-scope keeps
