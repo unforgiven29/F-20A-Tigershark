@@ -772,9 +772,15 @@ function update()
             end
         end
         -- avSimpleRadar's own track, when it has one, is the authoritative missile-guidance track
-        local nr = P.nat_stt_rng:get() or 0
-        if nr > 1 and st.lock then
-            st.lock.r = nr; st.lock.az = P.nat_stt_az:get() or st.lock.az; st.lock.el = P.nat_stt_el:get() or st.lock.el
+        -- Only while DCS is really in STT (RADAR_MODE 3). DCS's STT elevation is NOT trusted blindly: in dcs.log (02:58:18)
+        -- it read -30 deg while the target was at -9.6 deg, the antenna followed it to the gimbal stop and the track dropped.
+        -- So DCS's elevation is taken only when it agrees with the Lua lock within 3 deg.
+        if native_locked() and st.lock then
+            local nr = P.nat_stt_rng:get() or 0
+            if nr > 1 then st.lock.r = nr end
+            st.lock.az = P.nat_stt_az:get() or st.lock.az
+            local del = P.nat_stt_el:get() or st.lock.el
+            if math.abs(del - st.lock.el) <= 3 * DEG then st.lock.el = del end
         end
         if st.next_target and st.lock and #vis > 1 then
             table.sort(vis, function(a, b) return a.r < b.r end)
