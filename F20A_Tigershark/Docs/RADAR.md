@@ -130,8 +130,8 @@ target:
 3. **Elevation band:** DCS only forms a track when the cursor sits inside its elevation-at-range
    band. Each frame the band is set to the antenna elevation ±20° (**ESTIMATE**), at the cursor
    range (`RADAR_TDC_ELEVATION_AT_RANGE_UPPER/LOWER`).
-4. **DCS lock confirmed:** the lock is confirmed when `RADAR_STT_RANGE` is above 0 and
-   `RADAR_MODE` is 3. The AIM-7 gate (`weapons.lua`) checks this before it will launch.
+4. **DCS lock confirmed:** the lock is confirmed when `RADAR_MODE` is 3 (STT). `RADAR_STT_RANGE` is
+   not used as the flag: it keeps its last value after DCS drops the track. The AIM-7 gate (`weapons.lua`) checks this before it will launch.
 5. **Holding the lock:** the lock stays while the missile flies (`sarh_hold`, 60 s
    **ESTIMATE**). It isn't released while a missile is in flight.
 
@@ -190,7 +190,7 @@ The radar writes parameters that the rest of the cockpit reads. The main ones:
 | Radar won't turn on | `power=` and `warm=` in `F20A.RADAR` lines; the power selector; weight on wheels |
 | No contacts | `feed objs=` (export working?), `detected=`, `list=` |
 | Lock won't form | `aligned=` (cursor on target?), `pending=`, `stt_rng=` (DCS lock), `elev=` (antenna at target elevation?) |
-| Lock forms but missile won't launch | `trigger AAM` line: `RADAR_MODE` should be 3 for AIM-7; `RADAR_STT_RANGE` above 0 |
+| Lock forms but missile won't launch | `trigger AAM` line: `RADAR_MODE` should be 3 for AIM-7 (`RADAR_STT_RANGE` is stale after a drop; ignore it) |
 | AIM-120 TWS shot gives NO TRK | `RADAR_STT_RANGE` after the trigger; cursor range against `want_r` |
 | HUD box in the wrong place | `HUDBOX` line: compare `x`/`y` with `lockazb`/`lockelb` |
 

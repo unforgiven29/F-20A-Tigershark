@@ -26,13 +26,14 @@ local function cursor_cmd(c)
     elseif c == 235 then cur.dir_x, cur.dir_y = 0, 0 end
 end
 function cursor_step()
-    -- avSimpleRadar keeps a track only while the target sits inside the TDC gate (+/-3 deg, range carret 6000 m, apg67.lua):
-    -- a locked target that drifts out of the gate drops the lock
-    if (get_param_handle("RADAR_STT_RANGE"):get() or 0) > 1 then
-        local tr = get_param_handle("RADAR_CONTACT_01_RANGE"):get() or 0
-        local cr = get_param_handle("RADAR_TDC_RANGE"):get() or 0
-        if math.abs(cr - tr) > 6000 or math.abs(cur.az - 0.02) > 3 * math.pi / 180 then
-            get_param_handle("RADAR_STT_RANGE"):set(0); lock_drops = (lock_drops or 0) + 1
+    -- DCS model (matches dcs.log): while RADAR_MODE is 3 (STT) the track range follows the target; a drop sets RADAR_MODE
+    -- to 2 and leaves RADAR_STT_RANGE at its last value. Modelled drop: the cursor leaves the azimuth gate (+/-3 deg).
+    -- The log also showed DCS holding a track ~23 km from the cursor, so there is no range gate here.
+    if (get_param_handle("RADAR_MODE"):get() or 0) == 3 then
+        if math.abs(cur.az - 0.02) > 3 * math.pi / 180 then
+            get_param_handle("RADAR_MODE"):set(2); lock_drops = (lock_drops or 0) + 1
+        else
+            get_param_handle("RADAR_STT_RANGE"):set(get_param_handle("RADAR_CONTACT_01_RANGE"):get() or 0)
         end
     end
     cur.age_x = cur.age_x + 0.05; cur.age_y = cur.age_y + 0.05
@@ -48,8 +49,8 @@ STUB.devices[3] = { SetCommand = function(c, v)
     cursor_cmd(c)
     if c == 509 then   -- the radar's lock command is the Target Lock press (509); 510 is its release (not toggled here)
         native_cmds = native_cmds + 1
-        local h = get_param_handle("RADAR_STT_RANGE")
-        if (h:get() or 0) > 1 then h:set(0) else h:set(get_param_handle("RADAR_TDC_RANGE"):get() or 0) end
+        if (get_param_handle("RADAR_MODE"):get() or 0) == 3 then get_param_handle("RADAR_MODE"):set(1)      -- press on a lock: release it
+        else get_param_handle("RADAR_MODE"):set(3); get_param_handle("RADAR_STT_RANGE"):set(get_param_handle("RADAR_CONTACT_01_RANGE"):get() or 0) end
     end
 end }
 local function P(n) return get_param_handle(n):get() or 0 end
@@ -79,9 +80,9 @@ check("DCS radar was locked for the launch", native_cmds >= 1)
 check("DCS lock never dropped by the cursor during the datalink", (lock_drops or 0) == 0)
 check("APG-67 display stays in TWS (no STT)", P("RDR_MODE") == 4)
 -- mid-course datalink: the lock on P1 is held until the missile goes active (or the 40 s cap), then released
-check("datalink flag follows the held DCS lock", (P("RDR_DATALINK") > 0.5) == (P("RADAR_STT_RANGE") > 1))
+check("datalink flag follows the held DCS lock", (P("RDR_DATALINK") > 0.5) == (P("RADAR_MODE") == 3))
 for _ = 1, 1000 do r = r - 10; contact(r); tick() end                  -- 50 s later (> DATALINK_MAX_S)
-check("DCS radar released after the datalink ends", P("RADAR_STT_RANGE") <= 1 and P("RDR_DATALINK") == 0)
+check("DCS radar released after the datalink ends", P("RADAR_MODE") ~= 3 and P("RDR_DATALINK") == 0)
 check("no NO TRK cue on a good shot", P("WPN_INHIBIT") == 0)
 -- AIM-7 in TWS: still needs STT
 W.SetCommand(WPN_CMD.WPN_STEP, 1); tick()

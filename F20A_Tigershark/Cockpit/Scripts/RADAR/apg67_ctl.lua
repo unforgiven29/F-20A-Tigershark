@@ -128,6 +128,7 @@ local P = {
     sz_el = p("SCAN_ZONE_ORIGIN_ELEVATION"), sz_az = p("SCAN_ZONE_ORIGIN_AZIMUTH"),
     sz_vol_az = p("SCAN_ZONE_VOLUME_AZIMUTH"), sz_vol_el = p("SCAN_ZONE_VOLUME_ELEVATION"),
     nat_stt_rng = p("RADAR_STT_RANGE"), nat_stt_az = p("RADAR_STT_AZIMUTH"), nat_stt_el = p("RADAR_STT_ELEVATION"),
+    nat_mode = p("RADAR_MODE"),          -- DCS avSimpleRadar mode: 3 = STT (track held). RADAR_STT_RANGE keeps its last value after a drop
 }
 local C, OUT = {}, {}
 for i = 1, MAX_CONTACTS do
@@ -180,7 +181,9 @@ end
 -- ---- DCS radar lock for missile guidance. DCS guides AIM-7 / AIM-120 only from its own avSimpleRadar (devices.RADAR)
 -- track, never from this Lua track: every Lua lock is mirrored there by pointing its TDC at the target and sending it
 -- the lock command (directly to that device, so this device does not see it as a second LOCK press).
-local function native_locked() return (P.nat_stt_rng:get() or 0) > 1 end
+-- DCS holds a track only while RADAR_MODE is 3 (STT). RADAR_STT_RANGE is NOT cleared when the track drops (log 02:51:27:
+-- stt_rng stayed 14632 in RWS), so it cannot be used as the lock flag.
+local function native_locked() return (P.nat_mode:get() or 0) == 3 end
 -- DCS's avSimpleRadar takes the Target Lock as a press and a release: iCommandPlane_LockOn_start (509) and
 -- iCommandPlane_LockOn_finish (510) (stock radar example: "Target Lock" = Enter). The old single LOCK (100) did nothing.
 local function native_pulse(c, v)

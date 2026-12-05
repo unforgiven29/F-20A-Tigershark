@@ -559,9 +559,9 @@ function SetCommand(command, value)
                         st.tws_shot = 30.0                                   -- wait up to 30 s for DCS's radar lock (cursor slew onto P1 at ~2 km/s ESTIMATE from a 0 km start: ~11 s)
                     end
                 else st.inhibit_t = 1.0 end
-            elseif st.sel == 3 and (get_param_handle("RADAR_MODE"):get() or 0) ~= 3 and (get_param_handle("RADAR_STT_RANGE"):get() or 0) <= 1 then
+            elseif st.sel == 3 and (get_param_handle("RADAR_MODE"):get() or 0) ~= 3 then
                 -- no DCS radar lock: DCS guides a Sparrow / AMRAAM only from its own radar track, so an unlocked shot
-                -- flies unguided. DCS's STT is RADAR_MODE == 3 (avSimpleRadar; third-party guide), RADAR_STT_RANGE as fallback.
+                -- flies unguided. DCS's STT is RADAR_MODE == 3 (avSimpleRadar). RADAR_STT_RANGE is not used: it keeps a stale value.
                 st.inhibit_t = 1.0
             elseif launch_selected() then
                 if st.sel == 3 then sarh_launched() end
@@ -679,7 +679,8 @@ function update()
         st.tws_shot = st.tws_shot - DT
         -- the DCS lock may still be on an earlier shot's target (datalink): launch only once it sits on priority 1
         local lock_nm = (get_param_handle("RADAR_STT_RANGE"):get() or 0) / 1852
-        if lock_nm > 0.001 and math.abs(lock_nm - (get_param_handle("RDR_P1_RNG"):get() or 0)) < 2 then
+        local dcs_stt = (get_param_handle("RADAR_MODE"):get() or 0) == 3       -- DCS STT (RADAR_STT_RANGE keeps a stale value)
+        if dcs_stt and lock_nm > 0.001 and math.abs(lock_nm - (get_param_handle("RDR_P1_RNG"):get() or 0)) < 2 then
             if st.arm and st.sel == 3 and launch_selected() then
                 sarh_launched()
                 scan_stations(); sel_station(first_station(2, st.station))
