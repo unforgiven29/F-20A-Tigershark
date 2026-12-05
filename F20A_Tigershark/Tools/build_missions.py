@@ -24,10 +24,13 @@ MISSIONS = {
     # BVR pair (Instant Action): AIM-120C or AIM-7M on the outboard pylons, AIM-9L tips; red Su-27 pairs at BVR range
     "Missions/QuickStart/F-20A - Caucasus - BVR AIM-120.miz": SCRIPT + DOGFIGHT_TAIL,
     "Missions/QuickStart/F-20A - Caucasus - BVR AIM-7.miz": SCRIPT + DOGFIGHT_TAIL,
+    # Dumb range: red MiG-29S pairs in weapon hold / alarm green (never fire back); BVR loadout for practice
+    "Missions/QuickStart/F-20A - Caucasus - Dumb Range.miz": open("Missions/src/F20A_DumbRange.lua", encoding="utf-8").read(),
     # A/G: Maverick strike range (built from the Free Flight mission; own script and Maverick payload below)
     "Missions/QuickStart/F-20A - Caucasus - Maverick Strike.miz": open("Missions/src/F20A_MaverickRange.lua", encoding="utf-8").read(),
 }
-TEMPLATE = {"Missions/QuickStart/F-20A - Caucasus - Maverick Strike.miz": "Missions/QuickStart/F-20A - Caucasus - Free Flight.miz",
+TEMPLATE = {"Missions/QuickStart/F-20A - Caucasus - Dumb Range.miz": "Missions/QuickStart/F-20A - Caucasus - Free Flight.miz",
+            "Missions/QuickStart/F-20A - Caucasus - Maverick Strike.miz": "Missions/QuickStart/F-20A - Caucasus - Free Flight.miz",
             "Missions/QuickStart/F-20A - Caucasus - BVR AIM-120.miz": "Missions/QuickStart/F-20A - Caucasus - Free Flight.miz",
             "Missions/QuickStart/F-20A - Caucasus - BVR AIM-7.miz": "Missions/QuickStart/F-20A - Caucasus - Free Flight.miz"}
 MAV_PAYLOAD = """["payload"] = {
@@ -76,6 +79,7 @@ BVR7_PAYLOAD = """["payload"] = {
 PAYLOAD = {"Missions/QuickStart/F-20A - Caucasus - Maverick Strike.miz": MAV_PAYLOAD,
            "Missions/QuickStart/F-20A - Caucasus - BVR AIM-120.miz": BVR_PAYLOAD,
            "Missions/QuickStart/F-20A - Caucasus - BVR AIM-7.miz": BVR7_PAYLOAD,
+           "Missions/QuickStart/F-20A - Caucasus - Dumb Range.miz": BVR_PAYLOAD,
            "Missions/QuickStart/F-20A - Caucasus - Dynamic Spawn Range.miz": BVR_PAYLOAD,
            "Missions/Single/F-20A Dynamic Spawn Test.miz": BVR_PAYLOAD}
 KEY = "DictKey_ActionText_17"
@@ -189,6 +193,11 @@ def fix_dictionary(text, script, path=""):
         text = re.sub(r'(\["DictKey_descriptionText_1"\] = ")(?:[^"\\]|\\.)*(")', lambda m: m.group(1) +
                       "F-20A BVR intercept. Red Su-27 pairs spawn at BVR range 10 s after start and attack. Loadout: " + loadout +
                       ". Use the radar in TWS or STT, lock the target and fire. AIM-9L is for close range." + m.group(2), text, count=1)
+    if "Dumb Range" in path:   # Dumb range: own briefing (the template is the Free Flight mission)
+        text = re.sub(r'(\["DictKey_descriptionText_1"\] = ")(?:[^"\\]|\\.)*(")', lambda m: m.group(1) +
+                      "F-20A dumb range. Red MiG-29S pairs are placed 12 nm ahead with the F10 Other > F-20A Dumb Range menu. "
+                      "They fly straight and never fight back (weapon hold, alarm green). Loadout: 2 x AIM-120C (outboard), "
+                      "2 x AIM-9L (tips), 275 gal tank, guns. Use it for radar, lock and missile practice." + m.group(2), text, count=1)
     if "Maverick" in path:   # Maverick Strike: its own briefing (the template is the Free Flight mission)
         text = re.sub(r'(\["DictKey_descriptionText_1"\] = ")(?:[^"\\]|\\.)*(")', lambda m: m.group(1) +
                       "F-20A Maverick strike range. Red armour (moving), trucks and APCs appear 12-16 nm ahead 5 s after start "

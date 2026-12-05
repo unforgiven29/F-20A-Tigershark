@@ -18,6 +18,10 @@ planes = {
         file = "F-20A - Caucasus - Dynamic Spawn Range.miz",
     },
     {
+        name = _("Caucasus - Dumb Range"),
+        file = "F-20A - Caucasus - Dumb Range.miz",
+    },
+    {
         name = _("Caucasus - Maverick Strike"),
         file = "F-20A - Caucasus - Maverick Strike.miz",
     },
