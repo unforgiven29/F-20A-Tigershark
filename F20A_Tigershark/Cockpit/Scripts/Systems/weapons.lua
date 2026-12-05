@@ -704,11 +704,11 @@ function update()
     if sr > 45 then sxv, syv = sxv * 45 / sr, syv * 45 / sr end
     P.steer_x:set(sxv); P.steer_y:set(syv)
     -- range bar: full circle = 10 nm (AIM-9) / 20 nm (AIM-7); min/max launch range carets.
-    -- Launch ranges are ESTIMATES (no F-20 envelope data): AIM-9 0.4..(3 + Vc/250) nm, AIM-7 1..(10 + Vc/100) nm
+    -- Launch envelope is FIXED so the carets do not jump with closure speed every frame (the old Vc-based rmax moved
+    -- constantly). ESTIMATES (no F-20 envelope data): AIM-9 0.4..4.5 nm, AIM-7 1..14 nm.
     local full = st.sel == 3 and 20 or 10
-    local vc_kt = P.stt_vc:get()
     local rmin = st.sel == 3 and 1.0 or 0.4
-    local rmax = st.sel == 3 and math.min(19.5, math.max(3, 10 + vc_kt / 100)) or math.min(9.5, math.max(1.5, 3 + vc_kt / 250))
+    local rmax = st.sel == 3 and 14.0 or 4.5
     P.rbar:set(r / full)
     P.rmin_rot:set(-rmin / full * 2 * math.pi); P.rmax_rot:set(-rmax / full * 2 * math.pi)
     get_param_handle("WPN_RMIN_NM"):set(rmin); get_param_handle("WPN_RMAX_NM"):set(rmax)
