@@ -626,6 +626,10 @@ function update()
         -- keep DCS's radar cursor on the Lua track and re-send its lock every 2 s until it holds (missile guidance)
         native_want(st.lock.az, st.lock.r)
         st.native_t = (st.native_t or 0) + DT
+        -- DCS never confirmed the lock: the Lua STT used to sit there claiming a lock (dcs.log 02:57:12-33: RDR_MODE 5 while
+        -- RADAR_MODE was 1 for 20 s, trigger pressed about 10 times). After 25 s without DCS in STT, drop back to search.
+        if native_locked() then st.native_t = 0
+        elseif st.native_t > 25 then st.native_t = 0; NAT.pending = false; break_lock() end
         if not native_locked() and not NAT.pending and st.native_t >= 1 then NAT.pending = true; NAT.relock = false end
     else
         if st.dl_cur then native_want(st.dl_cur.az, st.dl_cur.r)   -- TWS shot / datalink: DCS cursor on it
