@@ -15,8 +15,38 @@ local RC = STUB_LOAD_DEVICE(4, "Cockpit/Scripts/RADAR/apg67_ctl.lua")
 local W = STUB_LOAD_DEVICE(6, "Cockpit/Scripts/Systems/weapons.lua")
 -- fake DCS avSimpleRadar (devices.RADAR = 3): its lock command toggles a track at the TDC range
 local native_cmds = 0
+-- DCS TDC cursor: slewed by the radar's own left/right/up/down commands (88/89/90/91, held while re-sent, stopped by 235).
+-- Rates are ESTIMATES. Without this the Lua side could never align the cursor and the lock never formed.
+local cur = { az = 0, dir_x = 0, dir_y = 0, age_x = 9, age_y = 9 }
+local function cursor_cmd(c)
+    if c == 88 then cur.dir_x, cur.age_x = -1, 0
+    elseif c == 89 then cur.dir_x, cur.age_x = 1, 0
+    elseif c == 90 then cur.dir_y, cur.age_y = 1, 0
+    elseif c == 91 then cur.dir_y, cur.age_y = -1, 0
+    elseif c == 235 then cur.dir_x, cur.dir_y = 0, 0 end
+end
+function cursor_step()
+    -- avSimpleRadar keeps a track only while the target sits inside the TDC gate (+/-3 deg, range carret 6000 m, apg67.lua):
+    -- a locked target that drifts out of the gate drops the lock
+    if (get_param_handle("RADAR_STT_RANGE"):get() or 0) > 1 then
+        local tr = get_param_handle("RADAR_CONTACT_01_RANGE"):get() or 0
+        local cr = get_param_handle("RADAR_TDC_RANGE"):get() or 0
+        if math.abs(cr - tr) > 6000 or math.abs(cur.az - 0.02) > 3 * math.pi / 180 then
+            get_param_handle("RADAR_STT_RANGE"):set(0); lock_drops = (lock_drops or 0) + 1
+        end
+    end
+    cur.age_x = cur.age_x + 0.05; cur.age_y = cur.age_y + 0.05
+    if cur.age_x > 0.3 then cur.dir_x = 0 end
+    if cur.age_y > 0.3 then cur.dir_y = 0 end
+    if cur.dir_x ~= 0 then cur.az = cur.az + cur.dir_x * 3 * math.pi / 180 * 0.05; get_param_handle("RADAR_TDC_AZIMUTH"):set(cur.az) end
+    if cur.dir_y ~= 0 then
+        local r = (get_param_handle("RADAR_TDC_RANGE"):get() or 0) + cur.dir_y * 2000 * 0.05
+        get_param_handle("RADAR_TDC_RANGE"):set(math.max(0, r))
+    end
+end
 STUB.devices[3] = { SetCommand = function(c, v)
-    if c == 100 then
+    cursor_cmd(c)
+    if c == 509 then   -- the radar's lock command is the Target Lock press (509); 510 is its release (not toggled here)
         native_cmds = native_cmds + 1
         local h = get_param_handle("RADAR_STT_RANGE")
         if (h:get() or 0) > 1 then h:set(0) else h:set(get_param_handle("RADAR_TDC_RANGE"):get() or 0) end
@@ -25,14 +55,14 @@ end }
 local function P(n) return get_param_handle(n):get() or 0 end
 local fails = 0
 local function check(what, cond) print((cond and "ok   " or "FAIL ") .. what); if not cond then fails = fails + 1 end end
-local function tick(n) for _ = 1, (n or 1) do RC.update(); W.update() end end
+local function tick(n) for _ = 1, (n or 1) do cursor_step(); RC.update(); W.update() end end
 -- one fighter 15 nm ahead, closing (avSimpleRadar contact slot 1; fallback contact path)
 local function contact(r) get_param_handle("RADAR_CONTACT_01_RANGE"):set(r); get_param_handle("RADAR_CONTACT_01_AZIMUTH"):set(0.02)
     get_param_handle("RADAR_CONTACT_01_ELEVATION"):set(0); get_param_handle("RADAR_CONTACT_01_FRIENDLY"):set(0) end
 W.post_initialize(); RC.post_initialize()
 RC.SetCommand(RDR_CMD.POWER_CYCLE, 1); RC.SetCommand(RDR_CMD.POWER_CYCLE, 1)
 local r = 15 * 1852
-for _ = 1, 3100 do r = r - 10; contact(r); tick() end                 -- 155 s warm-up, target closing at 200 m/s
+for _ = 1, 3100 do contact(r); tick() end                              -- 155 s warm-up; target holds 15 nm (closing it here would run it past zero range)
 RC.SetCommand(RDR_CMD.MODE_TWS, 1)
 for _ = 1, 400 do r = r - 10; contact(r); tick() end                  -- TWS frames build the track file
 check("TWS with a priority-1 track", P("RDR_MODE") == 4 and P("RDR_P1_V") == 1)
@@ -43,9 +73,10 @@ check("back in TWS before the shot", P("RDR_MODE") == 4 and P("RDR_P1_V") == 1)
 local launched0 = #STUB.launched
 W.SetCommand(WPN_CMD.TRIGGER_ON, 1); W.SetCommand(WPN_CMD.TRIGGER_OFF, 0)
 local fired_at = nil
-for k = 1, 60 do r = r - 10; contact(r); tick(); if not fired_at and #STUB.launched > launched0 then fired_at = k end end
+for k = 1, 300 do r = r - 10; contact(r); tick(); if not fired_at and #STUB.launched > launched0 then fired_at = k end end
 check(string.format("AIM-120 launched from TWS (after %s frames)", tostring(fired_at)), fired_at ~= nil and STUB.launched[launched0 + 1] == 1)
 check("DCS radar was locked for the launch", native_cmds >= 1)
+check("DCS lock never dropped by the cursor during the datalink", (lock_drops or 0) == 0)
 check("APG-67 display stays in TWS (no STT)", P("RDR_MODE") == 4)
 -- mid-course datalink: the lock on P1 is held until the missile goes active (or the 40 s cap), then released
 check("datalink flag follows the held DCS lock", (P("RDR_DATALINK") > 0.5) == (P("RADAR_STT_RANGE") > 1))

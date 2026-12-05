@@ -127,7 +127,7 @@ SetCommand(RDR_CMD.UNDESIGNATE, 1); T[6] = nil; secs(0.1)
 S("RDR_REQ", 2); S("RDR_REQ_N", 2); secs(0.1)
 check("AIM-9 select -> RWS 20 nm", P("RDR_MODE") == 2 and P("RDR_RANGE") == 20)
 -- VS: only closing targets, vertical axis = closure
-SetCommand(RDR_CMD.MODE_VS, 1); target(7, 30 * NM, 0, 0, -50, 300); secs(1)
+SetCommand(RDR_CMD.MODE_VS, 1); target(7, 30 * NM, 0, 0, -50, 300); secs(9)   -- one full 120 deg scan frame so the sweep reaches contact 1
 check("VS hides opening target, shows closing", P("RDR_C07_V") == 0 and P("RDR_C01_V") == 1)
 check("VS: contact height = closure / 2400 kt (fig 1-68)", math.abs(P("RDR_C01_Y") - (200 * 1.943844 / 2400)) < 0.05)
 -- target history

@@ -212,7 +212,9 @@ local function native_servo()
     local dx, dy = 0, 0
     local a, r = P.tdc_azi:get() or 0, P.tdc_range:get() or 0
     local aligned = false
-    if NAT.az and not native_locked() then
+    if NAT.az then
+        -- keep the cursor on the Lua track while DCS holds the lock too: avSimpleRadar drops a track whose target drifts
+        -- out of the TDC gate, and a cursor left parked at the lock point lost every moving target within seconds
         local ea, er = NAT.az - a, NAT.r - r
         local ta, tr = 3.0 * DEG, math.max(2500, 0.10 * NAT.r)   -- the cursor lags a moving target: lock inside this window (DCS picks the track nearest the cursor)
         dx = (math.abs(ea) > ta) and (ea > 0 and 1 or -1) or 0
@@ -498,7 +500,7 @@ function update()
     if treq ~= st.tws_req_seen then
         st.tws_req_seen = treq
         if st.mode == "TWS" and st.p1 then
-            st.tws_shot = { t = 12.0, az = st.p1.az, r = st.p1.r, el = st.p1.el, vc = st.p1.vc, i = st.p1.i }   -- time to slew the cursor onto P1 (the range slew is slow: 18 km -> 40 km took >2.5 s in the log)
+            st.tws_shot = { t = 30.0, az = st.p1.az, r = st.p1.r, el = st.p1.el, vc = st.p1.vc, i = st.p1.i }   -- time to slew the cursor onto P1 (the range slew is slow: 18 km -> 40 km took >2.5 s in the log)
             if st.dl_i ~= st.p1.i then st.dl_i = nil end              -- DCS lock is on another target: re-lock below
         end
     end
@@ -517,6 +519,9 @@ function update()
             if not found and #st.links < DATALINK_MAX then st.links[#st.links + 1] = { i = s.i, t = dl, az = s.az, r = s.r } end
         end
         st.tws_shot = nil
+        -- an AIM-120 from TWS is guided by its datalink (the links above), not the 60 s semi-active hold that the launch
+        -- set in the WPN_SARH_N check: release that hold, or the lock sits for a minute after the datalink has ended
+        st.sarh_hold = 0
     end
     for k = #st.links, 1, -1 do
         local l = st.links[k]
